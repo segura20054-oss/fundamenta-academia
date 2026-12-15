@@ -7,11 +7,12 @@
   var NAV_ITEMS = [
     { href: 'index.html', label: 'Inicio', title: 'Portada de Fundamenta', id: 'inicio' },
     { href: 'analizar.html', label: 'Terminal', title: 'Terminal en vivo · EE. UU. + BMV México', id: 'terminal', isLive: true },
+    { href: 'mapa.html', label: 'Mapa', title: 'Mapa de calor estilo Finviz (EE. UU. + BMV + Mundo)', id: 'mapa' },
+    { href: 'watchlist.html', label: 'Watchlist', title: 'Watchlist y Calendario estilo InvestingPro', id: 'watchlist' },
     { href: 'unidad-1.html', label: 'U1', title: 'Academia · Nivel 1 · Entender el negocio', id: 'u1', unit: 1 },
     { href: 'unidad-2.html', label: 'U2', title: 'Academia · Nivel 2 · Radiografía de resultados', id: 'u2', unit: 2 },
     { href: 'unidad-3.html', label: 'U3', title: 'Academia · Nivel 3 · Tablero y semáforos', id: 'u3', unit: 3 },
-    { href: 'unidad-4.html', label: 'U4', title: 'Academia · Nivel 4 · Valuación, ciclos y juicio', id: 'u4', unit: 4 },
-    { href: 'examen-final.html', label: 'Examen', title: 'Examen Final y Certificado', id: 'examen' }
+    { href: 'unidad-4.html', label: 'U4', title: 'Academia · Nivel 4 · Valuación, ciclos y juicio', id: 'u4', unit: 4 }
   ];
 
   var ACADEMY_MORE = [
@@ -20,7 +21,8 @@
     { href: 'atlas.html', label: 'Atlas por sector', id: 'atlas' },
     { href: 'noticias.html', label: 'Noticias + ejercicios', id: 'noticias' },
     { href: 'videos.html', label: 'Videoteca curada', id: 'videos' },
-    { href: 'glosario.html', label: 'Glosario SEC EDGAR', id: 'glosario' }
+    { href: 'glosario.html', label: 'Glosario SEC EDGAR', id: 'glosario' },
+    { href: 'examen-final.html', label: 'Examen Final y Certificado', id: 'examen' }
   ];
 
   var BRAND_SVG =

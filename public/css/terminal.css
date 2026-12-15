@@ -366,3 +366,160 @@
   .term-hero-right { align-items: flex-start; width: 100%; }
   .tikr-table tbody tr td:first-child { min-width: 150px; }
 }
+
+/* ==================== MAPA DE CALOR ESTILO FINVIZ ==================== */
+.hm-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+.hm-leg-chip {
+  color: #FFFFFF;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+.hm-canvas {
+  position: relative;
+  width: 100%;
+  background: #0B121B;
+  border: 2px solid #1E293B;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+.hm-sector-box {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid #0B121B;
+  background: #111827;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.hm-sector-hdr {
+  height: 22px;
+  line-height: 22px;
+  padding: 0 6px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #E2E8F0;
+  background: #0F172A;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+}
+.hm-sector-body {
+  position: relative;
+  flex: 1;
+  width: 100%;
+}
+.hm-tile {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid rgba(11, 18, 27, 0.78);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2px 3px;
+  color: #FFFFFF;
+  text-decoration: none;
+  overflow: hidden;
+  transition: filter 0.12s ease, transform 0.12s ease;
+}
+.hm-tile:hover, .hm-tile:focus {
+  filter: brightness(1.16);
+  z-index: 10;
+  outline: 2px solid #F8FAFC;
+  outline-offset: -2px;
+}
+.hm-tile-sym {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  line-height: 1.05;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+.hm-tile-pct {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+.hm-tile-name {
+  font-size: 0.65rem;
+  opacity: 0.88;
+  max-width: 96%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hm-tooltip {
+  position: fixed;
+  z-index: 1200;
+  pointer-events: none;
+  background: #0F172A;
+  color: #F8FAFC;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 9px 12px;
+  box-shadow: var(--shadow-lg);
+  max-width: 225px;
+}
+.hm-mobile-wrap { display: grid; gap: 12px; }
+.hm-mob-sector {
+  background: #0F172A;
+  border-radius: var(--radius-md);
+  padding: 10px;
+  border: 1px solid #1E293B;
+}
+.hm-mob-title {
+  margin: 0 0 8px;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #E2E8F0;
+}
+.hm-mob-title span { opacity: 0.65; font-weight: 600; }
+.hm-mob-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+  gap: 5px;
+}
+.hm-mob-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 4px;
+  border-radius: 6px;
+  color: #FFFFFF;
+  text-decoration: none;
+  text-align: center;
+}
+.hm-mob-tile .hm-sym { font-family: var(--font-mono); font-size: 0.78rem; }
+.hm-mob-tile .hm-pct { font-family: var(--font-mono); font-size: 0.72rem; opacity: 0.95; }
+
+/* ==================== WATCHLIST ESTILO INVESTINGPRO ==================== */
+.wl-th-sort {
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+.wl-th-sort:hover { text-decoration: underline; }
+.wl-pos { color: var(--sig-green); font-weight: 700; }
+.wl-neg { color: var(--sig-red); font-weight: 700; }
+.wl-list-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+

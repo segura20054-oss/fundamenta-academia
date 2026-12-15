@@ -42,7 +42,10 @@ const apiRoutes = {
   '/api/health': () => import('../netlify/functions/health.mjs'),
   '/api/search': () => import('../netlify/functions/search.mjs'),
   '/api/chart': () => import('../netlify/functions/chart.mjs'),
-  '/api/stock': () => import('../netlify/functions/stock.mjs')
+  '/api/stock': () => import('../netlify/functions/stock.mjs'),
+  '/api/heatmap': () => import('../netlify/functions/heatmap.mjs'),
+  '/api/watchlist': () => import('../netlify/functions/watchlist.mjs'),
+  '/api/calendar': () => import('../netlify/functions/calendar.mjs')
 };
 
 const server = http.createServer(async (req, res) => {
