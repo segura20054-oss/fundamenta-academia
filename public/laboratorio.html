@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laboratorio de Casos Reales — Fundamenta</title>
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body data-page="laboratorio">
+  <div id="site-header-mount"></div>
+
+  <main id="main-content" class="container section">
+    <span class="eyebrow">Laboratorio de casos · 6 fichas reales congeladas</span>
+    <h1>Estudia reportes reales con el método completo</h1>
+    <p class="lead">Cada ficha reproduce la estructura profesional de 4 secciones: encabezado fechado, franja de 5 indicadores, resumen y gráfica SVG propia, cifras anuales, Tablas 1–3 con semáforos y matices, esperado vs. reportado, mini-análisis, «qué tiene que cumplirse», 3 hitos y registro de verificación ✔ ✖ ⚠.</p>
+
+    <div class="disclaimer-box">
+      <strong>Datos actualizados al 23-nov-2026 (fotos con fecha):</strong>
+      <span>Precios, capitalizaciones, múltiplos y Betas de las 6 fichas fueron actualizados al <strong>cierre del 23-nov-2026</strong> sobre sus reportes SEC más recientes, con semáforos de consenso en <strong>todas las métricas</strong>. No se actualizan solas ni constituyen asesoría financiera.</span>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;font-size:0.78rem" aria-label="Leyenda del semáforo de consenso">
+      <span class="sig sig-blue">🔵 Excelente / Mega-cap</span>
+      <span class="sig sig-green">✅ Cumple / Sólido</span>
+      <span class="sig sig-amber">🟡 Matiz / Moderado</span>
+      <span class="sig sig-red">🚩 Alerta / Alta volatilidad</span>
+      <span class="sig sig-neutral">⚪ Sin dato en fuente primaria</span>
+    </div>
+
+    <div class="tabs" id="case-tabs" role="tablist" aria-label="Selector de empresas del Laboratorio" style="margin-top:16px"></div>
+
+    <article id="case-sheet" aria-live="polite"></article>
+
+    <!-- COMPARADOR RÁPIDO LADO A LADO -->
+    <section class="section section-border">
+      <span class="eyebrow">Vista comparativa</span>
+      <h2>Compara dos casos lado a lado</h2>
+      <div class="grid grid-2" style="margin:14px 0">
+        <div><label class="field-label" for="cmp-a">Empresa A</label><select id="cmp-a" class="input"></select></div>
+        <div><label class="field-label" for="cmp-b">Empresa B</label><select id="cmp-b" class="input"></select></div>
+      </div>
+      <div class="table-wrap" id="cmp-table"></div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="js/state.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="data/cases.js"></script>
+  <script>
+    (function () {
+      var cases = FundamentaCases.cases;
+      var am = FundamentaShell.formatAuditMarks;
+      var tabsHost = document.getElementById('case-tabs');
+      var sheet = document.getElementById('case-sheet');
+      var activeId = (location.hash || '').replace('#', '').toUpperCase();
+      if (!cases.some(function (c) { return c.id === activeId; })) activeId = 'MU';
+
+      function sigBadge(tone, text) {
+        return '<span class="sig sig-' + tone + '">' + am(text) + '</span>';
+      }
+
+      function renderTableRows(rows) {
+        return rows.map(function (r) {
+          return '<tr><td><strong>' + r[0] + '</strong></td><td class="td-num">' + am(r[1]) + '</td><td>' + sigBadge(r[2], r[3]) + '</td><td style="font-size:0.85rem">' + am(r[4]) + '</td></tr>';
+        }).join('');
+      }
+
+      function renderCase(id) {
+        activeId = id;
+        var c = cases.find(function (x) { return x.id === id; }) || cases[0];
+
+        tabsHost.innerHTML = cases.map(function (x) {
+          return '<button type="button" class="tab-btn' + (x.id === c.id ? ' active' : '') + '" role="tab" aria-selected="' + (x.id === c.id ? 'true' : 'false') + '" data-cid="' + x.id + '">' + x.id + ' · ' + x.name.split(' ')[0] + '</button>';
+        }).join('');
+        tabsHost.querySelectorAll('[data-cid]').forEach(function (b) {
+          b.addEventListener('click', function () { renderCase(b.getAttribute('data-cid')); });
+        });
+
+        sheet.innerHTML =
+          /* SECCIÓN 1: ENCABEZADO + 5 KPIs + RESUMEN + GRÁFICA + CIFRAS ANUALES */
+          '<section class="card" style="margin-bottom:20px">' +
+            '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:flex-start;border-bottom:2px solid var(--brand);padding-bottom:14px">' +
+              '<div>' +
+                '<span class="eyebrow" style="margin-bottom:4px">Sección 1 · Resumen y serie histórica</span>' +
+                '<h2 style="margin:0">' + c.id + ' · ' + c.name + '</h2>' +
+                '<p style="margin:4px 0 0;font-size:0.88rem">' + c.dateLabel + ' · Sector: ' + c.sector + '</p>' +
+              '</div>' +
+              '<span class="snapshot-tag">' + c.snapshotNote + '</span>' +
+            '</div>' +
+
+            '<div class="kpi-strip">' +
+              c.kpis.map(function (k) {
+                return '<div class="kpi-box"><div class="kpi-value">' + am(k.value) + '</div><div class="kpi-label">' + am(k.label) + '</div></div>';
+              }).join('') +
+            '</div>' +
+
+            '<p style="font-size:0.96rem">' + am(c.summary) + '</p>' +
+
+            '<div class="chart-frame" style="margin:16px 0">' +
+              '<div style="font-size:0.85rem;font-weight:700;margin-bottom:8px">' + am(c.chartTitle) + '</div>' +
+              FundamentaCharts.renderBarSeriesSVG(c.chartSeries, c.id) +
+            '</div>' +
+
+            '<h4>Cifras por periodo</h4>' +
+            '<div class="table-wrap"><table><thead><tr>' +
+              c.annualHeaders.map(function (h) { return '<th>' + am(h) + '</th>'; }).join('') +
+            '</tr></thead><tbody>' +
+              c.annualRows.map(function (r) {
+                return '<tr>' + r.map(function (cell, ci) { return '<td class="' + (ci > 0 ? 'td-num' : '') + '">' + am(cell) + '</td>'; }).join('') + '</tr>';
+              }).join('') +
+            '</tbody></table></div>' +
+          '</section>' +
+
+          /* SECCIÓN 2: TABLAS 1-3 + ESPERADO VS REPORTADO */
+          '<section class="card" style="margin-bottom:20px">' +
+            '<span class="eyebrow">Sección 2 · Tablero 1–3 y Esperado vs. Reportado</span>' +
+            '<h3>Tabla 1 · Valuación y salud financiera</h3>' +
+            '<div class="table-wrap" style="margin-bottom:16px"><table><thead><tr><th>Métrica</th><th>Valor</th><th>Semáforo</th><th>Nota / fuente</th></tr></thead><tbody>' + renderTableRows(c.tables.t1) + '</tbody></table></div>' +
+            '<h3>Tabla 2 · Rentabilidad</h3>' +
+            '<div class="table-wrap" style="margin-bottom:16px"><table><thead><tr><th>Métrica</th><th>Valor</th><th>Semáforo</th><th>Nota / fuente</th></tr></thead><tbody>' + renderTableRows(c.tables.t2) + '</tbody></table></div>' +
+            '<h3>Tabla 3 · Proyecciones</h3>' +
+            '<div class="table-wrap" style="margin-bottom:18px"><table><thead><tr><th>Métrica</th><th>Valor</th><th>Semáforo</th><th>Nota / fuente</th></tr></thead><tbody>' + renderTableRows(c.tables.t3) + '</tbody></table></div>' +
+
+            '<h3>Esperado vs. Reportado</h3>' +
+            '<div class="table-wrap"><table><thead><tr><th>Concepto</th><th>Esperado</th><th>Reportado / Guía</th><th>Lectura / Diferencia</th></tr></thead><tbody>' +
+              c.expectedVsReported.map(function (r) {
+                return '<tr><td><strong>' + r[0] + '</strong></td><td>' + am(r[1]) + '</td><td class="td-num">' + am(r[2]) + '</td><td>' + am(r[3]) + '</td></tr>';
+              }).join('') +
+            '</tbody></table></div>' +
+          '</section>' +
+
+          /* SECCIÓN 3: MINI-ANÁLISIS + QUÉ TIENE QUE CUMPLIRSE + 3 HITOS */
+          '<section class="card" style="margin-bottom:20px">' +
+            '<span class="eyebrow">Sección 3 · Mini-análisis y escenarios</span>' +
+            '<div class="grid grid-2" style="margin-bottom:16px">' +
+              '<div class="card" style="background:var(--bg-subtle)"><h4>✔ Qué cumple</h4><p style="margin:0;font-size:0.9rem">' + am(c.miniAnalysis.cumple) + '</p></div>' +
+              '<div class="card" style="background:var(--bg-subtle)"><h4>🚩 Qué no cumple / tensiones</h4><p style="margin:0;font-size:0.9rem">' + am(c.miniAnalysis.noCumple) + '</p></div>' +
+              '<div class="card" style="background:var(--bg-subtle)"><h4>* Matices críticos</h4><p style="margin:0;font-size:0.9rem">' + am(c.miniAnalysis.matices) + '</p></div>' +
+              '<div class="card" style="background:var(--bg-subtle)"><h4>¿Por qué cae una empresa buena?</h4><p style="margin:0;font-size:0.9rem">' + am(c.miniAnalysis.whyFell) + '</p></div>' +
+            '</div>' +
+
+            '<div class="card" style="border-left:4px solid var(--sig-blue);margin-bottom:16px">' +
+              '<h3>Qué tiene que cumplirse (no es un precio objetivo)</h3>' +
+              '<p style="margin:0">' + am(c.whatMustBeTrue) + '</p>' +
+            '</div>' +
+
+            '<h4>3 noticias / hitos clave del caso</h4>' +
+            '<ul style="display:grid;gap:8px;padding-left:20px;margin:8px 0 0">' +
+              c.news.map(function (n) { return '<li>' + am(n) + '</li>'; }).join('') +
+            '</ul>' +
+          '</section>' +
+
+          /* SECCIÓN 4: REGISTRO DE VERIFICACIÓN Y FUENTES */
+          '<section class="card">' +
+            '<span class="eyebrow">Sección 4 · Registro de verificación y fuentes</span>' +
+            '<div class="table-wrap" style="margin-bottom:14px"><table><thead><tr><th>Marca</th><th>Dato revisado</th><th>Estado / detalle</th></tr></thead><tbody>' +
+              c.verification.map(function (v) {
+                return '<tr><td style="text-align:center;font-size:1.05rem">' + am(v[0]) + '</td><td><strong>' + am(v[1]) + '</strong></td><td style="font-size:0.86rem">' + am(v[2]) + '</td></tr>';
+              }).join('') +
+            '</tbody></table></div>' +
+            '<p style="font-size:0.84rem;margin:0"><strong>Fuentes y fechas:</strong> ' + c.sources + '</p>' +
+          '</section>';
+      }
+
+      // Comparador lado a lado
+      var selA = document.getElementById('cmp-a');
+      var selB = document.getElementById('cmp-b');
+      var optsHtml = cases.map(function (c) { return '<option value="' + c.id + '">' + c.id + ' · ' + c.name + '</option>'; }).join('');
+      selA.innerHTML = optsHtml; selB.innerHTML = optsHtml;
+      selA.value = 'MU'; selB.value = 'GOOG';
+
+      function renderCompare() {
+        var ca = cases.find(function (x) { return x.id === selA.value; });
+        var cb = cases.find(function (x) { return x.id === selB.value; });
+        function pick(cs, tbl, idx) { return cs.tables[tbl][idx] ? cs.tables[tbl][idx][1] + ' (' + cs.tables[tbl][idx][3] + ')' : 'no disponible'; }
+        var rows = [
+          ['Fecha de corte', ca.dateLabel, cb.dateLabel],
+          ['Precio (23-nov-2026)', pick(ca, 't1', 0), pick(cb, 't1', 0)],
+          ['Market Cap', pick(ca, 't1', 1), pick(cb, 't1', 1)],
+          ['P/E trailing', pick(ca, 't1', 2), pick(cb, 't1', 2)],
+          ['Beta (5 años)', pick(ca, 't1', 5), pick(cb, 't1', 5)],
+          ['Altman Z-Score', pick(ca, 't1', 6), pick(cb, 't1', 6)],
+          ['Deuda / Capital', pick(ca, 't1', 7), pick(cb, 't1', 7)],
+          ['EBIT margin', pick(ca, 't2', 0), pick(cb, 't2', 0)],
+          ['ROE', pick(ca, 't2', 1), pick(cb, 't2', 1)],
+          ['Matiz central', ca.miniAnalysis.matices, cb.miniAnalysis.matices]
+        ];
+        document.getElementById('cmp-table').innerHTML =
+          '<table><thead><tr><th>Dimensión</th><th>' + ca.id + ' · ' + ca.name + '</th><th>' + cb.id + ' · ' + cb.name + '</th></tr></thead><tbody>' +
+          rows.map(function (r) { return '<tr><td><strong>' + r[0] + '</strong></td><td>' + am(r[1]) + '</td><td>' + am(r[2]) + '</td></tr>'; }).join('') +
+          '</tbody></table>';
+      }
+      selA.addEventListener('change', renderCompare);
+      selB.addEventListener('change', renderCompare);
+
+      renderCase(activeId);
+      renderCompare();
+    })();
+  </script>
+</body>
+</html>

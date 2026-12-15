@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nivel 3 · Unidad 3: El tablero del analista — Fundamenta</title>
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body data-page="u3" data-unit-lock="3">
+  <div id="site-header-mount"></div>
+
+  <main id="main-content" class="container section">
+    <section id="unit-lock-banner" class="lock-banner" hidden>
+      <span class="sig sig-amber">🔒 Nivel 3 bloqueado</span>
+      <h2>Aprueba el Examen de la Unidad 2 (≥ 75%) para desbloquear esta unidad</h2>
+      <p style="max-width:56ch;margin:0 auto 18px">Primero domina la radiografía del estado de resultados para interpretar correctamente cada semáforo. Si eres revisor o docente, usa el <strong>Modo profesor</strong>.</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <a class="btn btn-primary" href="unidad-2.html#examen-u2">Ir al Examen de Unidad 2 →</a>
+        <button type="button" class="btn btn-secondary" data-action="toggle-free">Activar Modo profesor</button>
+      </div>
+    </section>
+
+    <div id="unit-protected-content">
+      <span class="eyebrow">Nivel 3 · Unidad 3 · Métricas y semáforos</span>
+      <h1>El tablero del analista: métricas, umbrales y trampas</h1>
+      <p class="lead">Aprende el método estandarizado de las 3 tablas (<strong>Métrica | Valor | Semáforo</strong>), experimenta con el Semáforo Vivo, recorre el Museo de las Trampas y practica con 6 calculadoras interactivas antes de armar tu propia TABLA.</p>
+
+      <div class="chart-frame" style="margin:14px 0">
+        <svg viewBox="0 0 820 120" role="img" aria-label="Ilustración editorial del tablero de semáforos de Fundamenta">
+          <rect x="12" y="14" width="796" height="92" rx="12" fill="#172A3A"/>
+          <circle cx="62" cy="60" r="14" fill="#2DD488"/>
+          <circle cx="102" cy="60" r="14" fill="#F5B546"/>
+          <circle cx="142" cy="60" r="14" fill="#F87171"/>
+          <circle cx="182" cy="60" r="14" fill="#68A4FF"/>
+          <text x="224" y="48" fill="#FFFDF8" font-size="14" font-weight="700">TABLA 1 (Valuación y Salud) · TABLA 2 (Rentabilidad) · TABLA 3 (Proyecciones)</text>
+          <text x="224" y="74" fill="#C5CDD6" font-size="11">Semáforo de consenso en TODAS las métricas (Investopedia · CFI · Damodaran · SEC/FINRA · Fundamenta)</text>
+        </svg>
+      </div>
+
+      <div class="disclaimer-box">
+        <strong>Aviso educativo:</strong>
+        <span>Los semáforos son filtros analíticos pedagógicos sobre fotos congeladas del proyecto (oct–nov 2026). Nunca son recomendación de compra o venta y siempre se leen junto a su columna de matiz (*).</span>
+      </div>
+
+      <!-- BLOQUE 1: LAS 3 TABLAS Y UMBRALES DE CONSENSO COMPLETOS -->
+      <section class="section-tight">
+        <h2>1. Método de las 3 Tablas y umbrales de consenso completos</h2>
+        <p style="font-size:0.9rem">Ahora <strong>todas las métricas</strong> llevan un semáforo pertinente respaldado por los umbrales de consenso más repetidos en literatura financiera (Investopedia, Corporate Finance Institute, Aswath Damodaran y estándares FINRA/SEC):</p>
+        <div class="grid grid-3" style="margin-top:14px">
+          <div class="card">
+            <span class="concept-tag">Tabla 1 · Valuación, escala y salud</span>
+            <h3>10 indicadores con semáforo</h3>
+            <ul style="padding-left:18px;font-size:0.86rem;margin:0;display:grid;gap:5px">
+              <li><strong>Precio vs. máx. 52s:</strong> 0 a −15% ✅ · −15 a −30% o techo caro 🟡 · &gt;−30% 🚩 <em>(contexto, no recomendación)</em></li>
+              <li><strong>Market Cap (FINRA/CFI):</strong> &gt;$200B 🔵 Mega · $10–200B ✅ Large · $2–10B 🟡 Mid · &lt;$2B 🚩 Small</li>
+              <li><strong>P/E trailing y forward:</strong> &lt;30x ✅ · 30–40x 🟡 · &gt;40x 🚩</li>
+              <li><strong>PEG:</strong> &lt;1 ✅ · 1–2 🟡 · &gt;2 🚩 · <em>Distorsionado → 🟡 Artefacto*</em></li>
+              <li><strong>Beta 5a (CAPM/CFI):</strong> &lt;1.0 ✅ Defensiva · 1.0–1.5 🟡 Moderada · &gt;1.5 🚩 Alta volatilidad <em>(no mide quiebra*)</em></li>
+              <li><strong>Altman Z-Score:</strong> &gt;3 ✅ · ≤3 🚩</li>
+              <li><strong>Deuda / Capital total:</strong> &lt;30% ✅ · 30–60% 🟡 · &gt;60% 🚩</li>
+              <li><strong>Cobertura de intereses:</strong> &gt;8x ✅ · 3–8x 🟡 · &lt;3x 🚩 <em>(caja neta = ✅*)</em></li>
+              <li><strong>EPS forecast / Guía:</strong> Expansión &gt;10% ✅ · Mixta/0–10% 🟡 · Contracción 🚩</li>
+            </ul>
+          </div>
+          <div class="card">
+            <span class="concept-tag">Tabla 2 · Rentabilidad</span>
+            <h3>Eficiencia del negocio</h3>
+            <ul style="padding-left:18px;font-size:0.86rem;margin:0;display:grid;gap:6px">
+              <li><strong>EBIT margin:</strong> &gt;20% 🔵 · 10–20% ✅ · 0–10% 🟡 · &lt;0% 🚩</li>
+              <li><strong>ROE:</strong> &gt;15% 🔵 · 8–15% ✅ · 0–8% 🟡 · &lt;0% 🚩 <em>(revisar recompras*)</em></li>
+              <li><strong>ROA:</strong> &gt;8% ✅ · 4–8% 🟡 · &lt;4% 🚩 <em>(contraste limpio)</em></li>
+            </ul>
+          </div>
+          <div class="card">
+            <span class="concept-tag">Tabla 3 · Proyecciones y crecimiento</span>
+            <h3>Expansión y honestidad</h3>
+            <ul style="padding-left:18px;font-size:0.86rem;margin:0;display:grid;gap:6px">
+              <li><strong>EPS growth YoY:</strong> &gt;20% ✅ · 0–20% 🟡 · &lt;0% 🚩</li>
+              <li><strong>Ingresos YoY / Revenue CAGR 5a (CFI):</strong> &gt;15% 🔵 Excelente · 10–15% ✅ Cumple · 5–10% 🟡 Moderado · &lt;5% 🚩 Bajo</li>
+              <li><strong>Regla de transparencia:</strong> cuando no hay consenso a 5 años, se aplica el semáforo de referencia con <strong>*</strong> al histórico 4–5a o guía 1–3a (o ⚪ si el dato no existe en fuente confiable).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card" id="u3-semaforo" style="margin-top:18px"></div>
+      </section>
+
+      <!-- BLOQUE 2: MUSEO DE LAS TRAMPAS -->
+      <section class="section-tight section-border">
+        <span class="eyebrow">8 distorsiones clásicas con casos reales</span>
+        <h2>2. Museo de las trampas (con mini-demos interactivas)</h2>
+        <p>Un semáforo sin criterio engaña. Explora cada sala del museo y prueba cómo cambia la lectura al revelar el matiz oculto:</p>
+        <div class="grid grid-2" id="u3-museum" style="margin-top:16px"></div>
+      </section>
+
+      <!-- BLOQUE 3: CALCULADORAS INTERACTIVAS -->
+      <section class="section-tight section-border">
+        <span class="eyebrow">Laboratorio cuantitativo</span>
+        <h2>3. Calculadoras interactivas con fórmula visible</h2>
+        <p>Prueba valores reales o propios (precargados con cifras verificadas de AAPL, GOOG y el ejemplo tipo Ford $8,350M ÷ 511M ≈ $16.30):</p>
+        <div id="u3-calcs" style="margin-top:14px"></div>
+      </section>
+
+      <!-- BLOQUE 4: MINI-JUEGO 15 RATIOS -->
+      <section class="section-tight section-border" id="artefacto-juego">
+        <span class="eyebrow">Entrenamiento de ojo crítico</span>
+        <h2>4. Mini-juego «¿Artefacto o riesgo real?» (15 casos)</h2>
+        <div id="u3-artifact-game" style="margin-top:14px"></div>
+      </section>
+
+      <!-- BLOQUE 5: ARMA TU TABLA -->
+      <section class="section-tight section-border" id="arma-tabla">
+        <span class="eyebrow">Práctica guiada</span>
+        <h2>5. Ejercicio «Arma tu TABLA» (datos congelados · 23-nov-2026)</h2>
+        <div id="u3-build-table" style="margin-top:14px"></div>
+      </section>
+
+      <!-- BLOQUE 6: 25 CONCEPTOS -->
+      <section class="section-tight section-border">
+        <h2>6. Tarjetas de estudio (25 conceptos de la Unidad 3)</h2>
+        <div id="u3-concepts"></div>
+      </section>
+
+      <!-- BLOQUE 7: 8 EJERCICIOS -->
+      <section class="section-tight section-border">
+        <h2>7. Práctica rápida (8 ejercicios aplicados)</h2>
+        <div id="u3-quick"></div>
+      </section>
+
+      <!-- BLOQUE 8: EXAMEN UNIDAD 3 -->
+      <section class="section-tight section-border" id="examen-u3">
+        <span class="eyebrow">Evaluación de nivel</span>
+        <h2>8. Examen de práctica · Unidad 3 (16 preguntas)</h2>
+        <p>Aprueba con ≥ 75% para desbloquear el <strong>Nivel 4 · Unidad 4 (Valuación, ciclos y juicio)</strong>.</p>
+        <div id="u3-exam"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="js/state.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/quiz-engine.js"></script>
+  <script src="data/concepts.js"></script>
+  <script src="data/unit-interactives.js"></script>
+  <script src="data/exams.js"></script>
+  <script src="js/unit-ui.js"></script>
+  <script>
+    (function () {
+      FundamentaCharts.initLiveSemaforo('u3-semaforo');
+      FundamentaUnitUI.initTrapMuseum('u3-museum');
+      FundamentaUnitUI.initCalculators('u3-calcs');
+      FundamentaUnitUI.initArtifactGame('u3-artifact-game');
+      FundamentaUnitUI.initBuildTableExercise('u3-build-table');
+      FundamentaUnitUI.renderConceptDeck('u3-concepts', 3);
+
+      var QUICK_U3 = [
+        { q: 'P/E de 45x en Tabla 1. ¿Qué semáforo recibe?', opts: ['🚩 Rojo (>40x)', '🟡 Amarillo', '✅ Verde'], ans: 0, exp: 'Umbral P/E: <30x ✅ · 30–40x 🟡 · >40x 🚩.' },
+        { q: 'Una aseguradora (OSCR) arroja Z-Score de 1.8 en un agregador. ¿Es válido usar ese semáforo?', opts: ['No, Altman Z-Score no aplica a bancos ni aseguradoras', 'Sí, quiebra segura', 'Solo si su Beta es < 1'], ans: 0, exp: 'El balance financiero de aseguradoras y bancos rompe las razones de Altman.' },
+        { q: 'AAPL tiene Deuda/Capital de 41.7%† 🟡 pero ~$57B† de caja neta. ¿Tiene estrés de solvencia?', opts: ['No, la caja y valores superan ampliamente toda la deuda', 'Sí, insolvencia inminente', 'Significa que no tiene ingresos'], ans: 0, exp: 'Siempre contrasta Deuda/Capital contra Caja Neta.' },
+        { q: 'MU tiene P/E trailing 11.5x (corte 3-nov-2026) sobre utilidades FY26 ($85B). Si volviera a FY25 ($8.5B), ¿qué pasaría?', opts: ['Su P/E ilustrativo saltaría a ~114x', 'Bajaría a 2x', 'Permanecería en 11.5x'], ans: 0, exp: 'Saltaría a ~114x†; por eso en memoria cíclica un P/E bajo en pico es una trampa clásica.' },
+        { q: 'WDC mostró ROE de 131% pero ~78% limpio. ¿Qué provocó la diferencia?', opts: ['Efectos contables extraordinarios ligados a Sandisk', 'Errores de tipo de cambio', 'Cero patrimonio'], ans: 0, exp: 'Siempre aísla ganancias únicas antes de evaluar ROE y P/E.' },
+        { q: '¿Qué valor de la regla Lynch (Crecimiento + Dividendo) ÷ P/E se considera «atractivo»?', opts: ['≥ 2.0 (>1.5 aceptable)', '< 0.5', 'Exactamente 0'], ans: 0, exp: 'Paráfrasis de Lynch: >1.5 aceptable, ≥2 atractivo.' },
+        { q: 'No existe consenso de Revenue CAGR a 5 años para una empresa. ¿Qué haces en Tabla 3?', opts: ['Anotar que no hay consenso 5a y usar histórico o guía 1–3a con nota aclaratoria (nunca inventar cifras)', 'Inventar 15% sin avisar para poner «Excelente»', 'Borrar toda la tabla'], ans: 0, exp: 'Nunca se inventan datos; se transparenta la fuente y se marca el matiz *.' },
+        { q: 'PLTR creció ingresos +96% en T3, pero TCV solo +6% y margen FCF bajó de 63% a 53%. ¿Qué enseña?', opts: ['Contrastar ventas presentes contra métricas adelantadas de contratación y caja', 'Ignorar los contratos si el Z-Score es 128', 'Que TCV no importa en software'], ans: 0, exp: 'A ~261x utilidades, los indicadores adelantados son críticos.' }
+      ];
+      FundamentaUnitUI.renderQuickExercises('u3-quick', QUICK_U3, 3);
+
+      FundamentaQuiz.mount(document.getElementById('u3-exam'), {
+        unit: 3,
+        passThreshold: 75,
+        questions: FundamentaExams.units[3]
+      });
+    })();
+  </script>
+</body>
+</html>

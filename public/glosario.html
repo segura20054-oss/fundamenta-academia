@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Glosario SEC EDGAR y Guía de Reportes — Fundamenta</title>
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body data-page="glosario">
+  <div id="site-header-mount"></div>
+
+  <main id="main-content" class="container section">
+    <span class="eyebrow">Diccionario bilingüe inglés → español</span>
+    <h1>Glosario de reportes financieros y SEC EDGAR</h1>
+    <p class="lead">Busca cualquier término que encuentres en comunicados oficiales (8-K, 10-Q, 10-K, 6-K, 20-F) y aprende paso a paso cómo verificar cifras directamente en <code>sec.gov/edgar</code>.</p>
+
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0">
+      <input type="search" id="gl-search" class="input" placeholder="Buscar en inglés o español (ej. Revenue, FCF, 10-K, RPO)..." style="flex:1;min-width:240px" aria-label="Buscar término en el glosario">
+      <select id="gl-cat" class="input" style="width:auto" aria-label="Filtrar por categoría">
+        <option value="all">Todas las categorías</option>
+      </select>
+    </div>
+
+    <div class="table-wrap" id="gl-table"></div>
+
+    <!-- MINI-GUÍA SEC EDGAR -->
+    <section class="section section-border" id="guia-edgar">
+      <span class="eyebrow">Verificación en fuente primaria</span>
+      <h2>Cómo encontrar el comunicado de resultados en sec.gov/edgar</h2>
+      <p>Los portales gratuitos suelen retrasarse o mezclar bases contables. Verificar el comunicado original en la SEC toma menos de dos minutos:</p>
+      <div class="grid grid-3" id="edgar-steps" style="margin:16px 0"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px">
+        <a class="btn btn-primary btn-sm" href="https://www.sec.gov/edgar/searchedgar/companysearch" target="_blank" rel="noopener noreferrer">Abrir SEC EDGAR Company Search ↗</a>
+        <a class="btn btn-secondary btn-sm" href="https://www.sec.gov/edgar/search/" target="_blank" rel="noopener noreferrer">Abrir EDGAR Full-Text Search ↗</a>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="js/state.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="data/glosario.js"></script>
+  <script>
+    (function () {
+      var terms = FundamentaGlossary.terms;
+      var steps = FundamentaGlossary.edgarSteps;
+      var am = FundamentaShell.formatAuditMarks;
+      var search = document.getElementById('gl-search');
+      var catSel = document.getElementById('gl-cat');
+      var tbl = document.getElementById('gl-table');
+
+      var cats = [];
+      terms.forEach(function (t) { if (cats.indexOf(t.cat) < 0) cats.push(t.cat); });
+      cats.forEach(function (c) { var o = document.createElement('option'); o.value = c; o.textContent = c; catSel.appendChild(o); });
+
+      function render() {
+        var q = (search.value || '').trim().toLowerCase();
+        var cat = catSel.value;
+        var filtered = terms.filter(function (t) {
+          var okC = cat === 'all' || t.cat === cat;
+          var okQ = !q || (t.en + ' ' + t.es + ' ' + t.def + ' ' + t.example).toLowerCase().indexOf(q) >= 0;
+          return okC && okQ;
+        });
+
+        tbl.innerHTML =
+          '<table><thead><tr><th>Término en inglés (EDGAR)</th><th>Equivalente en español</th><th>Categoría</th><th>Explicación y ejemplo</th></tr></thead><tbody>' +
+          (filtered.length ? filtered.map(function (t) {
+            return '<tr>' +
+              '<td><strong>' + t.en + '</strong></td>' +
+              '<td><strong>' + t.es + '</strong></td>' +
+              '<td><span class="snapshot-tag">' + t.cat + '</span></td>' +
+              '<td style="font-size:0.88rem">' + am(t.def) + '<div style="margin-top:4px;color:var(--ink-muted);font-size:0.82rem"><em>Ej.: ' + am(t.example) + '</em></div></td>' +
+            '</tr>';
+          }).join('') : '<tr><td colspan="4">No se encontraron términos con ese filtro.</td></tr>') +
+          '</tbody></table>';
+      }
+
+      document.getElementById('edgar-steps').innerHTML = steps.map(function (s) {
+        return '<article class="card">' +
+          '<span class="concept-tag">Paso ' + s.step + '</span>' +
+          '<h3 style="margin-top:4px">' + s.title + '</h3>' +
+          '<p style="font-size:0.88rem">' + s.desc + '</p>' +
+          '<p style="font-size:0.82rem;color:var(--gold);margin:0"><strong>Consejo:</strong> ' + s.tip + '</p>' +
+        '</article>';
+      }).join('');
+
+      search.addEventListener('input', render);
+      catSel.addEventListener('change', render);
+      render();
+    })();
+  </script>
+</body>
+</html>

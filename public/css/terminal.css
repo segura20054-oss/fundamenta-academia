@@ -1,0 +1,368 @@
+/* ==========================================================================
+   FUNDAMENTA 2.0 · Estilos del Terminal en Vivo (Companio + TIKR + Investing)
+   ========================================================================== */
+
+.term-search-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  padding: 14px 16px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 18px;
+}
+.term-search-wrap {
+  position: relative;
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.term-search-input {
+  width: 100%;
+  padding: 10px 44px 10px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-subtle);
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.term-search-input:focus {
+  outline: 2px solid var(--sig-blue);
+  border-color: var(--sig-blue);
+}
+.term-kbd-hint {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  padding: 2px 6px;
+  pointer-events: none;
+}
+.term-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 600;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  max-height: 340px;
+  overflow-y: auto;
+  display: none;
+}
+.term-dropdown.open { display: block; }
+.term-dd-item {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink);
+}
+.term-dd-item:last-child { border-bottom: none; }
+.term-dd-item:hover, .term-dd-item:focus { background: var(--brand-soft); outline: none; }
+.term-dd-sym { font-family: var(--font-mono); font-weight: 800; color: var(--brand); }
+[data-theme="dark"] .term-dd-sym { color: var(--accent); }
+.term-dd-name { font-size: 0.84rem; color: var(--ink-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.term-quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.term-chip {
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s var(--ease);
+}
+.term-chip:hover, .term-chip.active {
+  background: var(--brand);
+  color: var(--brand-ink);
+  border-color: var(--brand);
+}
+.term-chip.bmv { border-color: var(--sig-green-border); }
+
+/* Company Hero Header */
+.term-hero {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px 22px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 18px;
+}
+.term-hero-left { min-width: 0; flex: 1 1 320px; }
+.term-hero-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.term-price-big {
+  font-family: var(--font-mono);
+  font-size: clamp(1.7rem, 3vw, 2.3rem);
+  font-weight: 800;
+  line-height: 1.05;
+  color: var(--ink);
+}
+.term-chg-up { color: var(--sig-green); font-family: var(--font-mono); font-weight: 700; font-size: 0.92rem; }
+.term-chg-down { color: var(--sig-red); font-family: var(--font-mono); font-weight: 700; font-size: 0.92rem; }
+
+/* Interactive Price Chart & Range Measurement */
+.term-chart-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.term-tf-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  background: var(--bg-subtle);
+  padding: 3px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+}
+.term-tf-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 5px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.term-tf-btn.active {
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+.term-measure-banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  border-radius: var(--radius-md);
+  background: var(--sig-blue-bg);
+  border: 1px solid var(--sig-blue-border);
+  font-size: 0.82rem;
+}
+.term-svg-host {
+  width: 100%;
+  user-select: none;
+  touch-action: pan-y;
+}
+.term-svg-host svg { width: 100%; height: auto; display: block; }
+
+/* TIKR Interactive Financial Table + Chart Builder */
+.tikr-builder-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  margin-bottom: 16px;
+}
+.tikr-series-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+.tikr-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-strong);
+  font-size: 0.79rem;
+  font-weight: 700;
+}
+.tikr-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.tikr-pill button {
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  font-weight: 800;
+  padding: 0 3px;
+  font-size: 0.85rem;
+}
+.tikr-pill button:hover { color: var(--ink); }
+
+.tikr-table tbody tr {
+  cursor: pointer;
+  transition: background 0.12s var(--ease);
+}
+.tikr-table tbody tr.is-plotted {
+  background: color-mix(in srgb, var(--sig-blue-bg) 65%, var(--bg-elevated));
+}
+.tikr-table tbody tr.is-subtotal td {
+  font-weight: 700;
+  border-top: 1px solid var(--border-strong);
+}
+.tikr-table tbody tr td:first-child {
+  position: sticky;
+  left: 0;
+  background: inherit;
+  min-width: 200px;
+  z-index: 2;
+}
+.tikr-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 4px;
+  border: 1.5px solid var(--border-strong);
+  margin-right: 8px;
+  font-size: 0.7rem;
+  vertical-align: middle;
+}
+.tikr-table tbody tr.is-plotted .tikr-check {
+  border-color: var(--sig-blue);
+  background: var(--sig-blue);
+  color: #fff;
+}
+.td-neg { color: var(--sig-red) !important; }
+
+/* InvestingPro-style Peer Position Bar */
+.peer-bar-track {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  min-width: 110px;
+}
+.peer-dot {
+  position: absolute;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--bg-elevated);
+}
+.peer-dot-self { background: var(--sig-blue); z-index: 3; width: 13px; height: 13px; }
+.peer-dot-avg { background: var(--accent); z-index: 2; }
+
+/* Segment Horizontal Bars */
+.seg-bar-row {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+.seg-bar-bg {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+.seg-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--brand), var(--sig-blue));
+}
+
+/* Global Ctrl+K Command Modal */
+.cmdk-panel {
+  max-width: 540px;
+  width: 100%;
+}
+.cmdk-results {
+  margin-top: 10px;
+  max-height: 300px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+/* Header Dropdown for Academia / Herramientas */
+.nav-dropdown-wrap { position: relative; }
+.nav-dropdown-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 215px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  padding: 6px;
+  z-index: 400;
+  list-style: none;
+  margin: 0;
+}
+.nav-dropdown-wrap.open .nav-dropdown-menu { display: grid; gap: 2px; }
+.nav-dropdown-menu a {
+  display: block;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 0.84rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+.nav-dropdown-menu a:hover { background: var(--brand-soft); color: var(--brand); }
+
+/* Live Pulse Dot */
+.live-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #2DD488;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
+/* Loading Skeleton */
+.term-loading {
+  padding: 42px 20px;
+  text-align: center;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+}
+
+@media (max-width: 640px) {
+  .term-hero { padding: 16px; }
+  .term-hero-right { align-items: flex-start; width: 100%; }
+  .tikr-table tbody tr td:first-child { min-width: 150px; }
+}

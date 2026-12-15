@@ -1,0 +1,1472 @@
+/* ==========================================================================
+   FUNDAMENTA 2.0 · Motor del Terminal en Vivo (Fase 1)
+   Fusiona: Companio (Resumen, Medición de tramo, Sankey, Segmentos, Escenarios)
+          + TIKR (Tablas financieras graficables al clic hasta 6 series + PNG/CSV)
+          + InvestingPro (Estadísticas clave, Pares con barra de rango, Reportes)
+          + Fundamenta (3 Tablas oficiales, semáforos de consenso y artefactos *)
+   Soporta: EE. UU. (NYSE/NASDAQ) y BMV México (.MX)
+   ========================================================================== */
+(function (global) {
+  'use strict';
+
+  var SERIES_COLORS = ['#E87A3E', '#10B981', '#8B5CF6', '#3B82F6', '#D97706', '#EC4899'];
+
+  var FIN_TABLES = {
+    is: [
+      { key: 'revenue', label: 'Ingresos totales', isSubtotal: true },
+      { key: 'costOfRevenue', label: 'Costo de ventas', absNeg: true },
+      { key: 'grossProfit', label: 'Utilidad bruta', isSubtotal: true },
+      { key: 'grossMargin', label: 'Margen bruto (%)', isPct: true },
+      { key: 'rd', label: 'Investigación y desarrollo (R&D)', absNeg: true },
+      { key: 'sga', label: 'Ventas, generales y adm. (SG&A)', absNeg: true },
+      { key: 'operatingExpenses', label: 'Gastos operativos totales', absNeg: true },
+      { key: 'operatingIncome', label: 'Utilidad operativa (EBIT)', isSubtotal: true },
+      { key: 'ebitMargin', label: 'Margen operativo EBIT (%)', isPct: true },
+      { key: 'interestExpense', label: 'Gastos por intereses', absNeg: true },
+      { key: 'incomeTax', label: 'Impuestos sobre la renta', absNeg: true },
+      { key: 'netIncome', label: 'Utilidad neta', isSubtotal: true },
+      { key: 'netMargin', label: 'Margen neto (%)', isPct: true },
+      { key: 'epsDiluted', label: 'BPA diluido (EPS)', isPerShare: true }
+    ],
+    bs: [
+      { key: 'cashAndSt', label: 'Efectivo e inversiones CP', isSubtotal: true },
+      { key: 'currentAssets', label: 'Activos circulantes' },
+      { key: 'totalAssets', label: 'Activos totales', isSubtotal: true },
+      { key: 'currentLiabilities', label: 'Pasivos circulantes' },
+      { key: 'totalLiabilities', label: 'Pasivos totales', isSubtotal: true },
+      { key: 'totalDebt', label: 'Deuda total', isSubtotal: true },
+      { key: 'netCash', label: 'Caja neta (Efectivo − Deuda)†', isSubtotal: true },
+      { key: 'retainedEarnings', label: 'Utilidades retenidas' },
+      { key: 'stockholdersEquity', label: 'Patrimonio contable', isSubtotal: true }
+    ],
+    cf: [
+      { key: 'operatingCashFlow', label: 'Flujo de efectivo operativo', isSubtotal: true },
+      { key: 'capex', label: 'Gastos de capital (CapEx)', absNeg: true },
+      { key: 'freeCashFlow', label: 'Flujo de Caja Libre (FCF)', isSubtotal: true },
+      { key: 'fcfMargin', label: 'Margen FCF (%)', isPct: true },
+      { key: 'da', label: 'Depreciación y amortización' },
+      { key: 'buybacks', label: 'Recompra de acciones' },
+      { key: 'dividendsPaid', label: 'Dividendos pagados' }
+    ],
+    ratios: [
+      { key: 'grossMargin', label: 'Margen bruto (%)', isPct: true },
+      { key: 'ebitMargin', label: 'Margen operativo EBIT (%)', isPct: true },
+      { key: 'netMargin', label: 'Margen neto (%)', isPct: true },
+      { key: 'fcfMargin', label: 'Margen FCF (%)', isPct: true },
+      { key: 'roe', label: 'ROE (%)', isPct: true, isSubtotal: true },
+      { key: 'roa', label: 'ROA (%)', isPct: true },
+      { key: 'debtToCapital', label: 'Deuda / Capital total (%)', isPct: true }
+    ]
+  };
+
+  var state = {
+    ticker: 'AAPL',
+    range: '1y',
+    data: null,
+    activeTab: 'resumen',
+    chartMode: 'price', // 'price' | 'tech'
+    measure: null, // { i0, i1 }
+    finSubTab: 'is', // 'is' | 'bs' | 'cf' | 'ratios' | 'sankey'
+    finFreq: 'annual', // 'annual' | 'quarterly' | 'ltm'
+    finUnit: 'MM', // 'K' | 'MM' | 'B'
+    showLabels: true,
+    plottedSeries: [
+      { key: 'revenue', label: 'Ingresos totales', type: 'bar', color: SERIES_COLORS[0] },
+      { key: 'grossProfit', label: 'Utilidad bruta', type: 'bar', color: SERIES_COLORS[1] },
+      { key: 'operatingIncome', label: 'Utilidad operativa (EBIT)', type: 'bar', color: SERIES_COLORS[2] },
+      { key: 'netIncome', label: 'Utilidad neta', type: 'bar', color: SERIES_COLORS[3] }
+    ],
+    sankeyYearIdx: -1,
+    sankeyMode: 'usd', // 'usd' | 'pct'
+    valScenario: 'base'
+  };
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function curSym(currency) {
+    return currency === 'MXN' ? 'MX$' : '$';
+  }
+
+  function fmtPrice(v, currency) {
+    if (v == null || !isFinite(v)) return 'N/D';
+    return curSym(currency) + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function fmtCompact(v, currency) {
+    if (v == null || !isFinite(v)) return 'N/D';
+    var sign = v < 0 ? '−' : '';
+    var a = Math.abs(v);
+    var sym = curSym(currency);
+    if (a >= 1e12) return sign + sym + (a / 1e12).toFixed(2) + 'T';
+    if (a >= 1e9) return sign + sym + (a / 1e9).toFixed(2) + 'B';
+    if (a >= 1e6) return sign + sym + (a / 1e6).toFixed(1) + 'M';
+    if (a >= 1e3) return sign + sym + (a / 1e3).toFixed(1) + 'K';
+    return sign + sym + a.toFixed(2);
+  }
+
+  function fmtFinCell(v, meta, unit) {
+    if (v == null || !isFinite(v)) return '—';
+    if (meta.isPct) return v.toFixed(1) + '%';
+    if (meta.isPerShare) return (v < 0 ? '(' + Math.abs(v).toFixed(2) + ')' : v.toFixed(2));
+    var div = unit === 'B' ? 1e9 : (unit === 'K' ? 1e3 : 1e6);
+    var scaled = v / div;
+    var formatted = Math.abs(scaled).toLocaleString('en-US', { minimumFractionDigits: scaled >= 100 ? 0 : 1, maximumFractionDigits: scaled >= 100 ? 1 : 2 });
+    return scaled < 0 ? '(' + formatted + ')' : formatted;
+  }
+
+  function getActiveFinRows() {
+    if (!state.data || !state.data.financials) return [];
+    var f = state.data.financials;
+    if (state.finFreq === 'quarterly') return (f.quarterly || []).slice(-8);
+    if (state.finFreq === 'ltm') {
+      var arr = (f.annual || []).slice(-6);
+      if (f.ltm) arr = arr.concat([f.ltm]);
+      return arr;
+    }
+    return (f.annual || []).slice(-7);
+  }
+
+  function updateUrlTicker(sym) {
+    try {
+      var u = new URL(global.location.href);
+      u.searchParams.set('ticker', sym);
+      global.history.replaceState({}, '', u.toString());
+    } catch (e) { /* file:// */ }
+  }
+
+  function highlightActiveChip() {
+    document.querySelectorAll('.term-chip').forEach(function (c) {
+      c.classList.toggle('active', c.getAttribute('data-pick') === state.ticker);
+    });
+  }
+
+  /* ---------------- CARGA DE SALUD DE FUENTES ---------------- */
+  function loadHealth() {
+    var box = document.getElementById('term-api-badges');
+    if (!box) return;
+    if (global.location.protocol === 'file:') {
+      box.innerHTML = '<span class="sig sig-amber">Modo local offline (file://)</span>';
+      return;
+    }
+    global.fetch('/api/health').then(function (r) { return r.json(); }).then(function (h) {
+      if (!h || !h.sources) return;
+      box.innerHTML =
+        '<span class="sig sig-green" title="Cotizaciones EE. UU. + BMV México">✔ Yahoo Finance</span>' +
+        '<span class="sig sig-green" title="Estados 10-K y 10-Q oficiales EE. UU.">✔ SEC EDGAR</span>' +
+        '<span class="sig ' + (h.sources.finnhub.enabled ? 'sig-green' : 'sig-neutral') + '" title="Configura FINNHUB_API_KEY en Netlify">' + (h.sources.finnhub.enabled ? '✔' : '⚪') + ' Finnhub</span>' +
+        '<span class="sig ' + (h.sources.fmp.enabled ? 'sig-green' : 'sig-neutral') + '" title="Configura FMP_API_KEY en Netlify para segmentos">' + (h.sources.fmp.enabled ? '✔' : '⚪') + ' FMP Segmentos</span>';
+    }).catch(function () {
+      box.innerHTML = '<span class="sig sig-amber">API local no iniciada</span>';
+    });
+  }
+
+  /* ---------------- BUSCADOR AUTOCOMPLETE ---------------- */
+  function initSearch() {
+    var inp = document.getElementById('term-search-input');
+    var dd = document.getElementById('term-search-dd');
+    var goBtn = document.getElementById('term-search-go');
+    if (!inp || !dd) return;
+
+    var timer = null;
+    function renderDropdown(items) {
+      if (!items || !items.length) {
+        dd.innerHTML = '<div style="padding:10px 14px;font-size:0.84rem;color:var(--ink-muted)">Sin coincidencias. Para BMV agrega <code>.MX</code> (ej. WALMEX.MX).</div>';
+        dd.classList.add('open');
+        return;
+      }
+      dd.innerHTML = items.map(function (it) {
+        var mBadge = it.market === 'BMV México' ? 'sig-green' : 'sig-blue';
+        return '<button type="button" class="term-dd-item" role="option" data-dd-sym="' + esc(it.symbol) + '">' +
+          '<div style="min-width:0;display:flex;gap:10px;align-items:center">' +
+            '<span class="term-dd-sym">' + esc(it.symbol) + '</span>' +
+            '<span class="term-dd-name">' + esc(it.name) + '</span>' +
+          '</div>' +
+          '<span class="sig ' + mBadge + '" style="font-size:0.68rem">' + esc(it.market || it.exchange) + '</span>' +
+        '</button>';
+      }).join('');
+      dd.classList.add('open');
+      dd.querySelectorAll('[data-dd-sym]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var sym = btn.getAttribute('data-dd-sym');
+          dd.classList.remove('open');
+          inp.value = sym;
+          loadTicker(sym);
+        });
+      });
+    }
+
+    function doSearch(q) {
+      if (global.location.protocol === 'file:') return;
+      global.fetch('/api/search?q=' + encodeURIComponent(q)).then(function (r) { return r.json(); }).then(function (d) {
+        renderDropdown(d.results || []);
+      }).catch(function () {});
+    }
+
+    inp.addEventListener('input', function () {
+      clearTimeout(timer);
+      var v = inp.value.trim();
+      timer = setTimeout(function () { doSearch(v); }, 180);
+    });
+    inp.addEventListener('focus', function () {
+      if (!dd.innerHTML) doSearch(inp.value.trim());
+      else dd.classList.add('open');
+    });
+    inp.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') {
+        ev.preventDefault();
+        dd.classList.remove('open');
+        var v = inp.value.trim().toUpperCase();
+        if (v) loadTicker(v);
+      } else if (ev.key === 'Escape') {
+        dd.classList.remove('open');
+      }
+    });
+    if (goBtn) {
+      goBtn.addEventListener('click', function () {
+        dd.classList.remove('open');
+        var v = inp.value.trim().toUpperCase();
+        if (v) loadTicker(v);
+      });
+    }
+    document.addEventListener('click', function (ev) {
+      if (!ev.target.closest('.term-search-wrap')) dd.classList.remove('open');
+    });
+
+    document.querySelectorAll('.term-chip').forEach(function (c) {
+      c.addEventListener('click', function () {
+        var sym = c.getAttribute('data-pick');
+        inp.value = sym;
+        loadTicker(sym);
+      });
+    });
+  }
+
+  /* ---------------- CARGA PRINCIPAL DE TICKER ---------------- */
+  function loadTicker(ticker, range) {
+    var app = document.getElementById('term-app');
+    if (!app) return;
+    state.ticker = String(ticker || 'AAPL').trim().toUpperCase();
+    state.range = range || state.range || '1y';
+    state.measure = null;
+    updateUrlTicker(state.ticker);
+    highlightActiveChip();
+
+    if (global.location.protocol === 'file:') {
+      renderOfflineNotice(app);
+      return;
+    }
+
+    app.innerHTML =
+      '<div class="term-loading">' +
+        '<span class="eyebrow" style="justify-content:center">Consultando fuentes gratuitas en vivo…</span>' +
+        '<h3 style="margin:6px 0">Analizando ' + esc(state.ticker) + '</h3>' +
+        '<p style="font-size:0.86rem;margin:0;color:var(--ink-muted)">Extrayendo cotización, estados financieros, semáforos, pares y noticias…</p>' +
+      '</div>';
+
+    global.fetch('/api/stock?ticker=' + encodeURIComponent(state.ticker) + '&range=' + encodeURIComponent(state.range))
+      .then(function (r) {
+        return r.json().then(function (body) { return { ok: r.ok, status: r.status, body: body }; });
+      })
+      .then(function (res) {
+        if (!res.ok) {
+          app.innerHTML =
+            '<div class="card" style="border-color:var(--sig-red-border)">' +
+              '<h3>No se pudo cargar «' + esc(state.ticker) + '»</h3>' +
+              '<p>' + esc(res.body && res.body.error ? res.body.error : 'Error al consultar la API.') + '</p>' +
+              '<p style="font-size:0.84rem;color:var(--ink-muted)">Consejo: para acciones de la BMV de México agrega <code>.MX</code> al final (por ejemplo <code>WALMEX.MX</code>, <code>AMXB.MX</code>, <code>GFNORTEO.MX</code>).</p>' +
+            '</div>';
+          return;
+        }
+        state.data = res.body;
+        state.sankeyYearIdx = (res.body.sankey && res.body.sankey.length) ? (res.body.sankey.length - 1) : 0;
+        renderTerminal();
+      })
+      .catch(function (err) {
+        renderOfflineNotice(app, err && err.message);
+      });
+  }
+
+  function renderOfflineNotice(app, detail) {
+    app.innerHTML =
+      '<div class="card">' +
+        '<span class="sig sig-amber">Terminal en vivo requiere servidor / Netlify</span>' +
+        '<h3 style="margin-top:8px">Estás abriendo el archivo de forma local sin servidor de funciones</h3>' +
+        '<p>Las <strong>4 Unidades del curso, el Laboratorio de 6 casos, el Atlas y los exámenes</strong> funcionan 100% sin conexión. Para usar el <strong>Terminal en vivo (EE. UU. + BMV)</strong>, ábrelo desde tu enlace público en Netlify (<code>https://fundamenta-academia.netlify.app/analizar.html</code>) o ejecuta <code>npm run dev</code> localmente.</p>' +
+        (detail ? '<p style="font-size:0.8rem;color:var(--ink-muted)">Detalle técnico: ' + esc(detail) + '</p>' : '') +
+        '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">' +
+          '<a class="btn btn-primary btn-sm" href="laboratorio.html">Ir al Laboratorio de 6 casos offline →</a>' +
+          '<a class="btn btn-ghost btn-sm" href="unidad-1.html">Ir a la Academia (Unidad 1)</a>' +
+        '</div>' +
+      '</div>';
+  }
+
+  /* ---------------- RENDER MAESTRO DEL TERMINAL ---------------- */
+  function renderTerminal() {
+    var app = document.getElementById('term-app');
+    var d = state.data;
+    if (!app || !d) return;
+
+    var p = d.profile;
+    var q = d.quote;
+    var cur = p.currency || 'USD';
+    var up = (q.change || 0) >= 0;
+    var st = global.FundamentaState.get();
+    var inWl = (st.watchlist || []).indexOf(p.symbol) >= 0;
+    var fetchDate = d.fetchedAt ? new Date(d.fetchedAt).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+
+    app.innerHTML =
+      /* CABECERA ESTILO COMPANIO */
+      '<section class="term-hero">' +
+        '<div class="term-hero-left">' +
+          '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px">' +
+            '<span class="concept-tag" style="margin:0">' + esc(p.symbol) + '</span>' +
+            '<span class="sig ' + (p.market === 'BMV México' ? 'sig-green' : 'sig-blue') + '">' + esc(p.market) + ' · ' + esc(p.exchange) + '</span>' +
+            '<span class="snapshot-tag">' + esc(cur) + '</span>' +
+            (p.sector && p.sector !== 'No especificado' ? '<span class="snapshot-tag">' + esc(p.sector) + '</span>' : '') +
+          '</div>' +
+          '<h2 style="margin:0 0 4px">' + esc(p.name) + '</h2>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:10px;font-size:0.82rem;color:var(--ink-muted)">' +
+            '<span>Fuentes: <strong>' + esc((d.sourcesUsed || []).join(' · ')) + '</strong></span>' +
+            '<span>Corte: ' + esc(fetchDate) + '</span>' +
+            (p.nextEarningsDate ? '<span>Próx. resultados: <strong>' + esc(p.nextEarningsDate) + '</strong></span>' : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="term-hero-right">' +
+          '<div class="term-price-big">' + fmtPrice(q.price, cur) + '</div>' +
+          '<div class="' + (up ? 'term-chg-up' : 'term-chg-down') + '">' +
+            (q.change != null ? ((up ? '+' : '') + q.change.toFixed(2) + ' (' + (up ? '+' : '') + (q.changePct || 0).toFixed(2) + '%) · 1D') : '') +
+          '</div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">' +
+            '<button type="button" class="btn ' + (inWl ? 'btn-primary' : 'btn-secondary') + ' btn-sm" id="term-wl-btn">' + (inWl ? '★ En Watchlist' : '☆ Seguir') + '</button>' +
+            (p.cik ? '<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener noreferrer" href="https://www.sec.gov/edgar/browse/?CIK=' + esc(p.cik) + '">SEC EDGAR ↗</a>' : '') +
+          '</div>' +
+        '</div>' +
+      '</section>' +
+
+      /* 5 PESTAÑAS PRINCIPALES (COMPANIO + TIKR + INVESTINGPRO) */
+      '<div class="tabs" role="tablist" aria-label="Secciones de análisis">' +
+        '<button type="button" class="tab-btn' + (state.activeTab === 'resumen' ? ' active' : '') + '" role="tab" data-ttab="resumen">1. Resumen y Semáforos</button>' +
+        '<button type="button" class="tab-btn' + (state.activeTab === 'finanzas' ? ' active' : '') + '" role="tab" data-ttab="finanzas">2. Finanzas (TIKR + Sankey)</button>' +
+        '<button type="button" class="tab-btn' + (state.activeTab === 'rivales' ? ' active' : '') + '" role="tab" data-ttab="rivales">3. Rivales y Pares</button>' +
+        '<button type="button" class="tab-btn' + (state.activeTab === 'valuacion' ? ' active' : '') + '" role="tab" data-ttab="valuacion">4. Valuación y Escenarios</button>' +
+        '<button type="button" class="tab-btn' + (state.activeTab === 'reportes' ? ' active' : '') + '" role="tab" data-ttab="reportes">5. Reportes y Noticias</button>' +
+      '</div>' +
+
+      '<div id="term-tab-body"></div>';
+
+    // Wire Watchlist button
+    var wlBtn = document.getElementById('term-wl-btn');
+    if (wlBtn) {
+      wlBtn.addEventListener('click', function () {
+        global.FundamentaState.toggleWatchlist(p.symbol);
+        renderTerminal();
+      });
+    }
+
+    // Wire main tabs
+    app.querySelectorAll('[data-ttab]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.activeTab = b.getAttribute('data-ttab');
+        renderTerminal();
+      });
+    });
+
+    var body = document.getElementById('term-tab-body');
+    if (state.activeTab === 'resumen') renderResumenTab(body);
+    else if (state.activeTab === 'finanzas') renderFinanzasTab(body);
+    else if (state.activeTab === 'rivales') renderRivalesTab(body);
+    else if (state.activeTab === 'valuacion') renderValuacionTab(body);
+    else if (state.activeTab === 'reportes') renderReportesTab(body);
+  }
+
+  /* ==================== TAB 1: RESUMEN, GRÁFICA + 3 TABLAS ==================== */
+  function renderResumenTab(host) {
+    var d = state.data;
+    var cur = d.profile.currency || 'USD';
+    var t = d.tables;
+    var q = d.quote;
+    var p = d.profile;
+
+    var timeframes = [
+      { id: '1d', lbl: '1D' }, { id: '5d', lbl: '5D' }, { id: '1mo', lbl: '1M' },
+      { id: '3mo', lbl: '3M' }, { id: '6mo', lbl: '6M' }, { id: 'ytd', lbl: 'YTD' },
+      { id: '1y', lbl: '1A' }, { id: '5y', lbl: '5A' }, { id: 'max', lbl: 'Máx' }
+    ];
+
+    function renderFundTable(title, eyebrow, rows) {
+      return '<div class="card" style="margin-bottom:14px">' +
+        '<span class="concept-tag">' + esc(eyebrow) + '</span>' +
+        '<h3 style="margin:4px 0 10px">' + esc(title) + '</h3>' +
+        '<div class="table-wrap"><table><thead><tr><th>Métrica</th><th>Valor</th><th>Semáforo</th><th>Lectura y matiz</th></tr></thead><tbody>' +
+          rows.map(function (r) {
+            return '<tr>' +
+              '<td><strong>' + esc(r.name) + '</strong></td>' +
+              '<td class="td-num">' + esc(r.value) + '</td>' +
+              '<td><span class="sig sig-' + esc(r.sig.color) + '">' + esc(r.sig.icon) + ' ' + esc(r.sig.text) + '</span></td>' +
+              '<td style="font-size:0.83rem;color:var(--ink-secondary)">' + esc(r.note) + '</td>' +
+            '</tr>';
+          }).join('') +
+        '</tbody></table></div>' +
+      '</div>';
+    }
+
+    host.innerHTML =
+      /* GRÁFICA DE PRECIO / TÉCNICO CON MEDICIÓN DE TRAMO (COMPANIO) */
+      '<div class="card" style="margin-bottom:16px">' +
+        '<div class="term-chart-toolbar">' +
+          '<div class="term-tf-group" role="group" aria-label="Rango temporal">' +
+            timeframes.map(function (tf) {
+              return '<button type="button" class="term-tf-btn' + (state.range === tf.id ? ' active' : '') + '" data-tf="' + tf.id + '">' + tf.lbl + '</button>';
+            }).join('') +
+          '</div>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">' +
+            '<div class="term-tf-group">' +
+              '<button type="button" class="term-tf-btn' + (state.chartMode === 'price' ? ' active' : '') + '" data-cmode="price">Precio</button>' +
+              '<button type="button" class="term-tf-btn' + (state.chartMode === 'tech' ? ' active' : '') + '" data-cmode="tech">Técnico (SMA 50/200 + RSI)</button>' +
+            '</div>' +
+            '<button type="button" class="btn btn-ghost btn-sm" id="clear-measure-btn" style="display:none">Limpiar tramo</button>' +
+          '</div>' +
+        '</div>' +
+        '<div id="term-measure-out" class="term-measure-banner" style="display:none"></div>' +
+        '<p style="font-size:0.78rem;color:var(--ink-muted);margin:0 0 8px">Arrastra sobre la gráfica para medir un tramo exacto (variación %, CAGR anualizado y caída máxima).</p>' +
+        '<div class="term-svg-host" id="term-price-svg"></div>' +
+      '</div>' +
+
+      /* ESTADÍSTICAS CLAVE ESTILO INVESTINGPRO */
+      '<div class="card" style="margin-bottom:16px">' +
+        '<span class="concept-tag">Resumen de mercado · Estilo InvestingPro</span>' +
+        '<h3 style="margin:4px 0 12px">Estadísticas clave</h3>' +
+        '<div class="grid grid-4" style="gap:10px">' +
+          statBox('Capitalización', fmtCompact(q.marketCap, cur)) +
+          statBox('Rango 52 semanas', (q.low52 != null && q.high52 != null) ? (fmtPrice(q.low52, cur) + ' – ' + fmtPrice(q.high52, cur)) : 'N/D') +
+          statBox('BPA TTM / Est.', (q.epsTtm != null ? fmtPrice(q.epsTtm, cur) : 'N/D') + ' / ' + (q.forwardEps != null ? fmtPrice(q.forwardEps, cur) : 'N/D')) +
+          statBox('Volumen diario', q.volume != null ? Number(q.volume).toLocaleString('en-US') : 'N/D') +
+          statBox('Precio / Valor libros', q.priceToBook != null ? q.priceToBook.toFixed(2) + 'x' : 'N/D') +
+          statBox('EV / EBITDA', q.evToEbitda != null ? q.evToEbitda.toFixed(1) + 'x' : 'N/D') +
+          statBox('Dividendo anual', q.dividendYield != null ? q.dividendYield.toFixed(2) + '%' : '0.00%') +
+          statBox('Resumen semáforos', '🔵 ' + t.counts.blue + ' · ✅ ' + t.counts.green + ' · 🟡 ' + t.counts.amber + ' · 🚩 ' + t.counts.red) +
+        '</div>' +
+      '</div>' +
+
+      /* DETECTOR DE ARTEFACTOS (*) */
+      (t.artifacts && t.artifacts.length ? (
+        '<div class="card" style="margin-bottom:16px;border-left:4px solid var(--sig-amber)">' +
+          '<span class="concept-tag">Detector automático de trampas y matices (*) · Fundamenta</span>' +
+          '<h3 style="margin:4px 0 10px">Alertas contables detectadas en ' + esc(p.symbol) + '</h3>' +
+          '<div style="display:grid;gap:8px">' +
+            t.artifacts.map(function (a) {
+              return '<div style="padding:10px 12px;border-radius:8px;background:var(--bg-subtle);border:1px solid var(--border)">' +
+                '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px">' +
+                  '<span class="sig sig-' + esc(a.severity) + '">' + esc(a.metric) + '</span>' +
+                  '<strong>' + esc(a.title) + '</strong>' +
+                '</div>' +
+                '<p style="margin:0;font-size:0.84rem;color:var(--ink-secondary)">' + esc(a.detail) + '</p>' +
+              '</div>';
+            }).join('') +
+          '</div>' +
+        '</div>'
+      ) : '') +
+
+      /* LAS 3 TABLAS DE FUNDAMENTA */
+      renderFundTable('Tabla 1 · Valuación, escala y salud financiera', 'Semáforos de consenso (Investopedia · CFI · FINRA · Fundamenta)', t.table1) +
+      '<div class="grid grid-2" style="align-items:start">' +
+        renderFundTable('Tabla 2 · Rentabilidad', 'Eficiencia del negocio', t.table2) +
+        renderFundTable('Tabla 3 · Crecimiento y proyecciones', 'Expansión histórica y consenso', t.table3) +
+      '</div>' +
+
+      /* PERFIL DE LA EMPRESA (¿QUIÉN ES?) */
+      '<div class="card" style="margin-top:14px">' +
+        '<span class="concept-tag">Perfil corporativo · Estilo Companio</span>' +
+        '<h3 style="margin:4px 0 8px">¿Quién es ' + esc(p.name) + '?</h3>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:14px;font-size:0.84rem;margin-bottom:10px;color:var(--ink-secondary)">' +
+          '<span><strong>Sector:</strong> ' + esc(p.sector) + '</span>' +
+          '<span><strong>Industria:</strong> ' + esc(p.industry) + '</span>' +
+          (p.city ? '<span><strong>Sede:</strong> ' + esc(p.city) + ', ' + esc(p.country) + '</span>' : '<span><strong>País:</strong> ' + esc(p.country) + '</span>') +
+          (p.employees ? '<span><strong>Empleados:</strong> ' + Number(p.employees).toLocaleString('en-US') + '</span>' : '') +
+          (p.website ? '<a href="' + esc(p.website) + '" target="_blank" rel="noopener noreferrer">Sitio oficial ↗</a>' : '') +
+        '</div>' +
+        '<p style="font-size:0.87rem;line-height:1.55;margin:0">' + esc(p.summary || 'Resumen corporativo no disponible en esta fuente gratuita.') + '</p>' +
+      '</div>';
+
+    // Wire timeframe buttons (carga rápida /api/chart)
+    host.querySelectorAll('[data-tf]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var newTf = b.getAttribute('data-tf');
+        if (newTf === state.range) return;
+        state.range = newTf;
+        state.measure = null;
+        global.fetch('/api/chart?ticker=' + encodeURIComponent(state.ticker) + '&range=' + encodeURIComponent(newTf))
+          .then(function (r) { return r.json(); })
+          .then(function (ch) {
+            if (ch && ch.points) {
+              state.data.chart = {
+                range: ch.range, interval: ch.interval, points: ch.points,
+                dividends: ch.dividends, indicators: ch.indicators
+              };
+              renderResumenTab(host);
+            }
+          }).catch(function () {});
+      });
+    });
+
+    host.querySelectorAll('[data-cmode]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.chartMode = b.getAttribute('data-cmode');
+        renderResumenTab(host);
+      });
+    });
+
+    var clrBtn = host.querySelector('#clear-measure-btn');
+    if (clrBtn) {
+      clrBtn.addEventListener('click', function () {
+        state.measure = null;
+        paintPriceSVG();
+      });
+    }
+
+    paintPriceSVG();
+  }
+
+  function statBox(label, val) {
+    return '<div style="padding:10px 12px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border)">' +
+      '<div style="font-size:0.74rem;color:var(--ink-muted);font-weight:700;text-transform:uppercase;letter-spacing:0.03em">' + esc(label) + '</div>' +
+      '<div class="num" style="font-size:0.96rem;font-weight:800;margin-top:3px">' + esc(val) + '</div>' +
+    '</div>';
+  }
+
+  function paintPriceSVG() {
+    var host = document.getElementById('term-price-svg');
+    var mOut = document.getElementById('term-measure-out');
+    var clrBtn = document.getElementById('clear-measure-btn');
+    if (!host || !state.data || !state.data.chart) return;
+
+    var ch = state.data.chart;
+    var pts = ch.points || [];
+    if (pts.length < 2) {
+      host.innerHTML = '<p style="font-size:0.86rem;color:var(--ink-muted)">Sin suficientes puntos de precio para este rango.</p>';
+      return;
+    }
+
+    var cur = state.data.profile.currency || 'USD';
+    var isTech = state.chartMode === 'tech';
+    var W = 820, H = isTech ? 370 : 270;
+    var padL = 68, padR = 20, padT = 18, padB = isTech ? 116 : 30;
+    var innerW = W - padL - padR;
+    var innerH = H - padT - padB;
+
+    var closes = pts.map(function (p) { return p.close; });
+    var sma50 = (ch.indicators && ch.indicators.sma50) || [];
+    var sma200 = (ch.indicators && ch.indicators.sma200) || [];
+    var rsi14 = (ch.indicators && ch.indicators.rsi14) || [];
+
+    var minP = Math.min.apply(null, closes);
+    var maxP = Math.max.apply(null, closes);
+    if (isTech) {
+      sma50.concat(sma200).forEach(function (v) {
+        if (v != null) { if (v < minP) minP = v; if (v > maxP) maxP = v; }
+      });
+    }
+    var span = (maxP - minP) || 1;
+    minP -= span * 0.06;
+    maxP += span * 0.06;
+    span = maxP - minP;
+
+    function xAt(i) { return padL + (i / (pts.length - 1)) * innerW; }
+    function yAt(v) { return padT + innerH - ((v - minP) / span) * innerH; }
+
+    var lineColor = pts[pts.length - 1].close >= pts[0].close ? '#10B981' : '#EF4444';
+    var pathPts = pts.map(function (p, i) { return xAt(i).toFixed(1) + ',' + yAt(p.close).toFixed(1); }).join(' ');
+    var areaPts = pathPts + ' ' + xAt(pts.length - 1).toFixed(1) + ',' + (padT + innerH).toFixed(1) + ' ' + padL + ',' + (padT + innerH).toFixed(1);
+
+    var grid = [0, 0.25, 0.5, 0.75, 1].map(function (f) {
+      var v = minP + span * f;
+      var y = yAt(v).toFixed(1);
+      return '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="currentColor" stroke-opacity="0.1"/>' +
+        '<text x="' + (padL - 8) + '" y="' + (Number(y) + 4) + '" text-anchor="end" font-size="10" fill="currentColor" opacity="0.72">' + fmtPrice(v, cur) + '</text>';
+    }).join('');
+
+    var stepX = Math.max(1, Math.floor((pts.length - 1) / 5));
+    var xTicks = pts.map(function (p, i) {
+      if (i !== 0 && i !== pts.length - 1 && i % stepX !== 0) return '';
+      return '<text x="' + xAt(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.75">' + p.date + '</text>';
+    }).join('');
+
+    // Overlays técnicos SMA50 / SMA200 + panel RSI14
+    var techSvg = '';
+    if (isTech) {
+      function buildOverlay(arr, color) {
+        var seg = [];
+        for (var i = 0; i < arr.length; i++) {
+          if (arr[i] != null) seg.push(xAt(i).toFixed(1) + ',' + yAt(arr[i]).toFixed(1));
+        }
+        return seg.length >= 2 ? '<polyline fill="none" stroke="' + color + '" stroke-width="1.6" stroke-dasharray="5 3" points="' + seg.join(' ') + '"/>' : '';
+      }
+      techSvg += buildOverlay(sma50, '#F59E0B') + buildOverlay(sma200, '#6366F1');
+      // Leyenda técnica
+      techSvg += '<text x="' + (padL + 6) + '" y="' + (padT + 12) + '" font-size="10" font-weight="700" fill="#F59E0B">--- SMA 50</text>' +
+        '<text x="' + (padL + 74) + '" y="' + (padT + 12) + '" font-size="10" font-weight="700" fill="#6366F1">--- SMA 200</text>';
+
+      // Panel RSI (14)
+      var rsiTop = padT + innerH + 18;
+      var rsiH = 70;
+      var yRsi = function (val) { return rsiTop + rsiH - (val / 100) * rsiH; };
+      var rsiPts = [];
+      for (var r = 0; r < rsi14.length; r++) {
+        if (rsi14[r] != null) rsiPts.push(xAt(r).toFixed(1) + ',' + yRsi(rsi14[r]).toFixed(1));
+      }
+      var lastRsi = null;
+      for (var k = rsi14.length - 1; k >= 0; k--) { if (rsi14[k] != null) { lastRsi = rsi14[k]; break; } }
+      techSvg +=
+        '<rect x="' + padL + '" y="' + rsiTop + '" width="' + innerW + '" height="' + rsiH + '" fill="currentColor" fill-opacity="0.03" stroke="currentColor" stroke-opacity="0.12"/>' +
+        '<line x1="' + padL + '" y1="' + yRsi(70).toFixed(1) + '" x2="' + (W - padR) + '" y2="' + yRsi(70).toFixed(1) + '" stroke="#EF4444" stroke-opacity="0.45" stroke-dasharray="4 4"/>' +
+        '<line x1="' + padL + '" y1="' + yRsi(30).toFixed(1) + '" x2="' + (W - padR) + '" y2="' + yRsi(30).toFixed(1) + '" stroke="#10B981" stroke-opacity="0.45" stroke-dasharray="4 4"/>' +
+        '<text x="' + (padL - 8) + '" y="' + (yRsi(70) + 3).toFixed(1) + '" text-anchor="end" font-size="9" fill="#EF4444">70</text>' +
+        '<text x="' + (padL - 8) + '" y="' + (yRsi(30) + 3).toFixed(1) + '" text-anchor="end" font-size="9" fill="#10B981">30</text>' +
+        '<text x="' + (padL + 6) + '" y="' + (rsiTop + 12) + '" font-size="10" font-weight="700" fill="currentColor" opacity="0.8">RSI (14): ' + (lastRsi != null ? lastRsi.toFixed(1) : 'N/D') + '</text>' +
+        (rsiPts.length >= 2 ? '<polyline fill="none" stroke="#3B82F6" stroke-width="1.8" points="' + rsiPts.join(' ') + '"/>' : '');
+    }
+
+    // Banda de medición de tramo si existe
+    var measureSvg = '';
+    if (state.measure && state.measure.i0 !== state.measure.i1) {
+      var aIdx = Math.min(state.measure.i0, state.measure.i1);
+      var bIdx = Math.max(state.measure.i0, state.measure.i1);
+      var x0 = xAt(aIdx), x1 = xAt(bIdx);
+      measureSvg = '<rect x="' + x0.toFixed(1) + '" y="' + padT + '" width="' + Math.max(2, x1 - x0).toFixed(1) + '" height="' + innerH + '" fill="#3B82F6" fill-opacity="0.16" stroke="#3B82F6" stroke-width="1"/>';
+
+      var p0 = pts[aIdx], p1 = pts[bIdx];
+      var pct = ((p1.close - p0.close) / p0.close) * 100;
+      var years = Math.max(1 / 365, (p1.t - p0.t) / (365.25 * 86400000));
+      var cagr = years >= 0.25 ? ((Math.pow(p1.close / p0.close, 1 / years) - 1) * 100) : null;
+      var peak = p0.close, maxDd = 0;
+      for (var m = aIdx; m <= bIdx; m++) {
+        if (pts[m].close > peak) peak = pts[m].close;
+        var dd = ((pts[m].close - peak) / peak) * 100;
+        if (dd < maxDd) maxDd = dd;
+      }
+      if (mOut) {
+        mOut.style.display = 'flex';
+        mOut.innerHTML =
+          '<span><strong>Tramo:</strong> ' + p0.date + ' → ' + p1.date + '</span>' +
+          '<span><strong>Precio:</strong> ' + fmtPrice(p0.close, cur) + ' → ' + fmtPrice(p1.close, cur) + '</span>' +
+          '<span style="color:' + (pct >= 0 ? 'var(--sig-green)' : 'var(--sig-red)') + '"><strong>Variación:</strong> ' + (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%</span>' +
+          (cagr != null ? '<span><strong>CAGR:</strong> ' + (cagr >= 0 ? '+' : '') + cagr.toFixed(1) + '%/año</span>' : '') +
+          '<span><strong>Caída máx.:</strong> ' + maxDd.toFixed(1) + '%</span>';
+      }
+      if (clrBtn) clrBtn.style.display = 'inline-flex';
+    } else {
+      if (mOut) mOut.style.display = 'none';
+      if (clrBtn) clrBtn.style.display = 'none';
+    }
+
+    host.innerHTML =
+      '<svg id="price-svg-el" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Gráfica interactiva de precio de ' + esc(state.ticker) + '">' +
+        '<defs><linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="' + lineColor + '" stop-opacity="0.22"/>' +
+          '<stop offset="100%" stop-color="' + lineColor + '" stop-opacity="0.01"/>' +
+        '</linearGradient></defs>' +
+        grid +
+        '<polygon points="' + areaPts + '" fill="url(#areaGrad)"/>' +
+        '<polyline fill="none" stroke="' + lineColor + '" stroke-width="2.4" points="' + pathPts + '"/>' +
+        measureSvg + techSvg + xTicks +
+      '</svg>';
+
+    // Interacción drag-to-measure estilo Companio
+    var svgEl = host.querySelector('#price-svg-el');
+    if (svgEl) {
+      var dragging = false;
+      function idxFromEvent(ev) {
+        var rect = svgEl.getBoundingClientRect();
+        var svgX = ((ev.clientX - rect.left) / rect.width) * W;
+        var norm = Math.max(0, Math.min(1, (svgX - padL) / innerW));
+        return Math.round(norm * (pts.length - 1));
+      }
+      svgEl.addEventListener('pointerdown', function (ev) {
+        dragging = true;
+        var i = idxFromEvent(ev);
+        state.measure = { i0: i, i1: i };
+      });
+      svgEl.addEventListener('pointermove', function (ev) {
+        if (!dragging || !state.measure) return;
+        state.measure.i1 = idxFromEvent(ev);
+        paintPriceSVG();
+      });
+      global.addEventListener('pointerup', function () { dragging = false; }, { once: true });
+    }
+  }
+
+  /* ==================== TAB 2: FINANZAS INTERACTIVAS (TIKR + SANKEY) ==================== */
+  function renderFinanzasTab(host) {
+    var d = state.data;
+    var cur = d.profile.currency || 'USD';
+    var rows = getActiveFinRows();
+
+    host.innerHTML =
+      /* CONSTRUCTOR DE GRÁFICAS ESTILO TIKR */
+      '<div class="tikr-builder-card">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">' +
+          '<div>' +
+            '<span class="concept-tag" style="margin:0">Gráfica interactiva estilo TIKR · Clic en cualquier fila abajo (máx. 6 series)</span>' +
+            '<h3 style="margin:4px 0 0">' + esc(d.profile.symbol) + ' — ' + esc(d.profile.name) + '</h3>' +
+          '</div>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+            '<button type="button" class="btn btn-ghost btn-sm" id="tikr-toggle-lbl">' + (state.showLabels ? 'Ocultar etiquetas' : 'Mostrar etiquetas') + '</button>' +
+            '<button type="button" class="btn btn-ghost btn-sm" id="tikr-clear">Borrar gráfico</button>' +
+            '<button type="button" class="btn btn-secondary btn-sm" id="tikr-export-png">Exportar PNG</button>' +
+            '<button type="button" class="btn btn-ghost btn-sm" id="tikr-export-csv">CSV</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="tikr-series-pills" id="tikr-pills"></div>' +
+        '<div id="tikr-chart-kpis" style="display:flex;flex-wrap:wrap;gap:12px;font-size:0.8rem;margin-bottom:8px;color:var(--ink-secondary)"></div>' +
+        '<div class="term-svg-host" id="tikr-chart-svg"></div>' +
+
+        /* CONTROLES TIKR: PERIODO Y UNIDADES */
+        '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">' +
+          '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
+            '<span style="font-size:0.78rem;font-weight:700;color:var(--ink-muted)">Periodo:</span>' +
+            '<div class="term-tf-group">' +
+              '<button type="button" class="term-tf-btn' + (state.finFreq === 'annual' ? ' active' : '') + '" data-ffreq="annual">Anual</button>' +
+              '<button type="button" class="term-tf-btn' + (state.finFreq === 'quarterly' ? ' active' : '') + '" data-ffreq="quarterly">Trimestral</button>' +
+              '<button type="button" class="term-tf-btn' + (state.finFreq === 'ltm' ? ' active' : '') + '" data-ffreq="ltm">Anual + LTM</button>' +
+            '</div>' +
+          '</div>' +
+          '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
+            '<span style="font-size:0.78rem;font-weight:700;color:var(--ink-muted)">Unidades (' + esc(cur) + '):</span>' +
+            '<div class="term-tf-group">' +
+              '<button type="button" class="term-tf-btn' + (state.finUnit === 'K' ? ' active' : '') + '" data-funit="K">K</button>' +
+              '<button type="button" class="term-tf-btn' + (state.finUnit === 'MM' ? ' active' : '') + '" data-funit="MM">MM</button>' +
+              '<button type="button" class="term-tf-btn' + (state.finUnit === 'B' ? ' active' : '') + '" data-funit="B">B</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+
+      /* SUB-PESTAÑAS FINANCIERAS (TIKR + SANKEY/SEGMENTOS COMPANIO) */
+      '<div class="tabs" role="tablist">' +
+        '<button type="button" class="tab-btn' + (state.finSubTab === 'is' ? ' active' : '') + '" data-fsub="is">Cuenta de Resultados</button>' +
+        '<button type="button" class="tab-btn' + (state.finSubTab === 'bs' ? ' active' : '') + '" data-fsub="bs">Balance General</button>' +
+        '<button type="button" class="tab-btn' + (state.finSubTab === 'cf' ? ' active' : '') + '" data-fsub="cf">Flujo de Efectivo</button>' +
+        '<button type="button" class="tab-btn' + (state.finSubTab === 'ratios' ? ' active' : '') + '" data-fsub="ratios">Ratios Históricos</button>' +
+        '<button type="button" class="tab-btn' + (state.finSubTab === 'sankey' ? ' active' : '') + '" data-fsub="sankey">Sankey + Segmentos (Productos y Regiones)</button>' +
+      '</div>' +
+      '<div id="fin-sub-body"></div>';
+
+    // Wire controles
+    host.querySelectorAll('[data-ffreq]').forEach(function (b) {
+      b.addEventListener('click', function () { state.finFreq = b.getAttribute('data-ffreq'); renderFinanzasTab(host); });
+    });
+    host.querySelectorAll('[data-funit]').forEach(function (b) {
+      b.addEventListener('click', function () { state.finUnit = b.getAttribute('data-funit'); renderFinanzasTab(host); });
+    });
+    host.querySelectorAll('[data-fsub]').forEach(function (b) {
+      b.addEventListener('click', function () { state.finSubTab = b.getAttribute('data-fsub'); renderFinanzasTab(host); });
+    });
+    host.querySelector('#tikr-toggle-lbl').addEventListener('click', function () {
+      state.showLabels = !state.showLabels;
+      renderFinanzasTab(host);
+    });
+    host.querySelector('#tikr-clear').addEventListener('click', function () {
+      state.plottedSeries = [];
+      renderFinanzasTab(host);
+    });
+    host.querySelector('#tikr-export-png').addEventListener('click', exportTikrPNG);
+    host.querySelector('#tikr-export-csv').addEventListener('click', exportTikrCSV);
+
+    paintTikrChart(rows);
+
+    var subBody = host.querySelector('#fin-sub-body');
+    if (state.finSubTab === 'sankey') renderSankeyAndSegments(subBody);
+    else renderClickableFinTable(subBody, rows, FIN_TABLES[state.finSubTab] || FIN_TABLES.is);
+  }
+
+  function paintTikrChart(rows) {
+    var pillsHost = document.getElementById('tikr-pills');
+    var kpiHost = document.getElementById('tikr-chart-kpis');
+    var svgHost = document.getElementById('tikr-chart-svg');
+    if (!pillsHost || !svgHost) return;
+
+    if (!state.plottedSeries.length) {
+      pillsHost.innerHTML = '<span style="font-size:0.82rem;color:var(--ink-muted)">Haz clic en cualquier fila de la tabla inferior para agregarla a la gráfica.</span>';
+      kpiHost.innerHTML = '';
+      svgHost.innerHTML = '<div style="padding:26px;text-align:center;color:var(--ink-muted);font-size:0.86rem;border:1px dashed var(--border);border-radius:10px">Gráfica vacía · Selecciona de 1 a 6 métricas abajo para compararlas.</div>';
+      return;
+    }
+
+    pillsHost.innerHTML = state.plottedSeries.map(function (s, idx) {
+      return '<span class="tikr-pill">' +
+        '<span class="tikr-dot" style="background:' + s.color + '"></span>' +
+        '<span>' + esc(s.label) + '</span>' +
+        '<button type="button" data-stype="' + idx + '" title="Cambiar Barras / Línea">' + (s.type === 'bar' ? '📊' : '📈') + '</button>' +
+        '<button type="button" data-sdel="' + idx + '" aria-label="Quitar ' + esc(s.label) + '">✕</button>' +
+      '</span>';
+    }).join('');
+
+    pillsHost.querySelectorAll('[data-stype]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var i = Number(b.getAttribute('data-stype'));
+        state.plottedSeries[i].type = state.plottedSeries[i].type === 'bar' ? 'line' : 'bar';
+        paintTikrChart(rows);
+      });
+    });
+    pillsHost.querySelectorAll('[data-sdel]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var i = Number(b.getAttribute('data-sdel'));
+        state.plottedSeries.splice(i, 1);
+        renderFinanzasTab(document.getElementById('term-tab-body'));
+      });
+    });
+
+    if (!rows.length) {
+      svgHost.innerHTML = '<p style="font-size:0.86rem;color:var(--ink-muted)">No hay periodos financieros disponibles en esta frecuencia.</p>';
+      return;
+    }
+
+    var div = state.finUnit === 'B' ? 1e9 : (state.finUnit === 'K' ? 1e3 : 1e6);
+    var cur = state.data.profile.currency || 'USD';
+
+    // KPIs de la serie principal
+    var s0 = state.plottedSeries[0];
+    var s0Vals = rows.map(function (r) { return r[s0.key]; }).filter(function (v) { return v != null && isFinite(v); });
+    if (s0Vals.length >= 2) {
+      var first = s0Vals[0], last = s0Vals[s0Vals.length - 1], prev = s0Vals[s0Vals.length - 2];
+      var yoy = prev !== 0 ? ((last - prev) / Math.abs(prev)) * 100 : null;
+      var tot = first !== 0 ? ((last - first) / Math.abs(first)) * 100 : null;
+      kpiHost.innerHTML =
+        '<span><strong>' + esc(s0.label) + ':</strong></span>' +
+        (yoy != null ? '<span>Último cambio: <strong style="color:' + (yoy >= 0 ? 'var(--sig-green)' : 'var(--sig-red)') + '">' + (yoy >= 0 ? '+' : '') + yoy.toFixed(1) + '%</strong></span>' : '') +
+        (tot != null ? '<span>Cambio total en rango: <strong>' + (tot >= 0 ? '+' : '') + tot.toFixed(1) + '%</strong></span>' : '');
+    } else {
+      kpiHost.innerHTML = '';
+    }
+
+    // Construir SVG multi-serie (barras agrupadas + líneas)
+    var W = 820, H = 290, padL = 72, padR = 20, padT = 28, padB = 34;
+    var innerW = W - padL - padR;
+    var innerH = H - padT - padB;
+
+    var allScaled = [0];
+    var isOnlyPct = state.plottedSeries.every(function (s) { return s.isPct; });
+    state.plottedSeries.forEach(function (s) {
+      rows.forEach(function (r) {
+        var v = r[s.key];
+        if (v != null && isFinite(v)) {
+          allScaled.push((s.isPct || s.isPerShare) ? v : (v / div));
+        }
+      });
+    });
+
+    var maxV = Math.max.apply(null, allScaled);
+    var minV = Math.min.apply(null, allScaled);
+    if (maxV === minV) { maxV += 10; minV -= 10; }
+    var padSpan = (maxV - minV) * 0.12;
+    maxV += padSpan;
+    if (minV < 0) minV -= padSpan;
+    var span = maxV - minV || 1;
+
+    function yAt(v) { return padT + innerH - ((v - minV) / span) * innerH; }
+    var zeroY = yAt(0);
+
+    var grid = [0, 0.25, 0.5, 0.75, 1].map(function (f) {
+      var val = minV + span * f;
+      var y = yAt(val).toFixed(1);
+      var lbl = isOnlyPct ? (val.toFixed(0) + '%') : (val.toLocaleString('en-US', { maximumFractionDigits: 1 }) + (state.plottedSeries[0].isPerShare ? '' : state.finUnit));
+      return '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="currentColor" stroke-opacity="0.1"/>' +
+        '<text x="' + (padL - 8) + '" y="' + (Number(y) + 4) + '" text-anchor="end" font-size="10" fill="currentColor" opacity="0.72">' + lbl + '</text>';
+    }).join('');
+
+    var groupW = innerW / rows.length;
+    var barSeries = state.plottedSeries.filter(function (s) { return s.type === 'bar'; });
+    var barW = barSeries.length ? Math.min(34, (groupW * 0.76) / barSeries.length) : 0;
+
+    var barsSvg = '';
+    var xLabels = '';
+    rows.forEach(function (r, ri) {
+      var cx = padL + ri * groupW + groupW / 2;
+      xLabels += '<text x="' + cx.toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.82">' + esc(r.period === 'LTM' ? 'LTM' : r.period.slice(0, 7)) + '</text>';
+
+      var totalBarsW = barSeries.length * barW + Math.max(0, barSeries.length - 1) * 3;
+      var startX = cx - totalBarsW / 2;
+      barSeries.forEach(function (s, bi) {
+        var raw = r[s.key];
+        if (raw == null || !isFinite(raw)) return;
+        var val = (s.isPct || s.isPerShare) ? raw : (raw / div);
+        var bx = startX + bi * (barW + 3);
+        var by = val >= 0 ? yAt(val) : zeroY;
+        var bh = Math.max(2, Math.abs(yAt(val) - zeroY));
+        barsSvg += '<rect x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="3" fill="' + s.color + '" opacity="0.92"/>';
+        if (state.showLabels && barSeries.length <= 4) {
+          var txt = (s.isPct ? val.toFixed(1) + '%' : val.toLocaleString('en-US', { maximumFractionDigits: Math.abs(val) >= 100 ? 0 : 1 }));
+          var ly = val >= 0 ? (by - 4) : (by + bh + 11);
+          barsSvg += '<text x="' + (bx + barW / 2).toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" opacity="0.88">' + txt + '</text>';
+        }
+      });
+    });
+
+    // Series en línea
+    var linesSvg = '';
+    state.plottedSeries.filter(function (s) { return s.type === 'line'; }).forEach(function (s) {
+      var pts = [];
+      rows.forEach(function (r, ri) {
+        var raw = r[s.key];
+        if (raw == null || !isFinite(raw)) return;
+        var val = (s.isPct || s.isPerShare) ? raw : (raw / div);
+        var cx = padL + ri * groupW + groupW / 2;
+        var cy = yAt(val);
+        pts.push({ x: cx, y: cy, val: val });
+      });
+      if (pts.length >= 2) {
+        linesSvg += '<polyline fill="none" stroke="' + s.color + '" stroke-width="2.6" points="' + pts.map(function (p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ') + '"/>';
+      }
+      pts.forEach(function (p) {
+        linesSvg += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="4" fill="' + s.color + '" stroke="#FFFDF8" stroke-width="1.5"/>';
+        if (state.showLabels) {
+          var txt = s.isPct ? p.val.toFixed(1) + '%' : p.val.toLocaleString('en-US', { maximumFractionDigits: 1 });
+          linesSvg += '<text x="' + p.x.toFixed(1) + '" y="' + (p.y - 8).toFixed(1) + '" text-anchor="middle" font-size="9" font-weight="700" fill="' + s.color + '">' + txt + '</text>';
+        }
+      });
+    });
+
+    svgHost.innerHTML =
+      '<svg id="tikr-export-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Gráfica financiera interactiva de ' + esc(state.ticker) + '">' +
+        grid +
+        '<line x1="' + padL + '" y1="' + zeroY.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + zeroY.toFixed(1) + '" stroke="currentColor" stroke-opacity="0.35"/>' +
+        barsSvg + linesSvg + xLabels +
+        '<text x="' + (W - padR) + '" y="14" text-anchor="end" font-size="9" fill="currentColor" opacity="0.55">Fundamenta · ' + esc(cur) + ' (' + esc(state.finUnit) + ')</text>' +
+      '</svg>';
+  }
+
+  function renderClickableFinTable(host, rows, schema) {
+    if (!rows.length) {
+      host.innerHTML = '<div class="card"><p style="margin:0">No hay estados financieros disponibles para esta frecuencia en las fuentes gratuitas actuales.</p></div>';
+      return;
+    }
+    var plottedKeys = {};
+    state.plottedSeries.forEach(function (s) { plottedKeys[s.key] = s.color; });
+
+    host.innerHTML =
+      '<div class="table-wrap"><table class="tikr-table"><thead><tr><th>Métrica (clic para graficar)</th>' +
+        rows.map(function (r) { return '<th style="text-align:right">' + esc(r.period === 'LTM' ? 'LTM' : r.period) + '</th>'; }).join('') +
+      '</tr></thead><tbody>' +
+        schema.map(function (meta) {
+          var isOn = Boolean(plottedKeys[meta.key]);
+          var cells = rows.map(function (r) {
+            var v = r[meta.key];
+            var negCls = (v != null && v < 0) ? ' td-neg' : '';
+            return '<td class="td-num' + negCls + '">' + esc(fmtFinCell(v, meta, state.finUnit)) + '</td>';
+          }).join('');
+          return '<tr data-fkey="' + esc(meta.key) + '" class="' + (isOn ? 'is-plotted ' : '') + (meta.isSubtotal ? 'is-subtotal' : '') + '">' +
+            '<td><span class="tikr-check">' + (isOn ? '✓' : '') + '</span>' + esc(meta.label) + '</td>' +
+            cells +
+          '</tr>';
+        }).join('') +
+      '</tbody></table></div>' +
+      '<p style="font-size:0.78rem;color:var(--ink-muted);margin:8px 0 0">Nota contable: rubros directos de SEC EDGAR (US-GAAP) y/o Yahoo Finance (IFRS en BMV). En IFRS, otros ingresos operativos pueden hacer que SG&amp;A bruto supere al OpEx neto.</p>';
+
+    host.querySelectorAll('tr[data-fkey]').forEach(function (tr) {
+      tr.addEventListener('click', function () {
+        var key = tr.getAttribute('data-fkey');
+        var meta = schema.find(function (m) { return m.key === key; });
+        var exists = state.plottedSeries.findIndex(function (s) { return s.key === key; });
+        if (exists >= 0) {
+          state.plottedSeries.splice(exists, 1);
+        } else {
+          if (state.plottedSeries.length >= 6) state.plottedSeries.shift();
+          var usedColors = state.plottedSeries.map(function (s) { return s.color; });
+          var freeColor = SERIES_COLORS.find(function (c) { return usedColors.indexOf(c) < 0; }) || SERIES_COLORS[0];
+          state.plottedSeries.push({
+            key: key,
+            label: meta ? meta.label : key,
+            type: (meta && meta.isPct) ? 'line' : 'bar',
+            isPct: Boolean(meta && meta.isPct),
+            isPerShare: Boolean(meta && meta.isPerShare),
+            color: freeColor
+          });
+        }
+        renderFinanzasTab(document.getElementById('term-tab-body'));
+      });
+    });
+  }
+
+  /* ---------------- SANKEY INTERACTIVO + SEGMENTOS (COMPANIO) ---------------- */
+  function renderSankeyAndSegments(host) {
+    var d = state.data;
+    var cur = d.profile.currency || 'USD';
+    var sankeyList = d.sankey || [];
+    var idx = Math.max(0, Math.min(state.sankeyYearIdx, sankeyList.length - 1));
+    var sk = sankeyList[idx] || null;
+
+    var sankeyHtml = '';
+    if (sk) {
+      var rev = sk.revenue;
+      var fmtNode = function (val) {
+        if (val == null) return 'N/D';
+        if (state.sankeyMode === 'pct') return ((val / rev) * 100).toFixed(1) + '%';
+        return fmtCompact(val, cur);
+      };
+      var hTotal = 180;
+      var hGross = sk.grossProfit != null ? Math.max(24, Math.min(hTotal - 16, (Math.max(0, sk.grossProfit) / rev) * hTotal)) : hTotal * 0.5;
+      var hCost = Math.max(16, hTotal - hGross);
+      var hEbit = sk.operatingIncome != null ? Math.max(18, Math.min(hGross - 10, (Math.max(0, sk.operatingIncome) / rev) * hTotal)) : hGross * 0.5;
+      var hOpex = Math.max(14, hGross - hEbit);
+      var hNet = sk.netIncome != null ? Math.max(16, Math.min(hEbit, (Math.max(0, sk.netIncome) / rev) * hTotal)) : hEbit * 0.7;
+
+      sankeyHtml =
+        '<div class="card" style="margin-bottom:16px">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">' +
+            '<div>' +
+              '<span class="concept-tag" style="margin:0">Flujo de resultados · Estilo Companio</span>' +
+              '<h3 style="margin:4px 0 0">Diagrama Sankey: ¿En qué se convierte cada peso/dólar vendido?</h3>' +
+            '</div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+              '<div class="term-tf-group">' +
+                sankeyList.map(function (s, i) {
+                  return '<button type="button" class="term-tf-btn' + (i === idx ? ' active' : '') + '" data-skyr="' + i + '">' + esc(s.period.slice(0, 4)) + '</button>';
+                }).join('') +
+              '</div>' +
+              '<div class="term-tf-group">' +
+                '<button type="button" class="term-tf-btn' + (state.sankeyMode === 'usd' ? ' active' : '') + '" data-skm="usd">Montos</button>' +
+                '<button type="button" class="term-tf-btn' + (state.sankeyMode === 'pct' ? ' active' : '') + '" data-skm="pct">En %</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="term-svg-host">' +
+            '<svg viewBox="0 0 820 260" role="img" aria-label="Diagrama Sankey de resultados">' +
+              /* Flujos suaves */
+              '<path d="M 150,30 C 230,30 230,30 310,30 L 310,' + (30 + hGross).toFixed(1) + ' C 230,' + (30 + hGross).toFixed(1) + ' 230,' + (30 + hGross).toFixed(1) + ' 150,' + (30 + hGross).toFixed(1) + ' Z" fill="#10B981" fill-opacity="0.22"/>' +
+              '<path d="M 150,' + (30 + hGross).toFixed(1) + ' C 230,' + (30 + hGross).toFixed(1) + ' 230,' + (44 + hGross).toFixed(1) + ' 310,' + (44 + hGross).toFixed(1) + ' L 310,' + (44 + hGross + hCost).toFixed(1) + ' C 230,' + (44 + hGross + hCost).toFixed(1) + ' 230,' + (30 + hTotal).toFixed(1) + ' 150,' + (30 + hTotal).toFixed(1) + ' Z" fill="#EF4444" fill-opacity="0.20"/>' +
+              '<path d="M 430,30 C 495,30 495,30 555,30 L 555,' + (30 + hEbit).toFixed(1) + ' C 495,' + (30 + hEbit).toFixed(1) + ' 495,' + (30 + hEbit).toFixed(1) + ' 430,' + (30 + hEbit).toFixed(1) + ' Z" fill="#3B82F6" fill-opacity="0.24"/>' +
+              '<path d="M 430,' + (30 + hEbit).toFixed(1) + ' C 495,' + (30 + hEbit).toFixed(1) + ' 495,' + (44 + hEbit).toFixed(1) + ' 555,' + (44 + hEbit).toFixed(1) + ' L 555,' + (44 + hEbit + hOpex).toFixed(1) + ' C 495,' + (44 + hEbit + hOpex).toFixed(1) + ' 495,' + (30 + hGross).toFixed(1) + ' 430,' + (30 + hGross).toFixed(1) + ' Z" fill="#F59E0B" fill-opacity="0.22"/>' +
+              '<path d="M 655,30 C 685,30 685,30 705,30 L 705,' + (30 + hNet).toFixed(1) + ' C 685,' + (30 + hNet).toFixed(1) + ' 685,' + (30 + hNet).toFixed(1) + ' 655,' + (30 + hNet).toFixed(1) + ' Z" fill="#059669" fill-opacity="0.28"/>' +
+              /* Nodos */
+              '<rect x="20" y="30" width="130" height="' + hTotal + '" rx="8" fill="#172A3A"/>' +
+              '<text x="85" y="108" text-anchor="middle" fill="#FFFDF8" font-size="11" font-weight="700">INGRESOS</text>' +
+              '<text x="85" y="128" text-anchor="middle" fill="#E5C185" font-size="13" font-weight="800">' + esc(fmtNode(sk.revenue)) + '</text>' +
+
+              '<rect x="310" y="30" width="120" height="' + hGross.toFixed(1) + '" rx="8" fill="#0B6B41"/>' +
+              '<text x="370" y="' + (30 + hGross / 2 - 4).toFixed(1) + '" text-anchor="middle" fill="#FFFDF8" font-size="10" font-weight="700">UTILIDAD BRUTA</text>' +
+              '<text x="370" y="' + (30 + hGross / 2 + 12).toFixed(1) + '" text-anchor="middle" fill="#D7F7E7" font-size="11" font-weight="800">' + esc(fmtNode(sk.grossProfit)) + '</text>' +
+
+              '<rect x="310" y="' + (44 + hGross).toFixed(1) + '" width="120" height="' + hCost.toFixed(1) + '" rx="8" fill="#B91C1C"/>' +
+              '<text x="370" y="' + (44 + hGross + hCost / 2 + 4).toFixed(1) + '" text-anchor="middle" fill="#FFFDF8" font-size="10" font-weight="700">COSTO: ' + esc(fmtNode(sk.costOfRevenue)) + '</text>' +
+
+              '<rect x="555" y="30" width="100" height="' + hEbit.toFixed(1) + '" rx="8" fill="#1D4ED8"/>' +
+              '<text x="605" y="' + (30 + hEbit / 2 + 3).toFixed(1) + '" text-anchor="middle" fill="#FFFDF8" font-size="10" font-weight="700">EBIT ' + esc(fmtNode(sk.operatingIncome)) + '</text>' +
+
+              '<rect x="555" y="' + (44 + hEbit).toFixed(1) + '" width="100" height="' + hOpex.toFixed(1) + '" rx="8" fill="#B45309"/>' +
+              '<text x="605" y="' + (44 + hEbit + hOpex / 2 + 4).toFixed(1) + '" text-anchor="middle" fill="#FFFDF8" font-size="9" font-weight="700">OPEX ' + esc(fmtNode(sk.operatingExpenses)) + '</text>' +
+
+              '<rect x="705" y="30" width="98" height="' + hNet.toFixed(1) + '" rx="8" fill="' + ((sk.netIncome || 0) >= 0 ? '#047857' : '#991B1B') + '"/>' +
+              '<text x="754" y="' + (30 + hNet / 2 + 3).toFixed(1) + '" text-anchor="middle" fill="#FFFDF8" font-size="10" font-weight="800">NETA ' + esc(fmtNode(sk.netIncome)) + '</text>' +
+            '</svg>' +
+          '</div>' +
+          '<div class="grid grid-3" style="margin-top:10px;gap:10px">' +
+            statBox('Margen Bruto', sk.grossMargin != null ? sk.grossMargin.toFixed(1) + '%' : 'N/D') +
+            statBox('Margen Operativo (EBIT)', sk.ebitMargin != null ? sk.ebitMargin.toFixed(1) + '%' : 'N/D') +
+            statBox('Margen Neto', sk.netMargin != null ? sk.netMargin.toFixed(1) + '%' : 'N/D') +
+          '</div>' +
+        '</div>';
+    } else {
+      sankeyHtml = '<div class="card" style="margin-bottom:16px"><p style="margin:0">No hay suficientes datos anuales de ingresos para construir el diagrama Sankey.</p></div>';
+    }
+
+    // Segmentos por producto y geografía (FMP Free)
+    function renderSegBlock(title, list) {
+      if (!list || !list.length) {
+        var needsKey = !(d.keysStatus && d.keysStatus.fmp);
+        return '<div class="card">' +
+          '<h4 style="margin-top:0">' + esc(title) + '</h4>' +
+          '<span class="sig sig-neutral">⚪ Sin desglose disponible</span>' +
+          '<p style="font-size:0.84rem;color:var(--ink-secondary);margin:8px 0 0">' +
+            (needsKey
+              ? 'Agrega tu clave gratuita <code>FMP_API_KEY</code> en las variables de entorno de Netlify (o <code>.env</code> local) para desbloquear el desglose oficial por productos y regiones de emisoras compatibles.'
+              : 'Esta emisora no reporta este desglose en la API gratuita de FMP. Fundamenta nunca inventa cifras de segmentos.') +
+          '</p>' +
+        '</div>';
+      }
+      var latest = list[0];
+      var total = latest.items.reduce(function (s, it) { return s + it.value; }, 0) || 1;
+      var sorted = latest.items.slice().sort(function (a, b) { return b.value - a.value; });
+      return '<div class="card">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">' +
+          '<h4 style="margin:0">' + esc(title) + '</h4>' +
+          '<span class="snapshot-tag">Corte: ' + esc(latest.period) + '</span>' +
+        '</div>' +
+        sorted.map(function (it) {
+          var pct = (it.value / total) * 100;
+          return '<div class="seg-bar-row">' +
+            '<div style="display:flex;justify-content:space-between;font-size:0.84rem"><strong>' + esc(it.name) + '</strong><span class="num">' + fmtCompact(it.value, cur) + ' (' + pct.toFixed(1) + '%)</span></div>' +
+            '<div class="seg-bar-bg"><div class="seg-bar-fill" style="width:' + Math.min(100, pct).toFixed(1) + '%"></div></div>' +
+          '</div>';
+        }).join('') +
+      '</div>';
+    }
+
+    host.innerHTML =
+      sankeyHtml +
+      '<div class="grid grid-2">' +
+        renderSegBlock('Ingresos por Producto / Línea de Negocio', d.segments && d.segments.product) +
+        renderSegBlock('Ingresos por Región Geográfica', d.segments && d.segments.geographic) +
+      '</div>';
+
+    host.querySelectorAll('[data-skyr]').forEach(function (b) {
+      b.addEventListener('click', function () { state.sankeyYearIdx = Number(b.getAttribute('data-skyr')); renderSankeyAndSegments(host); });
+    });
+    host.querySelectorAll('[data-skm]').forEach(function (b) {
+      b.addEventListener('click', function () { state.sankeyMode = b.getAttribute('data-skm'); renderSankeyAndSegments(host); });
+    });
+  }
+
+  function exportTikrPNG() {
+    var svg = document.getElementById('tikr-export-svg');
+    if (!svg) return;
+    var xml = new XMLSerializer().serializeToString(svg);
+    var blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var img = new Image();
+    img.onload = function () {
+      var canvas = document.createElement('canvas');
+      canvas.width = 1200;
+      canvas.height = 675;
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = document.documentElement.getAttribute('data-theme') === 'dark' ? '#0E1722' : '#FFFDF8';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 40, 60, 1120, 560);
+      URL.revokeObjectURL(url);
+      var a = document.createElement('a');
+      a.download = 'Fundamenta_' + state.ticker + '_finanzas.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    };
+    img.src = url;
+  }
+
+  function exportTikrCSV() {
+    var rows = getActiveFinRows();
+    if (!rows.length || !state.plottedSeries.length) return;
+    var header = ['Metrica'].concat(rows.map(function (r) { return r.period; })).join(',');
+    var lines = state.plottedSeries.map(function (s) {
+      return ['"' + s.label.replace(/"/g, '""') + '"'].concat(rows.map(function (r) { return r[s.key] != null ? r[s.key] : ''; })).join(',');
+    });
+    var csv = [header].concat(lines).join('\n');
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'Fundamenta_' + state.ticker + '_finanzas.csv';
+    a.click();
+  }
+
+  /* ==================== TAB 3: RIVALES Y PARES (COMPANIO + INVESTINGPRO) ==================== */
+  function renderRivalesTab(host) {
+    var d = state.data;
+    var peers = d.peers || [];
+    var selfRow = {
+      symbol: d.profile.symbol,
+      name: d.profile.name,
+      currency: d.profile.currency,
+      price: d.quote.price,
+      marketCap: d.quote.marketCap,
+      peTrailing: d.metrics.peTrailing,
+      peForward: d.metrics.peForward,
+      grossMargin: d.metrics.grossMargin,
+      ebitMargin: d.metrics.ebitMargin,
+      roe: d.metrics.roe,
+      revGrowth: d.metrics.revYoY,
+      ret1y: null,
+      isSelf: true
+    };
+
+    if (!peers.length) {
+      host.innerHTML = '<div class="card"><p style="margin:0">No se encontraron rivales automáticos para ' + esc(d.profile.symbol) + '. Configura <code>FINNHUB_API_KEY</code> para ampliar pares en EE. UU.</p></div>';
+      return;
+    }
+
+    var all = [selfRow].concat(peers);
+
+    function avgOf(key) {
+      var vals = peers.map(function (x) { return x[key]; }).filter(function (v) { return v != null && isFinite(v); });
+      return vals.length ? vals.reduce(function (a, b) { return a + b; }, 0) / vals.length : null;
+    }
+
+    var compareMetrics = [
+      { key: 'peTrailing', label: 'P/E trailing', fmt: function (v) { return v.toFixed(1) + 'x'; } },
+      { key: 'grossMargin', label: 'Margen bruto', fmt: function (v) { return v.toFixed(1) + '%'; } },
+      { key: 'ebitMargin', label: 'Margen EBIT', fmt: function (v) { return v.toFixed(1) + '%'; } },
+      { key: 'roe', label: 'ROE', fmt: function (v) { return v.toFixed(1) + '%'; } },
+      { key: 'revGrowth', label: 'Crec. ingresos YoY', fmt: function (v) { return v.toFixed(1) + '%'; } }
+    ];
+
+    host.innerHTML =
+      /* BARRA DE POSICIÓN RELATIVA ESTILO INVESTINGPRO */
+      '<div class="card" style="margin-bottom:16px">' +
+        '<span class="concept-tag">Comparativa relativa · Estilo InvestingPro</span>' +
+        '<h3 style="margin:4px 0 10px">' + esc(d.profile.symbol) + ' frente al promedio de sus rivales</h3>' +
+        '<div style="display:flex;gap:14px;font-size:0.78rem;margin-bottom:10px">' +
+          '<span><strong style="color:var(--sig-blue)">●</strong> ' + esc(d.profile.symbol) + '</span>' +
+          '<span><strong style="color:var(--accent)">●</strong> Promedio pares</span>' +
+        '</div>' +
+        '<div class="table-wrap"><table><thead><tr><th>Métrica</th><th>' + esc(d.profile.symbol) + '</th><th>Prom. Pares</th><th>Posición relativa</th></tr></thead><tbody>' +
+          compareMetrics.map(function (m) {
+            var sv = selfRow[m.key];
+            var av = avgOf(m.key);
+            var vals = all.map(function (x) { return x[m.key]; }).filter(function (v) { return v != null && isFinite(v); });
+            var mn = vals.length ? Math.min.apply(null, vals) : 0;
+            var mx = vals.length ? Math.max.apply(null, vals) : 1;
+            var sp = (mx - mn) || 1;
+            var pSelf = sv != null ? Math.max(4, Math.min(96, ((sv - mn) / sp) * 100)) : null;
+            var pAvg = av != null ? Math.max(4, Math.min(96, ((av - mn) / sp) * 100)) : null;
+            return '<tr>' +
+              '<td><strong>' + esc(m.label) + '</strong></td>' +
+              '<td class="td-num">' + (sv != null ? esc(m.fmt(sv)) : 'N/D') + '</td>' +
+              '<td class="td-num">' + (av != null ? esc(m.fmt(av)) : 'N/D') + '</td>' +
+              '<td><div class="peer-bar-track">' +
+                (pAvg != null ? '<span class="peer-dot peer-dot-avg" style="left:' + pAvg.toFixed(1) + '%" title="Promedio pares"></span>' : '') +
+                (pSelf != null ? '<span class="peer-dot peer-dot-self" style="left:' + pSelf.toFixed(1) + '%" title="' + esc(d.profile.symbol) + '"></span>' : '') +
+              '</div></td>' +
+            '</tr>';
+          }).join('') +
+        '</tbody></table></div>' +
+      '</div>' +
+
+      /* TABLA LADO A LADO ESTILO COMPANIO */
+      '<div class="card">' +
+        '<span class="concept-tag">Comparación lado a lado · Clic en cualquier rival para analizarlo</span>' +
+        '<h3 style="margin:4px 0 10px">Tabla de Rivales</h3>' +
+        '<div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Market Cap</th><th>P/E</th><th>Margen Bruto</th><th>Margen EBIT</th><th>ROE</th><th>Crec. Ing.</th></tr></thead><tbody>' +
+          all.map(function (r) {
+            return '<tr style="' + (r.isSelf ? 'background:var(--brand-soft);font-weight:700' : '') + '">' +
+              '<td>' + (r.isSelf
+                ? '<strong>' + esc(r.symbol) + '</strong> · ' + esc(r.name)
+                : '<button type="button" class="btn btn-ghost btn-sm" data-open-peer="' + esc(r.symbol) + '" style="padding:3px 8px">' + esc(r.symbol) + ' →</button> <span style="font-size:0.82rem">' + esc(r.name) + '</span>') + '</td>' +
+              '<td class="td-num">' + fmtCompact(r.marketCap, r.currency) + '</td>' +
+              '<td class="td-num">' + (r.peTrailing != null ? r.peTrailing.toFixed(1) + 'x' : 'N/D') + '</td>' +
+              '<td class="td-num">' + (r.grossMargin != null ? r.grossMargin.toFixed(1) + '%' : 'N/D') + '</td>' +
+              '<td class="td-num">' + (r.ebitMargin != null ? r.ebitMargin.toFixed(1) + '%' : 'N/D') + '</td>' +
+              '<td class="td-num">' + (r.roe != null ? r.roe.toFixed(1) + '%' : 'N/D') + '</td>' +
+              '<td class="td-num">' + (r.revGrowth != null ? r.revGrowth.toFixed(1) + '%' : 'N/D') + '</td>' +
+            '</tr>';
+          }).join('') +
+        '</tbody></table></div>' +
+      '</div>';
+
+    host.querySelectorAll('[data-open-peer]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var sym = b.getAttribute('data-open-peer');
+        var inp = document.getElementById('term-search-input');
+        if (inp) inp.value = sym;
+        loadTicker(sym);
+      });
+    });
+  }
+
+  /* ==================== TAB 4: VALUACIÓN Y ESCENARIOS (COMPANIO + FUNDAMENTA) ==================== */
+  function renderValuacionTab(host) {
+    var d = state.data;
+    var cur = d.profile.currency || 'USD';
+    var baseEps = (d.quote.epsTtm && d.quote.epsTtm > 0) ? d.quote.epsTtm : (d.quote.forwardEps && d.quote.forwardEps > 0 ? d.quote.forwardEps : 1);
+    var curPe = (d.metrics.peTrailing && d.metrics.peTrailing > 0 && d.metrics.peTrailing < 120) ? d.metrics.peTrailing : 20;
+    var baseGrowth = d.metrics.revCagr != null ? Math.max(2, Math.min(25, Math.round(d.metrics.revCagr))) : 10;
+
+    var presets = {
+      pesimista: { g: Math.max(0, baseGrowth - 5), pe: Math.max(8, Math.round(curPe * 0.75)), req: 12 },
+      base: { g: baseGrowth, pe: Math.round(curPe), req: 10 },
+      optimista: { g: Math.min(35, baseGrowth + 5), pe: Math.round(curPe * 1.15), req: 10 }
+    };
+    var pr = presets[state.valScenario] || presets.base;
+    var savedList = (global.FundamentaState.get().savedValuations || []).filter(function (v) { return v.symbol === d.profile.symbol; });
+
+    host.innerHTML =
+      '<div class="disclaimer-box" style="margin-top:0">' +
+        '<strong>Enfoque Fundamenta («¿Qué tendría que cumplirse?»):</strong>' +
+        '<span>Esta herramienta NO predice el precio futuro ni emite recomendaciones. Sirve para probar qué crecimiento de BPA y qué múltiplo P/E en 5 años tendrían que cumplirse para justificar la valuación actual.</span>' +
+      '</div>' +
+      '<div class="grid grid-2" style="align-items:start">' +
+        '<div class="card">' +
+          '<span class="concept-tag">Simulador a 5 años · Estilo Companio</span>' +
+          '<h3 style="margin:4px 0 10px">Elige una historia y ajusta tus supuestos</h3>' +
+          '<div class="term-tf-group" style="margin-bottom:14px">' +
+            '<button type="button" class="term-tf-btn' + (state.valScenario === 'pesimista' ? ' active' : '') + '" data-vsc="pesimista">Pesimista</button>' +
+            '<button type="button" class="term-tf-btn' + (state.valScenario === 'base' ? ' active' : '') + '" data-vsc="base">Base</button>' +
+            '<button type="button" class="term-tf-btn' + (state.valScenario === 'optimista' ? ' active' : '') + '" data-vsc="optimista">Optimista</button>' +
+          '</div>' +
+          '<div style="display:grid;gap:12px">' +
+            '<div><label class="field-label" for="val-eps">BPA base actual (' + esc(cur) + ')</label><input id="val-eps" class="input num" type="number" step="0.01" value="' + baseEps.toFixed(2) + '"></div>' +
+            '<div><label class="field-label" for="val-g">Crecimiento anual esperado del BPA (%): <strong id="val-g-lbl">' + pr.g + '%</strong></label><input id="val-g" type="range" min="-10" max="40" step="1" value="' + pr.g + '" style="width:100%;accent-color:var(--brand)"></div>' +
+            '<div><label class="field-label" for="val-pe">P/E de salida en el año 5 (x): <strong id="val-pe-lbl">' + pr.pe + 'x</strong></label><input id="val-pe" type="range" min="5" max="60" step="1" value="' + pr.pe + '" style="width:100%;accent-color:var(--brand)"></div>' +
+            '<div><label class="field-label" for="val-req">Retorno anual requerido (%): <strong id="val-req-lbl">' + pr.req + '%</strong></label><input id="val-req" type="range" min="5" max="25" step="0.5" value="' + pr.req + '" style="width:100%;accent-color:var(--brand)"></div>' +
+            '<button type="button" class="btn btn-primary btn-sm" id="val-save-btn">Guardar este escenario localmente</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="card">' +
+          '<span class="concept-tag">Resultado bajo tus supuestos</span>' +
+          '<h3 style="margin:4px 0 12px">Lectura implícita de ' + esc(d.profile.symbol) + '</h3>' +
+          '<div id="val-output"></div>' +
+          (savedList.length ? (
+            '<div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border)">' +
+              '<h4 style="margin:0 0 8px">Tus escenarios guardados (' + savedList.length + ')</h4>' +
+              '<div style="display:grid;gap:6px">' +
+                savedList.map(function (sv, i) {
+                  return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;background:var(--bg-subtle);border-radius:8px;font-size:0.8rem">' +
+                    '<span><strong>' + esc(sv.label) + '</strong> · Crec ' + sv.g + '% · P/E ' + sv.pe + 'x → ' + fmtPrice(sv.impliedToday, cur) + ' (' + esc(sv.date) + ')</span>' +
+                    '<button type="button" class="btn btn-ghost btn-sm" data-vdel="' + esc(sv.id) + '" style="padding:2px 7px">✕</button>' +
+                  '</div>';
+                }).join('') +
+              '</div>' +
+            '</div>'
+          ) : '') +
+        '</div>' +
+      '</div>';
+
+    function recalc() {
+      var eps0 = parseFloat(host.querySelector('#val-eps').value) || 0;
+      var g = parseFloat(host.querySelector('#val-g').value) || 0;
+      var pe = parseFloat(host.querySelector('#val-pe').value) || 15;
+      var req = parseFloat(host.querySelector('#val-req').value) || 10;
+      host.querySelector('#val-g-lbl').textContent = g + '%';
+      host.querySelector('#val-pe-lbl').textContent = pe + 'x';
+      host.querySelector('#val-req-lbl').textContent = req + '%';
+
+      var eps5 = eps0 * Math.pow(1 + g / 100, 5);
+      var futurePrice = eps5 * pe;
+      var impliedToday = futurePrice / Math.pow(1 + req / 100, 5);
+      var curPrice = d.quote.price || 1;
+      var impliedCagr = (eps0 > 0 && futurePrice > 0) ? ((Math.pow(futurePrice / curPrice, 1 / 5) - 1) * 100) : null;
+      var diffPct = ((impliedToday - curPrice) / curPrice) * 100;
+
+      host.querySelector('#val-output').innerHTML =
+        '<div class="grid grid-2" style="gap:10px;margin-bottom:12px">' +
+          statBox('Precio actual', fmtPrice(curPrice, cur)) +
+          statBox('Valor implícito hoy (a ' + req + '% anual)', fmtPrice(impliedToday, cur)) +
+          statBox('BPA proyectado Año 5', fmtPrice(eps5, cur)) +
+          statBox('Precio implícito Año 5 (' + pe + 'x)', fmtPrice(futurePrice, cur)) +
+        '</div>' +
+        '<div style="padding:12px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border);font-size:0.86rem">' +
+          '<strong>CAGR implícito desde hoy:</strong> <span class="num" style="font-weight:800;color:' + (impliedCagr >= req ? 'var(--sig-green)' : 'var(--sig-amber)') + '">' + (impliedCagr != null ? impliedCagr.toFixed(1) + '%/año' : 'N/D') + '</span><br>' +
+          '<span style="color:var(--ink-secondary)">Bajo estos supuestos estrictamente ilustrativos, el valor descontado hoy está <strong>' + (diffPct >= 0 ? '+' : '') + diffPct.toFixed(1) + '%</strong> respecto al precio actual. Pregúntate: ¿es realista que el negocio sostenga un crecimiento de ' + g + '% anual durante 5 años?</span>' +
+        '</div>';
+      return { eps0: eps0, g: g, pe: pe, req: req, impliedToday: impliedToday };
+    }
+
+    ['val-eps', 'val-g', 'val-pe', 'val-req'].forEach(function (id) {
+      host.querySelector('#' + id).addEventListener('input', recalc);
+    });
+    host.querySelectorAll('[data-vsc]').forEach(function (b) {
+      b.addEventListener('click', function () { state.valScenario = b.getAttribute('data-vsc'); renderValuacionTab(host); });
+    });
+    host.querySelector('#val-save-btn').addEventListener('click', function () {
+      var res = recalc();
+      global.FundamentaState.saveValuation({
+        id: Date.now().toString(36),
+        symbol: d.profile.symbol,
+        label: state.valScenario.charAt(0).toUpperCase() + state.valScenario.slice(1),
+        g: res.g, pe: res.pe, req: res.req, impliedToday: res.impliedToday,
+        date: new Date().toISOString().slice(0, 10)
+      });
+      renderValuacionTab(host);
+    });
+    host.querySelectorAll('[data-vdel]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        global.FundamentaState.deleteValuation(b.getAttribute('data-vdel'));
+        renderValuacionTab(host);
+      });
+    });
+
+    recalc();
+  }
+
+  /* ==================== TAB 5: REPORTES, CONSENSO Y NOTICIAS ==================== */
+  function renderReportesTab(host) {
+    var d = state.data;
+    var cur = d.profile.currency || 'USD';
+    var eh = d.earningsHistory || [];
+    var ac = d.analystConsensus;
+    var news = d.news || [];
+
+    var earnHtml = eh.length ? (
+      '<div class="table-wrap"><table><thead><tr><th>Trimestre</th><th>BPA Real</th><th>Estimado</th><th>Sorpresa</th></tr></thead><tbody>' +
+        eh.map(function (e) {
+          var beat = e.surprisePct != null && e.surprisePct >= 0;
+          return '<tr>' +
+            '<td>' + esc(e.period) + '</td>' +
+            '<td class="td-num">' + (e.actual != null ? fmtPrice(e.actual, cur) : 'N/D') + '</td>' +
+            '<td class="td-num">' + (e.estimate != null ? fmtPrice(e.estimate, cur) : 'N/D') + '</td>' +
+            '<td>' + (e.surprisePct != null ? '<span class="sig ' + (beat ? 'sig-green' : 'sig-red') + '">' + (beat ? '+' : '') + e.surprisePct + '%</span>' : '⚪') + '</td>' +
+          '</tr>';
+        }).join('') +
+      '</tbody></table></div>'
+    ) : '<p style="font-size:0.86rem;color:var(--ink-muted);margin:0">Sin historial de sorpresas de BPA en las fuentes gratuitas para esta emisora.</p>';
+
+    var consHtml = '';
+    if (ac) {
+      var tot = (ac.strongBuy + ac.buy + ac.hold + ac.sell + ac.strongSell) || 0;
+      consHtml =
+        '<p style="font-size:0.78rem;color:var(--ink-muted);margin:0 0 10px">Fuente externa: <strong>' + esc(ac.source) + '</strong>. Dato informativo de consenso de mercado — Fundamenta NO emite recomendaciones ni precios objetivo.</p>' +
+        (tot > 0 ? (
+          '<div class="grid grid-3" style="gap:8px;margin-bottom:10px">' +
+            statBox('Compra / Fuerte', String(ac.strongBuy + ac.buy)) +
+            statBox('Mantener', String(ac.hold)) +
+            statBox('Venta / Fuerte', String(ac.sell + ac.strongSell)) +
+          '</div>'
+        ) : '') +
+        (ac.targetMean != null ? (
+          '<div class="grid grid-3" style="gap:8px">' +
+            statBox('Rango bajo externo', fmtPrice(ac.targetLow, cur)) +
+            statBox('Promedio externo', fmtPrice(ac.targetMean, cur)) +
+            statBox('Rango alto externo', fmtPrice(ac.targetHigh, cur)) +
+          '</div>'
+        ) : '');
+    } else {
+      consHtml = '<p style="font-size:0.86rem;color:var(--ink-muted);margin:0">Sin consenso de analistas disponible para esta emisora en fuentes gratuitas.</p>';
+    }
+
+    host.innerHTML =
+      '<div class="grid grid-2" style="align-items:start;margin-bottom:16px">' +
+        '<div class="card">' +
+          '<span class="concept-tag">Reportes trimestrales · Estilo InvestingPro</span>' +
+          '<h3 style="margin:4px 0 10px">BPA Real vs. Estimado</h3>' +
+          earnHtml +
+        '</div>' +
+        '<div class="card">' +
+          '<span class="concept-tag">Consenso externo de mercado (solo referencia)</span>' +
+          '<h3 style="margin:4px 0 10px">Distribución de analistas</h3>' +
+          consHtml +
+        '</div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<span class="concept-tag">Actualidad de la empresa</span>' +
+        '<h3 style="margin:4px 0 12px">Noticias recientes de ' + esc(d.profile.symbol) + '</h3>' +
+        (news.length ? (
+          '<div class="grid grid-2">' +
+            news.map(function (n) {
+              return '<article style="padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg-subtle)">' +
+                '<div style="font-size:0.75rem;color:var(--ink-muted);margin-bottom:4px"><strong>' + esc(n.source) + '</strong> · ' + esc(n.date) + '</div>' +
+                '<a href="' + esc(n.url) + '" target="_blank" rel="noopener noreferrer" style="font-weight:700;font-size:0.9rem;color:var(--ink);text-decoration:none">' + esc(n.title) + ' ↗</a>' +
+                (n.summary ? '<p style="font-size:0.8rem;color:var(--ink-secondary);margin:6px 0 0">' + esc(n.summary.slice(0, 160)) + '…</p>' : '') +
+              '</article>';
+            }).join('') +
+          '</div>'
+        ) : '<p style="font-size:0.86rem;color:var(--ink-muted);margin:0">Sin titulares recientes disponibles para este ticker.</p>') +
+      '</div>';
+  }
+
+  /* ---------------- BOOT ---------------- */
+  function init() {
+    loadHealth();
+    initSearch();
+    var initialTicker = 'AAPL';
+    try {
+      var u = new URL(global.location.href);
+      var qT = u.searchParams.get('ticker');
+      if (qT) initialTicker = qT.toUpperCase();
+    } catch (e) {}
+    var inp = document.getElementById('term-search-input');
+    if (inp) inp.value = initialTicker;
+    loadTicker(initialTicker, '1y');
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})(window);

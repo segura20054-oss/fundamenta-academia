@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fundamenta · Academia de Análisis Fundamental</title>
+  <meta name="description" content="Aprende análisis fundamental con 4 niveles, radiografía de estados de resultados, tablero de semáforos, casos reales congelados y exámenes interactivos.">
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body data-page="inicio">
+  <div id="site-header-mount"></div>
+
+  <main id="main-content">
+    <!-- HERO EDITORIAL + CANVAS INTERACTIVO -->
+    <section class="container hero-grid">
+      <div>
+        <span class="eyebrow">Academia de Análisis Fundamental · 100% práctica</span>
+        <h1>Los números cuentan una historia. Aprende a leerla.</h1>
+        <p class="lead">
+          Deja de adivinar por el precio de la pantalla. Domina estados financieros, detecta trampas contables, construye tableros con semáforos objetivos y evalúa <strong>qué tendría que cumplirse</strong> con casos reales fechados.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 18px">
+          <a class="btn btn-primary" href="analizar.html"><span class="live-dot" aria-hidden="true"></span>Abrir Terminal en Vivo (EE. UU. + BMV) →</a>
+          <a class="btn btn-secondary" href="unidad-1.html">Academia · Nivel 1 →</a>
+          <a class="btn btn-ghost" href="#calculadoras-inicio">Calculadoras de inversión</a>
+        </div>
+        <div class="snapshot-tag">Terminal en vivo (EE. UU. + BMV) + Academia 100% práctica · Semáforos en todas las métricas · Sin asesoría</div>
+      </div>
+
+      <div class="hero-stage" aria-label="Animación conceptual: del caos bursátil al semáforo y estado de resultados de Fundamenta">
+        <canvas id="hero-canvas"></canvas>
+        <div class="hero-stage-controls">
+          <button type="button" class="hero-stage-btn" id="hero-canvas-phase">Cambiar escena</button>
+          <button type="button" class="hero-stage-btn" id="hero-canvas-toggle">Pausar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FRANJA EDITORIAL DE RIGOR -->
+    <section class="container" aria-label="Resumen cuantitativo del programa">
+      <div class="kpi-strip">
+        <div class="kpi-box"><div class="kpi-value">4 Niveles</div><div class="kpi-label">Desbloqueo progresivo con exámenes ≥ 75%</div></div>
+        <div class="kpi-box"><div class="kpi-value">100</div><div class="kpi-label">Tarjetas de conceptos con por qué y error común</div></div>
+        <div class="kpi-box"><div class="kpi-value">6 Fichas</div><div class="kpi-label">Casos reales congelados (MU, GOOG, AAPL, WDC, PLTR, META)</div></div>
+        <div class="kpi-box"><div class="kpi-value">40 Preguntas</div><div class="kpi-label">Examen Final con 3 intentos y certificado PDF</div></div>
+        <div class="kpi-box"><div class="kpi-value">100% Local</div><div class="kpi-label">Abre en file:// sin servidor, sin CDN ni rastreadores</div></div>
+      </div>
+    </section>
+
+    <!-- RUTA DE 4 NIVELES CON ESTADO EN VIVO -->
+    <section class="section section-border">
+      <div class="container">
+        <span class="eyebrow">Arquitectura pedagógica</span>
+        <h2>Cuatro niveles que se desbloquean con criterio</h2>
+        <p class="lead">Aprueba el examen práctico de cada unidad (≥ 75%) para desbloquear el siguiente nivel. Si eres docente o quieres explorar libremente, activa el <strong>Modo profesor</strong> en la barra superior sin alterar tu avance real.</p>
+
+        <div class="grid grid-4" id="levels-grid" style="margin-top:20px"></div>
+      </div>
+    </section>
+
+    <!-- CALCULADORA DOBLE: INTERÉS COMPUESTO (INVESTOR.GOV) + RENTA VARIABLE HISTÓRICA -->
+    <section class="section section-border reveal" id="calculadoras-inicio">
+      <div class="container">
+        <span class="eyebrow">Herramienta interactiva · 2 modos</span>
+        <h2>Calculadora de Interés Compuesto y Simulador de Renta Variable</h2>
+        <p class="lead">Elige entre proyectar crecimiento compuesto con rango de varianza (estilo <strong>Investor.gov</strong>) o simular cuánto habría rendido una acción real desde un <strong>año, mes y día exactos</strong> comparando su trayectoria <strong>real</strong> contra su <strong>promedio compuesto (CAGR)</strong> en esa misma ventana.</p>
+        <div class="card" id="home-invest-calc" style="margin-top:18px"></div>
+      </div>
+    </section>
+
+    <!-- SEMÁFORO VIVO INTERACTIVO -->
+    <section class="section section-border reveal">
+      <div class="container">
+        <span class="eyebrow">Interacción en tiempo real · Consenso completo</span>
+        <h2>El Semáforo Vivo del Analista (todas las métricas)</h2>
+        <p class="lead">Mueve los controles de P/E, Deuda/Capital, Cobertura, Margen EBIT, Beta, Market Cap y Crecimiento de Ingresos para ver los semáforos de consenso (Investopedia, CFI, Damodaran y Fundamenta) en tiempo real.</p>
+        <div class="card" id="home-semaforo" style="margin-top:18px"></div>
+      </div>
+    </section>
+
+    <!-- EFECTO LYNCH + REGLA DEL CICLO DE MEMORIA -->
+    <section class="section section-border reveal">
+      <div class="container grid grid-2">
+        <div class="card">
+          <span class="eyebrow">Unidad 1 · Efecto Lynch</span>
+          <h3>Precio vs. Beneficios: por qué siempre se reencuentran</h3>
+          <p style="font-size:0.9rem">En el corto plazo el mercado oscila por humor y titulares; a largo plazo el precio tiende a seguir las utilidades. Explora tres casos didácticos clásicos:</p>
+          <div id="home-lynch"></div>
+        </div>
+
+        <div class="card">
+          <span class="eyebrow">Unidad 3 y 4 · Ciclos reales</span>
+          <h3>Regla del tiempo del ciclo de memoria (MU FY21–FY26)</h3>
+          <p style="font-size:0.9rem">Arrastra la línea del tiempo sobre las ventas verificadas de Micron (10-K SEC ✔) para ver por qué un P/E bajo en pico de ciclo es la trampa más común:</p>
+          <div id="home-cycle"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ECOSISTEMA DE HERRAMIENTAS -->
+    <section class="section section-border reveal">
+      <div class="container">
+        <span class="eyebrow">Herramientas de estudio</span>
+        <h2>Todo lo que necesitas para pasar de la teoría a los reportes reales</h2>
+        <div class="grid grid-3" style="margin-top:18px">
+          <a class="card card-interactive" href="radiografia.html" style="text-decoration:none;color:inherit">
+            <span class="sig sig-blue">Interactivo</span>
+            <h3 style="margin-top:10px">Radiografía de resultados</h3>
+            <p style="font-size:0.9rem">Desliza un lente óptico sobre 4 trimestres clave y responde el quiz «¿Por qué cayó una empresa buena?».</p>
+          </a>
+          <a class="card card-interactive" href="laboratorio.html" style="text-decoration:none;color:inherit">
+            <span class="sig sig-green">6 fichas fechadas</span>
+            <h3 style="margin-top:10px">Laboratorio de casos reales</h3>
+            <p style="font-size:0.9rem">MU, GOOG, AAPL, WDC, PLTR y META con tablas 1–3, gráficas SVG propias y registro de verificación ✔ ✖ ⚠.</p>
+          </a>
+          <a class="card card-interactive" href="atlas.html" style="text-decoration:none;color:inherit">
+            <span class="sig sig-amber">22 activas + 8 historial</span>
+            <h3 style="margin-top:10px">Atlas de empresas</h3>
+            <p style="font-size:0.9rem">Mapa filtrable por los 7 sectores del proyecto con cada hallazgo y artefacto real documentado.</p>
+          </a>
+          <a class="card card-interactive" href="noticias.html" style="text-decoration:none;color:inherit">
+            <span class="sig sig-blue">Noticia → Ejercicio</span>
+            <h3 style="margin-top:10px">Noticias financieras</h3>
+            <p style="font-size:0.9rem">Hechos verificados de oct–nov 2026 (Fed, capex IA, reportes) convertidos en mini-ejercicios contables.</p>
+          </a>
+          <a class="card card-interactive" href="videos.html" style="text-decoration:none;color:inherit">
+            <span class="sig sig-green">Enlaces verificados</span>
+            <h3 style="margin-top:10px">Videoteca curada</h3>
+            <p style="font-size:0.9rem">Damodaran (NYU Stern), Charlie Munger en Harvard, Peter Lynch, Khan Academy y Berkshire Archive.</p>
+          </a>
+          <a class="card card-interactive" href="glosario.html" style="text-decoration:none;color:inherit">
+            <span class="sig sig-neutral">SEC EDGAR</span>
+            <h3 style="margin-top:10px">Glosario bilingüe y guía EDGAR</h3>
+            <p style="font-size:0.9rem">Diccionario inglés→español de reportes (8-K, 10-Q, 10-K, FCF, RPO) y guía paso a paso en sec.gov.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="js/state.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="data/stock-history.js"></script>
+  <script src="js/investment-calc.js"></script>
+  <script>
+    (function () {
+      FundamentaCharts.initHeroCanvas('hero-canvas');
+      FundamentaInvestCalc.init('home-invest-calc');
+      FundamentaCharts.initLiveSemaforo('home-semaforo');
+      FundamentaCharts.initLynchChart('home-lynch');
+      FundamentaCharts.initMemoryCycleRuler('home-cycle');
+
+      var LEVELS = [
+        { n: 1, href: 'unidad-1.html', title: 'Entender el negocio', desc: 'Acciones vs boletos, 3 estados financieros, 6 categorías de Lynch y clasificador de 12 empresas.' },
+        { n: 2, href: 'unidad-2.html', title: 'Radiografía de resultados', desc: 'Los 12 puntos que mueven el precio, línea de tiempo histórica, protocolo de 6 puntos y guía 2026.' },
+        { n: 3, href: 'unidad-3.html', title: 'El tablero del analista', desc: 'Método de las 3 tablas, semáforos exactos, Museo de las Trampas, 6 calculadoras y 15 artefactos.' },
+        { n: 4, href: 'unidad-4.html', title: 'Valuación, ciclos y juicio', desc: 'Historia de 2 minutos, moats, mentalidad de Munger, escenarios sin precio objetivo y proyecto final.' }
+      ];
+
+      function renderLevels(st) {
+        var grid = document.getElementById('levels-grid');
+        if (!grid) return;
+        grid.innerHTML = LEVELS.map(function (lv) {
+          var unlocked = st.freeExploreMode || lv.n <= st.unlockedLevel;
+          var exam = st.unitExams[lv.n] || { passed: false, bestScore: 0 };
+          var badge = exam.passed
+            ? '<span class="sig sig-green">✔ Aprobado (' + exam.bestScore + '%)</span>'
+            : (unlocked ? '<span class="sig sig-blue">Disponible</span>' : '<span class="sig sig-neutral">🔒 Requiere Nivel ' + (lv.n - 1) + '</span>');
+          return '<article class="card card-interactive" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px">' +
+            '<div>' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px">' +
+                '<span class="concept-tag">Nivel ' + lv.n + ' · Unidad ' + lv.n + '</span>' + badge +
+              '</div>' +
+              '<h3>' + lv.title + '</h3>' +
+              '<p style="font-size:0.89rem;margin:0">' + lv.desc + '</p>' +
+            '</div>' +
+            '<a class="btn ' + (unlocked ? 'btn-primary' : 'btn-ghost') + ' btn-sm" href="' + lv.href + '">' +
+              (unlocked ? 'Entrar a Unidad ' + lv.n + ' →' : 'Ver requisitos') +
+            '</a>' +
+          '</article>';
+        }).join('');
+      }
+
+      renderLevels(FundamentaState.get());
+      window.addEventListener('fundamenta:statechange', function (ev) { renderLevels(ev.detail); });
+    })();
+  </script>
+</body>
+</html>

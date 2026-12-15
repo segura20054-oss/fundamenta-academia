@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Radiografía del Estado de Resultados — Fundamenta</title>
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body data-page="radiografia">
+  <div id="site-header-mount"></div>
+
+  <main id="main-content" class="container section">
+    <span class="eyebrow">Herramienta interactiva · Unidad 2</span>
+    <h1>Radiografía: descubre qué línea movió el precio</h1>
+    <p class="lead">Elige uno de los 4 trimestres congelados, desliza el lente óptico de radiografía (con mouse, dedo, slider o teclado) sobre cada línea y encuentra el detonador real detrás de la reacción del mercado.</p>
+
+    <div class="disclaimer-box">
+      <strong>Nota didáctica:</strong>
+      <span>Casos construidos con datos históricos congelados de reportes 2026 para entrenamiento de lectura financiera. No es asesoría ni recomendación de inversión.</span>
+    </div>
+
+    <section id="xray-lab-host" style="margin-top:18px"></section>
+
+    <section class="section section-border" id="why-good-falls">
+      <span class="eyebrow">Modo Quiz especializado</span>
+      <h2>¿Por qué cayó una empresa buena?</h2>
+      <p>Pon a prueba tu instinto ante 6 escenarios reales donde los titulares positivos chocaron contra una reacción negativa del mercado:</p>
+      <div id="xray-quiz-host" style="margin-top:16px"></div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="js/state.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/quiz-engine.js"></script>
+  <script src="data/unit-interactives.js"></script>
+  <script src="js/unit-ui.js"></script>
+  <script>
+    (function () {
+      FundamentaUnitUI.initXRayLab('xray-lab-host');
+
+      var WHY_FALLS = [
+        {
+          id: 'wf-1', unit: 2, type: 'mcq',
+          prompt: 'Alphabet reportó ventas +25% y Google Cloud +103% el 28-oct-2026, pero cayó −12.3%⚠ al día siguiente. ¿Cuál fue el motivo central?',
+          options: [
+            'El capex de $51.4B volvió negativo el FCF (−$9.1B), emitió ~$62B en acciones† y Search desaceleró de +16.8% a +12.0%.',
+            'Google Cloud perdió todos sus clientes ese trimestre.',
+            'El margen operativo cayó a 0%.',
+            'Alphabet dejó de reportar a la SEC.'
+          ],
+          answer: 0,
+          hint: 'Revisa el flujo de caja libre y la mezcla de segmentos.',
+          explanation: 'El mercado no castigó el crecimiento en sí, sino que el gasto en IA ya no lo cubre la caja libre habitual y Search se enfrió.'
+        },
+        {
+          id: 'wf-2', unit: 2, type: 'mcq',
+          prompt: 'Sandisk reportó ventas +378% YoY ($11.0B ✔), margen bruto de 85.0%, subió la guía Q2 a $12.2–$12.6B y anunció split 8:1, pero cayó ~−9%⚠. ¿Por qué?',
+          options: [
+            '«Sell the news» y temor a pico de ciclo: un margen bruto de 85% (desde 29.8% un año antes) deja muy poco margen para sorpresas en memoria cíclica.',
+            'Porque un split 8:1 destruye 87.5% del valor de la empresa.',
+            'Porque la empresa tuvo pérdidas netas en el trimestre.',
+            'Porque las ventas cayeron secuencialmente.'
+          ],
+          answer: 0,
+          hint: 'Memoria es una industria cíclica con márgenes en máximos históricos.',
+          explanation: 'Cuando las expectativas ya descuentan un escenario perfecto en pico de ciclo, incluso superar y subir guía puede provocar toma de utilidades.'
+        },
+        {
+          id: 'wf-3', unit: 2, type: 'mcq',
+          prompt: 'Palantir superó ingresos (+96% YoY ✔) y elevó su guía FY26 a +91%, pero la acción cedió ~10%. ¿Qué encendió la cautela?',
+          options: [
+            'Una valuación extrema (~261x utilidades y ~61x ventas) combinada con contratos cerrados (TCV) creciendo solo +6% y margen FCF ajustado cayendo de 63% a 53%.',
+            'Un desplome en su segmento comercial de EE. UU.',
+            'Deuda bancaria superior al 90% del capital.',
+            'Pérdidas operativas GAAP.'
+          ],
+          answer: 0,
+          hint: 'A 261x utilidades, mira siempre métricas adelantadas como TCV y margen de caja.',
+          explanation: 'El negocio creció con fuerza, pero el contraste entre ventas (+96%) y TCV (+6%) a múltiplos extremos comprimió el precio.'
+        },
+        {
+          id: 'wf-4', unit: 2, type: 'mcq',
+          prompt: 'Apple superó ingresos ($114.5B) y BPA ($2.10) en T4 FY26, pero el mercado miró con lupa su guía. ¿Qué detalle pesó más?',
+          options: [
+            'La guía de margen bruto bajó a 45–46% (vs ~47% esperado) por costos de memoria «sin precedentes», además de que T4 tuvo ~1 pt único por reembolsos de aranceles.',
+            'Apple dejó de vender iPhones.',
+            'El flujo de caja libre del año fue negativo.',
+            'Apple suspendió su segmento de Servicios.'
+          ],
+          answer: 0,
+          hint: 'Compara el margen de T4 limpio de aranceles con la guía de diciembre.',
+          explanation: 'Con P/E de 37.7x 🟡, perder 1–2 puntos de margen bruto guiado tiene un impacto enorme en las utilidades esperadas.'
+        },
+        {
+          id: 'wf-5', unit: 2, type: 'mcq',
+          prompt: 'Micron (3-nov-2026) venía de reportar $133.2B de ventas (+256%) y $59.0B† de FCF, pero cotizaba −29.5% debajo de su máximo de junio ($1,213.37). ¿Qué descontaba el mercado?',
+          options: [
+            'El miedo a normalización del ciclo de memoria (nueva capacidad de CXMT, cautela de Kioxia, Samsung bajo expectativas altas y dudas sobre capex IA).',
+            'Que Micron se había quedado sin caja neta.',
+            'Que el margen bruto de FQ4 había sido negativo.',
+            'Que la deuda subió de $5B a $50B.'
+          ],
+          answer: 0,
+          hint: 'El mercado siempre anticipa el siguiente giro del ciclo 6–12 meses antes.',
+          explanation: 'En semiconductores de memoria, el precio suele corregir antes de que los reportes muestren caída de ingresos.'
+        },
+        {
+          id: 'wf-6', unit: 2, type: 'mcq',
+          prompt: 'Meta reportó ingresos +26% ($64.6B) el 22-oct-2026 y cayó −7.0%⚠. ¿Qué combinación explicó la reacción?',
+          options: [
+            'Capex de $34.9B en un trimestre que volvió negativo el FCF (−$2.1B), sumado al impacto visual del cargo legal de $9.89B en el margen GAAP (20.1%).',
+            'Una caída del 26% en ventas publicitarias.',
+            'Cero inversión en inteligencia artificial.',
+            'La venta de sus plataformas principales.'
+          ],
+          answer: 0,
+          hint: 'Igual que Alphabet: el mercado castigó el ritmo de gasto en infraestructura IA.',
+          explanation: 'Cuando el capex absorbe todo el flujo operativo y el retorno aún no es visible, el mercado exige descuento temporal.'
+        }
+      ];
+
+      FundamentaQuiz.mount(document.getElementById('xray-quiz-host'), {
+        unit: 0,
+        passThreshold: 70,
+        xpKey: 'xray-why-good-falls',
+        questions: WHY_FALLS
+      });
+    })();
+  </script>
+</body>
+</html>

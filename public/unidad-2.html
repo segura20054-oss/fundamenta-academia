@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nivel 2 · Unidad 2: Radiografía del estado de resultados — Fundamenta</title>
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body data-page="u2" data-unit-lock="2">
+  <div id="site-header-mount"></div>
+
+  <main id="main-content" class="container section">
+    <!-- BLOQUEO DE NIVEL -->
+    <section id="unit-lock-banner" class="lock-banner" hidden>
+      <span class="sig sig-amber">🔒 Nivel 2 bloqueado</span>
+      <h2>Aprueba el Examen de la Unidad 1 (≥ 75%) para desbloquear esta unidad</h2>
+      <p style="max-width:56ch;margin:0 auto 18px">El desbloqueo secuencial asegura que domines los 3 estados y las 6 categorías antes de diseccionar reportes reales. Si eres profesor o revisor, puedes activar el <strong>Modo profesor</strong> arriba.</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <a class="btn btn-primary" href="unidad-1.html#examen-u1">Ir al Examen de Unidad 1 →</a>
+        <button type="button" class="btn btn-secondary" data-action="toggle-free">Activar Modo profesor</button>
+      </div>
+    </section>
+
+    <div id="unit-protected-content">
+      <span class="eyebrow">Nivel 2 · Unidad 2 · La unidad estrella</span>
+      <h1>Radiografía del estado de resultados</h1>
+      <p class="lead">Aquí descubres por qué una empresa puede reportar ventas récord y caer −12% al día siguiente. Recorre línea por línea el estado de resultados interactivo, estudia el patrón de guía de 2026 y aprende el protocolo de lectura en 6 puntos.</p>
+
+      <div class="chart-frame" style="margin:14px 0">
+        <svg viewBox="0 0 820 140" role="img" aria-label="Ilustración editorial de la cascada del estado de resultados desde Ingresos hasta BPA">
+          <rect x="12" y="18" width="126" height="96" rx="10" fill="#172A3A"/>
+          <text x="75" y="54" text-anchor="middle" fill="#68A4FF" font-size="11" font-weight="700">INGRESOS</text>
+          <text x="75" y="76" text-anchor="middle" fill="#FFFDF8" font-size="10">Sorpresa y mezcla</text>
+          <rect x="156" y="28" width="136" height="86" rx="10" fill="#172A3A"/>
+          <text x="224" y="60" text-anchor="middle" fill="#E5C185" font-size="11" font-weight="700">UTILIDAD BRUTA</text>
+          <text x="224" y="80" text-anchor="middle" fill="#FFFDF8" font-size="10">Costos de insumos</text>
+          <rect x="310" y="16" width="170" height="100" rx="10" fill="#0B6B41" stroke="#E5C185" stroke-width="2"/>
+          <text x="395" y="52" text-anchor="middle" fill="#FFFDF8" font-size="12" font-weight="700">UTILIDAD OPERATIVA</text>
+          <text x="395" y="74" text-anchor="middle" fill="#FFFDF8" font-size="10">EBIT · LA LECTURA LIMPIA</text>
+          <text x="395" y="94" text-anchor="middle" fill="#D7F7E7" font-size="9">Sin ruido de inversiones</text>
+          <rect x="498" y="34" width="144" height="80" rx="10" fill="#172A3A"/>
+          <text x="570" y="64" text-anchor="middle" fill="#F5B546" font-size="11" font-weight="700">NO OP. / IMPUESTOS</text>
+          <text x="570" y="84" text-anchor="middle" fill="#FFFDF8" font-size="10">Partidas únicas *</text>
+          <rect x="660" y="28" width="146" height="86" rx="10" fill="#172A3A"/>
+          <text x="733" y="60" text-anchor="middle" fill="#2DD488" font-size="11" font-weight="700">NETA · BPA · FCF</text>
+          <text x="733" y="80" text-anchor="middle" fill="#FFFDF8" font-size="10">Acciones y Capex</text>
+        </svg>
+      </div>
+
+      <div class="disclaimer-box">
+        <strong>Aviso educativo y fotos con fecha:</strong>
+        <span>Los ejemplos de AAPL, GOOG, META, WDC, MU, PLTR y SNDK corresponden a reportes congelados de 2026. Las cifras de reacción intradía llevan marca ⚠ porque las fuentes varían según horario de corte. No es recomendación de inversión.</span>
+      </div>
+
+      <!-- BLOQUE 1: ESTADO DE RESULTADOS INTERACTIVO (12 PUNTOS CALIENTES) -->
+      <section class="section-tight">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:baseline">
+          <h2>1. Los 12 puntos que más mueven el precio</h2>
+          <a class="btn btn-primary btn-sm" href="radiografia.html">Abrir Laboratorio Radiografía (Lente óptico) →</a>
+        </div>
+        <p>Haz clic, toca o usa el teclado en cada línea del flujo contable para ver qué vigilar y su ejemplo real fechado:</p>
+        <div id="u2-hotspots" style="margin-top:14px"></div>
+      </section>
+
+      <!-- BLOQUE 2: PATRÓN 2026 DE GUÍA -->
+      <section class="section-tight section-border">
+        <h2>2. El patrón observado en 2026: buen trimestre + guía débil = caída</h2>
+        <div class="table-wrap" style="margin-top:12px">
+          <table>
+            <thead>
+              <tr><th>Empresa</th><th>Fecha del episodio</th><th>Qué reportó</th><th>Reacción observada ⚠</th><th>Lección clave</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>AAPL</strong></td><td>T3 julio / T4 nov 2026</td><td>Superó ventas/BPA; guía margen bruto dic 45–46% vs ~47%</td><td class="td-num">−7.4% (julio) ⚠</td><td>Costos de memoria «sin precedentes» y reembolso puntual de aranceles (~1 pt).</td></tr>
+              <tr><td><strong>WDC</strong></td><td>Agosto / 22-oct 2026</td><td>Sólido reporte; cautela de ciclo y distorsión GAAP vs ajustado</td><td class="td-num">−13% a −17.7% ⚠</td><td>P/E GAAP (~13.8x) vs ~30x ajustado por ganancias ligadas a Sandisk.</td></tr>
+              <tr><td><strong>META</strong></td><td>T3 · 22-oct-2026</td><td>Ingresos $64.6B (+26%), cargo legal $9.89B, capex $34.9B, FCF −$2.1B</td><td class="td-num">−7.0% ⚠</td><td>Castigo al capex IA y comparación fiscal distorsionada ($18.95B año previo).</td></tr>
+              <tr><td><strong>GOOG</strong></td><td>T3 · 28–29 oct 2026</td><td>Ingresos +25%, Cloud +103%, pero FCF −$9.1B y capex $51.4B</td><td class="td-num">−12.3% (29-oct) ⚠</td><td>Search desacelera (+12% vs +16.8%); ~$62B netos en emisión de acciones†.</td></tr>
+              <tr><td><strong>SNDK</strong></td><td>Q1 FY27 · 29-oct-2026</td><td>Ingresos $11.0B (+378% ✔), subió guía a $12.2–$12.6B y split 8:1</td><td class="td-num">~−9% ⚠</td><td>«Sell the news» en pico de ciclo con margen bruto de 85.0%.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- BLOQUE 3: PROTOCOLO DE LECTURA EN 6 PUNTOS -->
+      <section class="section-tight section-border">
+        <h2>3. Protocolo de lectura en 6 puntos para cualquier reporte</h2>
+        <div class="grid grid-3" id="u2-protocol" style="margin-top:14px"></div>
+      </section>
+
+      <!-- BLOQUE 4: LÍNEA DE TIEMPO HISTÓRICA + EJERCICIO PUNTOCOM.COM -->
+      <section class="section-tight section-border">
+        <h2>4. Cómo se movió el mercado históricamente (paráfrasis Lynch y Munger)</h2>
+        <div class="timeline-list" id="u2-timeline" style="margin-top:16px"></div>
+
+        <div class="card" style="margin-top:20px;border-left:4px solid var(--sig-blue)">
+          <span class="eyebrow">Ejercicio interactivo «Puntocom.com»</span>
+          <h3>¿Qué utilidades necesitaría una empresa para justificar 10× su valor?</h3>
+          <p style="font-size:0.9rem">Cuando una acción de moda promete multiplicarse por 10, haz siempre la prueba de realidad aritmética:</p>
+          <div class="grid grid-3" style="align-items:end">
+            <div>
+              <label class="field-label" for="pc-mcap">Market Cap actual ($B)</label>
+              <input id="pc-mcap" class="input num" type="number" step="any" value="80">
+            </div>
+            <div>
+              <label class="field-label" for="pc-pe">P/E maduro razonable futuro (x)</label>
+              <input id="pc-pe" class="input num" type="number" step="any" value="20">
+            </div>
+            <div>
+              <label class="field-label" for="pc-margin">Margen neto futuro supuesto (%)</label>
+              <input id="pc-margin" class="input num" type="number" step="any" value="15">
+            </div>
+          </div>
+          <div id="pc-out" class="quiz-feedback" style="margin-top:12px"></div>
+        </div>
+      </section>
+
+      <!-- BLOQUE 5: 25 CONCEPTOS -->
+      <section class="section-tight section-border">
+        <h2>5. Tarjetas de estudio (25 conceptos de la Unidad 2)</h2>
+        <div id="u2-concepts"></div>
+      </section>
+
+      <!-- BLOQUE 6: 8 EJERCICIOS PRÁCTICOS -->
+      <section class="section-tight section-border">
+        <h2>6. Práctica rápida (8 ejercicios aplicados)</h2>
+        <div id="u2-quick"></div>
+      </section>
+
+      <!-- BLOQUE 7: EXAMEN UNIDAD 2 -->
+      <section class="section-tight section-border" id="examen-u2">
+        <span class="eyebrow">Evaluación de nivel</span>
+        <h2>7. Examen de práctica · Unidad 2 (16 preguntas)</h2>
+        <p>Aprueba con ≥ 75% para desbloquear el <strong>Nivel 3 · Unidad 3 (El tablero del analista)</strong>.</p>
+        <div id="u2-exam"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="js/state.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/quiz-engine.js"></script>
+  <script src="data/concepts.js"></script>
+  <script src="data/unit-interactives.js"></script>
+  <script src="data/exams.js"></script>
+  <script src="js/unit-ui.js"></script>
+  <script>
+    (function () {
+      FundamentaUnitUI.initIncomeHotspots('u2-hotspots');
+
+      document.getElementById('u2-protocol').innerHTML = FundamentaInteractives.protocol6.map(function (step) {
+        return '<div class="card"><p style="margin:0;font-weight:600">' + step + '</p></div>';
+      }).join('');
+
+      document.getElementById('u2-timeline').innerHTML = FundamentaInteractives.historicalTimeline.map(function (ev) {
+        return '<article class="timeline-item"><span class="concept-tag">' + ev.era + '</span><h3 style="margin-top:4px">' + ev.title + '</h3><p style="margin:0;font-size:0.9rem">' + ev.text + '</p></article>';
+      }).join('');
+
+      // Calculadora Puntocom.com con validación estricta
+      function calcPuntocom() {
+        var mc = parseFloat(document.getElementById('pc-mcap').value);
+        var pe = parseFloat(document.getElementById('pc-pe').value);
+        var mg = parseFloat(document.getElementById('pc-margin').value);
+        var out = document.getElementById('pc-out');
+        if (isNaN(mc) || isNaN(pe) || isNaN(mg) || mc <= 0 || pe <= 0 || mg <= 0 || mg > 100) {
+          out.innerHTML = '<span class="sig sig-red">Ingresa valores positivos válidos (Market Cap &gt; 0, P/E &gt; 0 y margen neto entre 1% y 100%).</span>';
+          return;
+        }
+        var targetMc = mc * 10;
+        var needNet = targetMc / pe;
+        var needRev = needNet / (mg / 100);
+        out.innerHTML =
+          'Para valer 10× (<strong>$' + targetMc.toLocaleString('en-US') + 'B</strong>) a un P/E maduro de <strong>' + pe + 'x</strong>, necesitaría generar <strong>$' + needNet.toFixed(1) + 'B</strong> de utilidad neta anual y alrededor de <strong>$' + needRev.toFixed(1) + 'B</strong> en ventas anuales (con margen neto de ' + mg + '%). Pregunta clave: ¿cabe ese tamaño dentro de su mercado real?';
+      }
+      ['pc-mcap', 'pc-pe', 'pc-margin'].forEach(function (id) { document.getElementById(id).addEventListener('input', calcPuntocom); });
+      calcPuntocom();
+
+      FundamentaUnitUI.renderConceptDeck('u2-concepts', 2);
+
+      var QUICK_U2 = [
+        { q: 'Flujo operativo $42.3B y compras de propiedad y equipo $51.4B (GOOG T3). ¿Cuánto es el FCF?', opts: ['−$9.1B', '+$93.7B', '+$9.1B'], ans: 0, exp: 'FCF = Flujo operativo − Capex = 42.3 − 51.4 = −$9.1B ✔.' },
+        { q: '¿Qué línea debes mirar si quieres ver el negocio real sin ganancias ni pérdidas de inversiones?', opts: ['Utilidad operativa (EBIT)', 'Utilidad neta GAAP', 'Otros ingresos no operativos'], ans: 0, exp: 'La utilidad operativa es la lectura limpia del negocio principal.' },
+        { q: 'Un titular dice «BPA falló 30%» comparando $2.12 GAAP (con pérdida de inversión de ~$0.55) contra consenso $3.02 sin inversiones. ¿Cuál es el comparable?', opts: ['~$2.67 vs $3.02 (−12%)', '$1.57 vs $3.02', 'La comparación del titular es perfecta'], ans: 0, exp: '~$2.67† vs $3.02 (−12%†): al quitar el efecto puntual de inversión, comparas peras con peras.' },
+        { q: 'Apple tuvo ~1 pt de margen bruto extra por reembolsos de aranceles en T4 FY26. ¿Debes proyectarlo como permanente?', opts: ['No, es un efecto puntual', 'Sí, se repetirá cada trimestre por 10 años', 'Aumenta la deuda total'], ans: 0, exp: 'Reembolsos y créditos únicos se limpian al estimar el margen recurrente.' },
+        { q: 'En Meta T3 2026 un cargo legal único de $9.89B bajó el margen operativo a 20.1%. ¿Cuál era el margen aproximado sin ese cargo?', opts: ['≈35%', '5%', '80%'], ans: 0, exp: 'Separar cargos legales únicos evita confundir una multa puntual con deterioro estructural.' },
+        { q: 'Si las cuentas por cobrar crecen ×3.9† (como en MU FY26) o inventarios crecen más rápido que ventas, ¿dónde aparece esa alerta primero?', opts: ['En el balance general', 'En el precio del dividendo', 'En el split accionario'], ans: 0, exp: 'El balance anticipa tensiones o necesidades de capital antes del estado de resultados.' },
+        { q: 'En 1972–74, ¿por qué grandes empresas como Polaroid o Avon resultaron malas inversiones durante años?', opts: ['Por pagarse a múltiplos extremos (50x–500x)', 'Porque no tenían productos conocidos', 'Porque tenían P/E de 5x'], ans: 0, exp: 'Una buena empresa al precio equivocado sigue siendo una mala inversión.' },
+        { q: 'En el contexto de oct 2026, semiconductores cayó −11.4% con el bono a 10 años en ~5.1–5.3%. ¿Qué castigó el mercado?', opts: ['El gasto masivo de capex en IA sin retorno inmediato', 'Que las tasas fueran de 0%', 'Que nadie usara la nube'], ans: 0, exp: 'Tasas >5% y capex récord elevaron la exigencia sobre el retorno en efectivo.' }
+      ];
+      FundamentaUnitUI.renderQuickExercises('u2-quick', QUICK_U2, 2);
+
+      FundamentaQuiz.mount(document.getElementById('u2-exam'), {
+        unit: 2,
+        passThreshold: 75,
+        questions: FundamentaExams.units[2]
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nivel 1 · Unidad 1: Entender el negocio — Fundamenta</title>
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body data-page="u1">
+  <div id="site-header-mount"></div>
+
+  <main id="main-content" class="container section">
+    <span class="eyebrow">Nivel 1 · Unidad 1 · Fundamentos</span>
+    <h1>Entender el negocio antes de mirar el precio</h1>
+    <p class="lead">Una acción no es un boleto de lotería ni una línea zigzagueante: es una fracción legal de una empresa real. En esta unidad aprendes por qué el precio unitario no dice nada por sí solo, cómo se conectan los 3 estados financieros y cómo clasificar cualquier negocio en 6 categorías claras.</p>
+
+    <div class="disclaimer-box">
+      <strong>Aviso educativo:</strong>
+      <span>Todos los ejemplos con empresas reales son fotos con fecha congeladas del proyecto y no se actualizan solas. Nada aquí es asesoría financiera ni recomendación de compra o venta.</span>
+    </div>
+
+    <!-- BLOQUE 1: CONCEPTOS BASE -->
+    <section class="section-tight">
+      <h2>1. El precio no dice nada sin las utilidades</h2>
+      <div class="grid grid-3" style="margin-top:14px">
+        <article class="card">
+          <h3>Acción = parte del negocio</h3>
+          <p>Cuando compras una acción te vuelves socio minoritario. A largo plazo, el retorno viene de las ganancias y flujos de efectivo que la empresa genera, no de adivinar quién pagará más mañana.</p>
+        </article>
+        <article class="card">
+          <h3>Market Cap, EPS y P/E</h3>
+          <p><strong>Market Cap</strong> = Precio × Acciones. <strong>EPS (BPA)</strong> = Utilidad neta ÷ Acciones diluidas. <strong>P/E trailing</strong> usa los últimos 12 meses reportados; <strong>P/E forward</strong> usa lo estimado para los próximos 12 meses.</p>
+        </article>
+        <article class="card">
+          <h3>Beta y ciclo del mercado</h3>
+          <p>La <strong>Beta</strong> mide cuánto oscila una acción respecto al S&amp;P 500 (consenso CAPM/CFI: &lt;1.0 ✅ defensiva · 1.0–1.5 🟡 moderada · &gt;1.5 🚩 alta volatilidad), pero <strong>no mide riesgo de quiebra</strong>. El ánimo del mercado oscila en ciclos de euforia y miedo.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- BLOQUE 2: LOS 3 ESTADOS FINANCIEROS (SVG PROPIO) -->
+    <section class="section-tight section-border">
+      <h2>2. Los 3 estados financieros y cómo se conectan</h2>
+      <p>Pensar en los estados financieros como documentos aislados es el primer tropiezo del principiante. Así fluye el dinero entre ellos:</p>
+      <div class="chart-frame" style="margin:14px 0">
+        <svg viewBox="0 0 820 210" role="img" aria-label="Diagrama de conexión entre Estado de Resultados, Balance General y Flujo de Efectivo">
+          <rect x="16" y="24" width="230" height="156" rx="12" fill="#172A3A"/>
+          <text x="131" y="54" text-anchor="middle" fill="#E5C185" font-size="13" font-weight="700">1. ESTADO DE RESULTADOS</text>
+          <text x="131" y="78" text-anchor="middle" fill="#FFFDF8" font-size="11">Película del periodo (3m / 12m)</text>
+          <text x="131" y="104" text-anchor="middle" fill="#C5CDD6" font-size="11">Ingresos − Costos − Gastos</text>
+          <text x="131" y="124" text-anchor="middle" fill="#2DD488" font-size="12" font-weight="700">= Utilidad Neta (y BPA)</text>
+          <text x="131" y="156" text-anchor="middle" fill="#8F9AA6" font-size="10">Responde: ¿es rentable operar?</text>
+
+          <rect x="295" y="24" width="230" height="156" rx="12" fill="#172A3A"/>
+          <text x="410" y="54" text-anchor="middle" fill="#E5C185" font-size="13" font-weight="700">2. FLUJO DE EFECTIVO</text>
+          <text x="410" y="78" text-anchor="middle" fill="#FFFDF8" font-size="11">Dinero real en el banco</text>
+          <text x="410" y="104" text-anchor="middle" fill="#C5CDD6" font-size="11">Flujo Operativo − Capex</text>
+          <text x="410" y="124" text-anchor="middle" fill="#68A4FF" font-size="12" font-weight="700">= Flujo de Caja Libre (FCF)</text>
+          <text x="410" y="156" text-anchor="middle" fill="#8F9AA6" font-size="10">Responde: ¿entra efectivo real?</text>
+
+          <rect x="574" y="24" width="230" height="156" rx="12" fill="#172A3A"/>
+          <text x="689" y="54" text-anchor="middle" fill="#E5C185" font-size="13" font-weight="700">3. BALANCE GENERAL</text>
+          <text x="689" y="78" text-anchor="middle" fill="#FFFDF8" font-size="11">Foto en una fecha exacta</text>
+          <text x="689" y="104" text-anchor="middle" fill="#C5CDD6" font-size="11">Activos = Pasivos + Patrimonio</text>
+          <text x="689" y="124" text-anchor="middle" fill="#F5B546" font-size="12" font-weight="700">Caja, Deuda, Inventarios, CxC</text>
+          <text x="689" y="156" text-anchor="middle" fill="#8F9AA6" font-size="10">Responde: ¿resiste una crisis?</text>
+
+          <path d="M248 102 L292 102" stroke="#9A6B2F" stroke-width="2.5" marker-end="url(#arr)"/>
+          <path d="M527 102 L571 102" stroke="#9A6B2F" stroke-width="2.5" marker-end="url(#arr)"/>
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#9A6B2F"/>
+            </marker>
+          </defs>
+        </svg>
+      </div>
+    </section>
+
+    <!-- BLOQUE 3: EFECTO LYNCH -->
+    <section class="section-tight section-border">
+      <h2>3. Precio vs. Beneficios (Efecto Lynch)</h2>
+      <p>Peter Lynch repetía una idea clave (paráfrasis): a corto plazo el precio hace lo que quiere, pero con los años sigue a las utilidades. Explora los tres casos didácticos:</p>
+      <div class="card" id="u1-lynch-chart"></div>
+    </section>
+
+    <!-- BLOQUE 4: 6 CATEGORÍAS DE LYNCH + CÍRCULO DE COMPETENCIA -->
+    <section class="section-tight section-border">
+      <h2>4. Las 6 categorías de acciones (paráfrasis de Lynch)</h2>
+      <p>No todas las empresas se analizan con la misma vara. Identificar la categoría te dice qué esperar y dónde suele equivocarse el inversionista:</p>
+      <div class="grid grid-3" id="u1-cats-grid" style="margin-top:14px"></div>
+
+      <div class="card" style="margin-top:18px;border-left:4px solid var(--gold)">
+        <h3>Círculo de competencia y la ventaja del aficionado</h3>
+        <p>En tu trabajo, tienda favorita o industria notas antes que muchos analistas qué producto funciona de verdad y cuál perdió clientes. Esa ventaja del observador cotidiano es oro puro para <strong>generar ideas iniciales</strong> — pero nunca sustituye verificar si ese producto mueve la aguja en las ventas totales y qué exige la valuación. Como enfatiza Charlie Munger, lo importante no es cuán grande es tu círculo de competencia, sino conocer con honestidad dónde termina.</p>
+
+        <h4 style="margin-top:14px">Los 4 pasos lógicos de análisis inicial (cuando descubres una empresa en tu círculo)</h4>
+        <p style="font-size:0.9rem;margin-bottom:10px">Para no enamorarte del precio ni de un producto de moda antes de revisar los hechos, sigue siempre esta secuencia ordenada:</p>
+        <div class="grid grid-4" style="gap:10px">
+          <div class="kpi-box">
+            <div class="concept-tag">Paso 1 · Negocio</div>
+            <div style="font-weight:700;font-size:0.88rem;margin:4px 0">Entender cómo gana dinero y clasificar su categoría</div>
+            <div class="kpi-label">Primero define qué vende y a cuál de las 6 categorías pertenece (ej. cíclica vs. estable).</div>
+          </div>
+          <div class="kpi-box">
+            <div class="concept-tag">Paso 2 · Cuentas</div>
+            <div style="font-weight:700;font-size:0.88rem;margin:4px 0">Revisar los 3 estados financieros</div>
+            <div class="kpi-label">Cruza resultados, balance y flujo de efectivo para confirmar rentabilidad, solvencia y caja real.</div>
+          </div>
+          <div class="kpi-box">
+            <div class="concept-tag">Paso 3 · Precio</div>
+            <div style="font-weight:700;font-size:0.88rem;margin:4px 0">Evaluar qué expectativas descuenta el precio actual</div>
+            <div class="kpi-label">Solo después de entender el negocio miras Market Cap, P/E trailing y forward.</div>
+          </div>
+          <div class="kpi-box">
+            <div class="concept-tag">Paso 4 · Juicio</div>
+            <div style="font-weight:700;font-size:0.88rem;margin:4px 0">Formular «qué tendría que cumplirse» y riesgos</div>
+            <div class="kpi-label">Cierra definiendo qué tiene que pasar y qué podría salir mal (nunca precio objetivo).</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BLOQUE 5: EJERCICIO INTERACTIVO CLASIFICA LA EMPRESA -->
+    <section class="section-tight section-border" id="clasificador">
+      <span class="eyebrow">Ejercicio interactivo principal</span>
+      <h2>5. «Clasifica la empresa» (12 descripciones)</h2>
+      <div class="card" id="u1-classifier"></div>
+    </section>
+
+    <!-- BLOQUE 6: 25 CONCEPTOS CLAVE -->
+    <section class="section-tight section-border">
+      <h2>6. Tarjetas de estudio (25 conceptos de la Unidad 1)</h2>
+      <div id="u1-concepts"></div>
+    </section>
+
+    <!-- BLOQUE 7: 8 EJERCICIOS PRÁCTICOS -->
+    <section class="section-tight section-border">
+      <h2>7. Práctica rápida (8 ejercicios aplicados)</h2>
+      <div id="u1-quick"></div>
+    </section>
+
+    <!-- BLOQUE 8: EXAMEN DE UNIDAD 1 -->
+    <section class="section-tight section-border" id="examen-u1">
+      <span class="eyebrow">Evaluación de nivel</span>
+      <h2>8. Examen de práctica · Unidad 1 (16 preguntas)</h2>
+      <p>Obtén al menos <strong>75%</strong> para desbloquear el <strong>Nivel 2 · Unidad 2 (Radiografía del estado de resultados)</strong>.</p>
+      <div id="u1-exam"></div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="js/state.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/quiz-engine.js"></script>
+  <script src="data/concepts.js"></script>
+  <script src="data/unit-interactives.js"></script>
+  <script src="data/exams.js"></script>
+  <script src="js/unit-ui.js"></script>
+  <script>
+    (function () {
+      FundamentaCharts.initLynchChart('u1-lynch-chart');
+
+      var catsHost = document.getElementById('u1-cats-grid');
+      catsHost.innerHTML = FundamentaInteractives.lynchCategories.map(function (c, i) {
+        return '<article class="card">' +
+          '<span class="concept-tag">Categoría ' + (i + 1) + '</span>' +
+          '<h3 style="margin-top:4px">' + c.name + '</h3>' +
+          '<p style="font-size:0.88rem"><strong>Qué esperar:</strong> ' + c.expect + '</p>' +
+          '<p style="font-size:0.88rem;color:var(--sig-red)"><strong>Cuándo se equivoca el inversor:</strong> ' + c.mistake + '</p>' +
+          '<p style="font-size:0.84rem;margin:0"><strong>Ejemplo:</strong> ' + c.example + '</p>' +
+        '</article>';
+      }).join('');
+
+      FundamentaUnitUI.initClassifier('u1-classifier');
+      FundamentaUnitUI.renderConceptDeck('u1-concepts', 1);
+
+      var QUICK_U1 = [
+        { q: 'Empresa X cotiza a $12 con 1,000M acciones; Empresa Y cotiza a $240 con 25M acciones. ¿Cuál tiene mayor Market Cap?', opts: ['Empresa X ($12,000M vs $6,000M)', 'Empresa Y ($240 > $12)', 'Son iguales'], ans: 0, exp: 'X vale $12×1,000M = $12B; Y vale $240×25M = $6B.' },
+        { q: 'Si el precio es $278.22 y el BPA 12m es $19.16 (GOOG, 30-oct-2026), ¿qué razón obtienes al dividirlos?', opts: ['P/E trailing de 14.5x', 'Beta de 14.5', 'Margen bruto de 14.5%'], ans: 0, exp: '$278.22 ÷ $19.16 = 14.52x (P/E trailing; inflado por ganancias no operativas*).' },
+        { q: '¿Dónde revisas cuánta deuda y cuánta caja tiene una compañía hoy?', opts: ['Balance general', 'Solo estado de resultados', 'Gráfica de volumen diario'], ans: 0, exp: 'El balance fotografía activos (caja) y pasivos (deuda) en una fecha exacta.' },
+        { q: 'Una memoria cíclica muestra P/E de 5x tras triplicar sus precios de venta. ¿Qué señal es?', opts: ['Cautela por posible pico de ciclo', 'Garantía de que subirá 3x más', 'Indica empresa de bajo crecimiento'], ans: 0, exp: 'En cíclicas el P/E más bajo aparece justo cuando las utilidades están en techo.' },
+        { q: 'Te encanta una cafetería llena en tu ciudad y quieres analizar su acción. ¿Cuál es el siguiente paso correcto?', opts: ['Abrir sus 3 estados financieros y revisar si es rentable expandirse', 'Comprar de inmediato antes de leer reportes', 'Ignorar la deuda porque el café es bueno'], ans: 0, exp: 'La observación cotidiana abre la puerta; los números confirman si el negocio es sólido.' },
+        { q: 'Una acción tiene Beta de 2.40 (🚩 >1.5 en consenso CAPM). ¿Qué te indica exactamente ese semáforo?', opts: ['Alta volatilidad de precio frente al S&P 500, NO riesgo de quiebra', 'Que la empresa está en bancarrota segura', 'Que sus ventas cayeron 240%'], ans: 0, exp: 'Beta mide oscilación relativa del precio; la solvencia se verifica en el balance.' },
+        { q: 'Una empresa anuncia un split 8 por 1. ¿Cambió tu porcentaje de propiedad?', opts: ['No, tienes 8× acciones a 1/8 del precio cada una', 'Sí, ahora posees 8 veces más de la empresa', 'Sí, tu participación se diluye a la octava parte'], ans: 0, exp: 'El pastel sigue midiendo lo mismo; solo tiene más rebanadas.' },
+        { q: '¿Cuál frase respeta la filosofía de Fundamenta al cerrar un análisis?', opts: ['«Qué tendría que cumplirse para sostener este múltiplo»', '«Compra fuerte, objetivo $500 en 3 meses»', '«Está regalada porque cayó 20%»'], ans: 0, exp: 'Nunca damos recomendaciones ni precios objetivo; evaluamos condiciones necesarias.' }
+      ];
+      FundamentaUnitUI.renderQuickExercises('u1-quick', QUICK_U1, 1);
+
+      FundamentaQuiz.mount(document.getElementById('u1-exam'), {
+        unit: 1,
+        passThreshold: 75,
+        questions: FundamentaExams.units[1]
+      });
+    })();
+  </script>
+</body>
+</html>

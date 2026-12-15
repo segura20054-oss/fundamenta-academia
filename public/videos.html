@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Videoteca Curada — Fundamenta</title>
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body data-page="videos">
+  <div id="site-header-mount"></div>
+
+  <main id="main-content" class="container section">
+    <span class="eyebrow">Videoteca curada · Enlaces verificados</span>
+    <h1>Aprende de las mejores clases y archivos históricos</h1>
+    <p class="lead">Selección ordenada por nivel y tema: clases universitarias de Aswath Damodaran, Khan Academy, Investopedia, el archivo oficial de Berkshire Hathaway, Peter Lynch y la charla de Charlie Munger en Harvard, más búsquedas curadas en español.</p>
+
+    <div class="disclaimer-box">
+      <strong>Política de enlaces honestos (cero URLs inventadas):</strong>
+      <span>Cada tarjeta indica explícitamente si lleva a un <strong>enlace oficial verificado</strong> o a una <strong>búsqueda curada en YouTube</strong> (usada cuando los videos de terceros rotan con frecuencia).</span>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0">
+      <div class="tabs" id="vid-level-tabs" style="margin:0"></div>
+      <select id="vid-topic-sel" class="input" style="width:auto" aria-label="Filtrar por tema">
+        <option value="all">Todos los temas</option>
+      </select>
+    </div>
+
+    <div class="grid grid-2" id="videos-grid"></div>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="js/state.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="data/videos.js"></script>
+  <script>
+    (function () {
+      var vids = FundamentaVideos;
+      var activeLevel = 'all';
+      var tabsHost = document.getElementById('vid-level-tabs');
+      var topicSel = document.getElementById('vid-topic-sel');
+      var grid = document.getElementById('videos-grid');
+
+      var topics = [];
+      vids.forEach(function (v) { if (topics.indexOf(v.topic) < 0) topics.push(v.topic); });
+      topics.forEach(function (t) {
+        var o = document.createElement('option'); o.value = t; o.textContent = t; topicSel.appendChild(o);
+      });
+
+      function renderTabs() {
+        var lvls = [['all', 'Todos los niveles'], ['1', 'Nivel 1'], ['2', 'Nivel 2'], ['3', 'Nivel 3'], ['4', 'Nivel 4']];
+        tabsHost.innerHTML = lvls.map(function (l) {
+          return '<button type="button" class="tab-btn' + (activeLevel === l[0] ? ' active' : '') + '" data-vl="' + l[0] + '">' + l[1] + '</button>';
+        }).join('');
+        tabsHost.querySelectorAll('[data-vl]').forEach(function (b) {
+          b.addEventListener('click', function () { activeLevel = b.getAttribute('data-vl'); renderTabs(); renderGrid(); });
+        });
+      }
+
+      function renderGrid() {
+        var tVal = topicSel.value;
+        var filtered = vids.filter(function (v) {
+          var okL = activeLevel === 'all' || String(v.level) === activeLevel;
+          var okT = tVal === 'all' || v.topic === tVal;
+          return okL && okT;
+        });
+
+        grid.innerHTML = filtered.map(function (v) {
+          var badge = v.urlType === 'verified'
+            ? '<span class="sig sig-green">✔ Enlace directo verificado</span>'
+            : '<span class="sig sig-amber">🔎 Búsqueda curada en YouTube</span>';
+          return '<article class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px">' +
+            '<div>' +
+              '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px">' +
+                '<span class="concept-tag">Nivel ' + v.level + ' · ' + v.topic + '</span>' + badge +
+              '</div>' +
+              '<h3>' + v.title + '</h3>' +
+              '<p style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:8px"><strong>Canal / Fuente:</strong> ' + v.channel + ' · <strong>Duración:</strong> ' + v.duration + ' · ' + v.language + '</p>' +
+              '<p style="font-size:0.9rem;margin-bottom:8px"><strong>Por qué sirve:</strong> ' + v.why + '</p>' +
+              '<p style="font-size:0.8rem;color:var(--ink-muted);margin:0">' + v.urlNote + '</p>' +
+            '</div>' +
+            '<div><a class="btn btn-primary btn-sm" href="' + v.url + '" target="_blank" rel="noopener noreferrer">' +
+              (v.urlType === 'verified' ? 'Abrir recurso oficial ↗' : 'Abrir búsqueda en YouTube ↗') +
+            '</a></div>' +
+          '</article>';
+        }).join('');
+      }
+
+      topicSel.addEventListener('change', renderGrid);
+      renderTabs();
+      renderGrid();
+    })();
+  </script>
+</body>
+</html>

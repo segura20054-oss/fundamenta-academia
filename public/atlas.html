@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atlas del Proyecto · Mapa de Empresas — Fundamenta</title>
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body data-page="atlas">
+  <div id="site-header-mount"></div>
+
+  <main id="main-content" class="container section">
+    <span class="eyebrow">Atlas del proyecto · 22 empresas activas + 8 historial</span>
+    <h1>Mapa de empresas y hallazgos reales</h1>
+    <p class="lead">Tabla filtrable por los 7 sectores del proyecto construida <strong>únicamente</strong> con las empresas y hallazgos documentados en Fundamenta, más la sección separada «Historial, sin refrescar» (sin inventarles métricas).</p>
+
+    <div class="disclaimer-box">
+      <strong>Transparencia de datos (actualizado al 23-nov-2026):</strong>
+      <span>Las emisoras principales (MU, WDC, SNDK, NVDA, PLTR, GOOG, AAPL y META) fueron actualizadas al cierre del <strong>23-nov-2026</strong> con semáforos de consenso; las restantes conservan explícitamente su fecha de corte anterior donde no existía fuente primaria más reciente.</span>
+    </div>
+
+    <!-- FILTROS -->
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0">
+      <div class="tabs" id="sector-tabs" style="margin:0;flex:1"></div>
+      <input type="search" id="atlas-search" class="input" placeholder="Buscar por ticker o hallazgo..." style="max-width:260px" aria-label="Buscar empresa en el Atlas">
+    </div>
+
+    <div class="table-wrap" id="atlas-table"></div>
+
+    <!-- HISTORIAL SIN REFRESCAR -->
+    <section class="section section-border">
+      <span class="eyebrow">Registro transparente · Sin cifras inventadas</span>
+      <h2>Historial, sin refrescar (8 emisoras)</h2>
+      <p>Estas 8 emisoras formaron parte del historial del proyecto pero no cuentan con métricas actualizadas en este corte congelado; por regla inamovible de Fundamenta se presentan sin inventar ningún ratio.</p>
+      <div class="grid grid-4" id="atlas-archived" style="margin-top:14px"></div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="js/state.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="data/cases.js"></script>
+  <script>
+    (function () {
+      var list = FundamentaCases.atlasActive;
+      var archived = FundamentaCases.atlasArchived;
+      var am = FundamentaShell.formatAuditMarks;
+
+      var sectors = [
+        'Todos',
+        'Memoria y almacenamiento',
+        'Lógica y diseño',
+        'Equipos y materiales',
+        'Infraestructura y software de IA',
+        'BigTech e internet',
+        'Aeroespacial y defensa',
+        'Otros'
+      ];
+      var activeSector = 'Todos';
+
+      var tabsHost = document.getElementById('sector-tabs');
+      var tableHost = document.getElementById('atlas-table');
+      var searchInp = document.getElementById('atlas-search');
+
+      function renderTabs() {
+        tabsHost.innerHTML = sectors.map(function (s) {
+          return '<button type="button" class="tab-btn' + (s === activeSector ? ' active' : '') + '" data-sec="' + s + '">' + s + '</button>';
+        }).join('');
+        tabsHost.querySelectorAll('[data-sec]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            activeSector = b.getAttribute('data-sec');
+            renderTabs();
+            renderTable();
+          });
+        });
+      }
+
+      function renderTable() {
+        var q = (searchInp.value || '').trim().toLowerCase();
+        var filtered = list.filter(function (item) {
+          var okSec = activeSector === 'Todos' || item.sector === activeSector;
+          var okQ = !q || (item.ticker + ' ' + item.name + ' ' + item.metric + ' ' + item.finding).toLowerCase().indexOf(q) >= 0;
+          return okSec && okQ;
+        });
+
+        tableHost.innerHTML =
+          '<table><thead><tr><th>Ticker</th><th>Empresa</th><th>Sector</th><th>Fecha corte</th><th>Métricas documentadas</th><th>Hallazgo / Matiz</th><th>Verif.</th></tr></thead><tbody>' +
+          (filtered.length ? filtered.map(function (it) {
+            var link = it.hasFiche ? ' <a href="laboratorio.html#' + it.ticker + '" style="font-size:0.78rem">Ver ficha →</a>' : '';
+            return '<tr>' +
+              '<td><strong>' + it.ticker + '</strong>' + link + '</td>' +
+              '<td>' + it.name + '</td>' +
+              '<td><span class="snapshot-tag">' + it.sector + '</span></td>' +
+              '<td class="td-num">' + it.date + '</td>' +
+              '<td style="font-family:var(--font-mono);font-size:0.83rem">' + am(it.metric) + '</td>' +
+              '<td style="font-size:0.86rem">' + am(it.finding) + '</td>' +
+              '<td style="text-align:center">' + am(it.mark) + '</td>' +
+            '</tr>';
+          }).join('') : '<tr><td colspan="7">Sin resultados para ese filtro.</td></tr>') +
+          '</tbody></table>';
+      }
+
+      document.getElementById('atlas-archived').innerHTML = archived.map(function (a) {
+        return '<article class="card" style="background:var(--bg-subtle)">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center"><strong>' + a.ticker + '</strong><span class="sig sig-neutral">Sin refrescar</span></div>' +
+          '<p style="font-size:0.83rem;margin:8px 0 0">' + a.note + '</p>' +
+        '</article>';
+      }).join('');
+
+      searchInp.addEventListener('input', renderTable);
+      renderTabs();
+      renderTable();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "fundamenta-academia",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Fundamenta · Terminal de Análisis Fundamental en Vivo (EE. UU. + BMV) y Academia Interactiva",
+  "scripts": {
+    "dev": "node scripts/dev-server.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

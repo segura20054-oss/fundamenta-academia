@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Noticias Financieras + Ejercicios — Fundamenta</title>
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body data-page="noticias">
+  <div id="site-header-mount"></div>
+
+  <main id="main-content" class="container section">
+    <span class="eyebrow">Actualidad conectada a estados financieros</span>
+    <h1>Noticias financieras que enseñan análisis fundamental</h1>
+    <p class="lead">Cada noticia real de octubre–noviembre 2026 está resumida con palabras propias, vinculada a su unidad correspondiente y convertida en un mini-ejercicio <strong>«Noticia → Ejercicio»</strong>: lee el hecho y diagnostica qué línea financiera mueve.</p>
+
+    <div class="disclaimer-box">
+      <strong>Fuente local sin servidor (`data/noticias.js`):</strong>
+      <span>Funciona al 100% abriendo el archivo directo desde disco (`file://`). También puedes intentar una actualización RSS opcional (con respaldo silencioso a los datos locales si no hay conexión o se bloquea CORS).</span>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin:18px 0">
+      <div class="tabs" id="news-cat-tabs" style="margin:0"></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <select id="news-unit-filter" class="input" style="width:auto" aria-label="Filtrar por unidad">
+          <option value="all">Todas las unidades</option>
+          <option value="1">Unidad 1 · Negocio</option>
+          <option value="2">Unidad 2 · Resultados</option>
+          <option value="3">Unidad 3 · Tablero</option>
+          <option value="4">Unidad 4 · Juicio</option>
+        </select>
+        <button type="button" class="btn btn-secondary btn-sm" id="rss-refresh-btn">Actualizar en vivo (opcional)</button>
+      </div>
+    </div>
+    <p id="rss-status" style="font-size:0.83rem;color:var(--ink-muted);margin-bottom:14px" aria-live="polite"></p>
+
+    <div class="grid grid-2" id="news-grid"></div>
+  </main>
+
+  <!-- MODAL NOTICIA -> EJERCICIO -->
+  <div class="modal-backdrop" id="news-modal" role="dialog" aria-modal="true" aria-labelledby="nm-title">
+    <div class="modal-panel">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+        <div>
+          <span class="eyebrow" style="margin-bottom:4px">Noticia → Ejercicio contable</span>
+          <h3 id="nm-title" style="margin:0"></h3>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="nm-close" aria-label="Cerrar ejercicio">✕</button>
+      </div>
+      <p id="nm-question" style="margin:14px 0;font-weight:700;color:var(--ink)"></p>
+      <div class="quiz-options" id="nm-options"></div>
+      <div id="nm-fb" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="js/state.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="data/noticias.js"></script>
+  <script>
+    (function () {
+      var news = FundamentaNews.slice();
+      var am = FundamentaShell.formatAuditMarks;
+      var cats = ['Todas', 'Reportes y Guía', 'Capex e IA', 'Memoria e IA', 'Regulatorio y Macro'];
+      var activeCat = 'Todas';
+      var unitSel = document.getElementById('news-unit-filter');
+      var tabsHost = document.getElementById('news-cat-tabs');
+      var grid = document.getElementById('news-grid');
+
+      function renderTabs() {
+        tabsHost.innerHTML = cats.map(function (c) {
+          return '<button type="button" class="tab-btn' + (c === activeCat ? ' active' : '') + '" data-nc="' + c + '">' + c + '</button>';
+        }).join('');
+        tabsHost.querySelectorAll('[data-nc]').forEach(function (b) {
+          b.addEventListener('click', function () { activeCat = b.getAttribute('data-nc'); renderTabs(); renderGrid(); });
+        });
+      }
+
+      function renderGrid() {
+        var uVal = unitSel.value;
+        var filtered = news.filter(function (n) {
+          var okC = activeCat === 'Todas' || n.category === activeCat;
+          var okU = uVal === 'all' || String(n.unit) === uVal;
+          return okC && okU;
+        });
+
+        grid.innerHTML = filtered.map(function (n) {
+          return '<article class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px">' +
+            '<div>' +
+              '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px">' +
+                '<span class="sig sig-blue">' + n.category + '</span>' +
+                '<span class="snapshot-tag">' + n.date + '</span>' +
+              '</div>' +
+              '<h3>' + am(n.title) + '</h3>' +
+              '<p style="font-size:0.9rem">' + am(n.summary) + '</p>' +
+              '<div style="background:var(--bg-subtle);padding:10px 12px;border-radius:8px;border-left:3px solid var(--gold);font-size:0.86rem">' +
+                '<strong>Qué lección enseña:</strong> ' + am(n.lesson) +
+              '</div>' +
+            '</div>' +
+            '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-top:10px;border-top:1px solid var(--border)">' +
+              '<div style="font-size:0.8rem;color:var(--ink-muted)">Fuente: <a href="' + n.url + '" target="_blank" rel="noopener noreferrer">' + n.source + '</a> · <a href="' + n.unitLink + '">Ir a Unidad ' + n.unit + '</a></div>' +
+              '<button type="button" class="btn btn-primary btn-sm" data-open-ex="' + n.id + '">Noticia → Ejercicio</button>' +
+            '</div>' +
+          '</article>';
+        }).join('');
+
+        grid.querySelectorAll('[data-open-ex]').forEach(function (btn) {
+          btn.addEventListener('click', function () { openExercise(btn.getAttribute('data-open-ex')); });
+        });
+      }
+
+      // Modal ejercicio con restauración de foco accesible
+      var modal = document.getElementById('news-modal');
+      var closeBtn = document.getElementById('nm-close');
+      var lastTrigger = null;
+      function openExercise(id) {
+        lastTrigger = document.activeElement;
+        var item = news.find(function (x) { return x.id === id; });
+        if (!item) return;
+        document.getElementById('nm-title').textContent = item.title;
+        document.getElementById('nm-question').textContent = item.exercise.question;
+        var optsEl = document.getElementById('nm-options');
+        var fbEl = document.getElementById('nm-fb');
+        fbEl.innerHTML = '';
+        var taggedOpts = item.exercise.options.map(function (o, i) { return { text: o, isAns: i === item.exercise.answer }; });
+        for (var k = taggedOpts.length - 1; k > 0; k--) {
+          var j = Math.floor(Math.random() * (k + 1));
+          var tmp = taggedOpts[k]; taggedOpts[k] = taggedOpts[j]; taggedOpts[j] = tmp;
+        }
+        var shuffledAns = taggedOpts.findIndex(function (t) { return t.isAns; });
+        optsEl.innerHTML = taggedOpts.map(function (t, i) {
+          var profAttr = i === shuffledAns ? ' data-prof-correct="1"' : '';
+          return '<button type="button" class="quiz-opt" data-ni="' + i + '"' + profAttr + '>' + t.text + '</button>';
+        }).join('');
+        optsEl.querySelectorAll('[data-ni]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var pick = Number(b.getAttribute('data-ni'));
+            var ok = pick === shuffledAns;
+            optsEl.querySelectorAll('[data-ni]').forEach(function (x) {
+              x.disabled = true;
+              var xi = Number(x.getAttribute('data-ni'));
+              if (xi === shuffledAns) x.classList.add('is-correct');
+              else if (xi === pick && !ok) x.classList.add('is-wrong');
+            });
+            fbEl.innerHTML = '<div class="quiz-feedback ' + (ok ? 'ok' : 'bad') + '"><strong>' + (ok ? '✔ Excelente lectura.' : '✖ Casi.') + '</strong> ' + item.exercise.explanation + '</div>';
+            if (ok) FundamentaState.addXP(20, 'news-ex-' + item.id);
+          });
+        });
+        modal.classList.add('open');
+        closeBtn.focus();
+      }
+      function closeModal() {
+        modal.classList.remove('open');
+        if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus();
+      }
+      closeBtn.addEventListener('click', closeModal);
+      modal.addEventListener('click', function (ev) { if (ev.target === modal) closeModal(); });
+      document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeModal(); });
+
+      // Botón RSS opcional con fallback silencioso y elegante en file://
+      document.getElementById('rss-refresh-btn').addEventListener('click', function () {
+        var status = document.getElementById('rss-status');
+        if (location.protocol === 'file:') {
+          status.textContent = 'Modo sin servidor (file://): usando automáticamente el archivo local verificado data/noticias.js. Consulta el README para añadir nuevas noticias.';
+          return;
+        }
+        status.textContent = 'Consultando feed de respaldo...';
+        fetch('https://www.sec.gov/news/pressreleases.rss')
+          .then(function (r) { if (!r.ok) throw new Error('offline'); return r.text(); })
+          .then(function () { status.textContent = 'Conexión verificada; mostrando noticias curadas y verificadas de Fundamenta.'; })
+          .catch(function () { status.textContent = 'Sin acceso CORS al feed en vivo: mostrando con normalidad las noticias locales de data/noticias.js.'; });
+      });
+
+      unitSel.addEventListener('change', renderGrid);
+      renderTabs();
+      renderGrid();
+    })();
+  </script>
+</body>
+</html>

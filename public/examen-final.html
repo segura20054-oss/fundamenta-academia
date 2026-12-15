@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Examen Final y Certificado — Fundamenta</title>
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body data-page="examen">
+  <div id="site-header-mount"></div>
+
+  <main id="main-content" class="container section">
+    <div class="no-print">
+      <span class="eyebrow">Evaluación integral · 40 preguntas · 3 intentos</span>
+      <h1>Examen Final de Fundamenta</h1>
+      <p class="lead">40 preguntas integradoras de los 4 niveles (cálculos verificados, artefactos contables, casos fechados y mentalidad analítica). Tienes hasta <strong>3 intentos</strong> y necesitas <strong>≥ 75%</strong> para emitir tu certificado imprimible.</p>
+
+      <div class="card" style="margin:18px 0">
+        <div class="grid grid-2" style="align-items:end">
+          <div>
+            <label class="field-label" for="final-student-name">Tu nombre completo (aparecerá en el certificado imprimible)</label>
+            <input id="final-student-name" class="input" type="text" placeholder="Ej. Ana Sofía Morales">
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+            <div id="final-meta" class="snapshot-tag">Intentos: 0 / 3 · Mejor nota: 0%</div>
+            <button type="button" class="btn btn-primary" id="start-final-btn">Iniciar Examen Final (40 preguntas)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- COLA DE REPETICIÓN ESPACIADA -->
+      <div class="card" id="spaced-box" style="margin-bottom:18px;display:none">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px">
+          <h4 style="margin:0">Repetición espaciada: preguntas que fallaste antes</h4>
+          <button type="button" class="btn btn-secondary btn-sm" id="practice-spaced-btn">Practicar solo falladas</button>
+        </div>
+        <p style="font-size:0.86rem;margin-bottom:8px">El motor prioriza automáticamente estas preguntas al inicio para reforzar tu memoria:</p>
+        <ul id="spaced-list" style="margin:0;padding-left:18px;font-size:0.86rem"></ul>
+      </div>
+
+      <div id="final-quiz-host"></div>
+    </div>
+
+    <!-- CERTIFICADO IMPRIMIBLE -->
+    <section id="certificate-section" style="margin-top:28px" hidden>
+      <div class="certificate-sheet">
+        <span class="eyebrow" style="justify-content:center">Fundamenta · Academia de Análisis Fundamental</span>
+        <h2 style="font-size:2rem;margin-top:8px">Certificado de Acreditación</h2>
+        <p style="font-size:1rem">Se otorga el presente reconocimiento educativo a:</p>
+        <div class="cert-name" id="cert-student-display">Estudiante de Fundamenta</div>
+        <p style="max-width:56ch;margin:12px auto">Por haber completado y aprobado el <strong>Examen Final de Análisis Fundamental (40 preguntas)</strong> demostrando dominio en lectura de estados financieros, detección de artefactos contables, tablero de semáforos y juicio independiente.</p>
+        <div style="display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin:20px 0;font-family:var(--font-mono);font-size:0.86rem">
+          <span><strong>Calificación:</strong> <span id="cert-score">0%</span></span>
+          <span><strong>Fecha:</strong> <span id="cert-date">—</span></span>
+          <span><strong>Folio local:</strong> <span id="cert-code">FND-2026</span></span>
+        </div>
+        <p style="font-size:0.76rem;color:var(--ink-muted);margin:14px 0 0">Certificado estrictamente educativo expedido de forma local por Fundamenta. No otorga licencia de asesoría financiera ni bursátil.</p>
+      </div>
+      <div class="no-print" style="text-align:center;margin-top:16px">
+        <button type="button" class="btn btn-primary" onclick="window.print()">Imprimir / Guardar PDF del Certificado</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="js/state.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/quiz-engine.js"></script>
+  <script src="data/exams.js"></script>
+  <script>
+    (function () {
+      var nameInput = document.getElementById('final-student-name');
+      var metaEl = document.getElementById('final-meta');
+      var startBtn = document.getElementById('start-final-btn');
+      var host = document.getElementById('final-quiz-host');
+      var certSec = document.getElementById('certificate-section');
+
+      function syncUI(st) {
+        if (st.finalExam.studentName && !nameInput.value) nameInput.value = st.finalExam.studentName;
+        metaEl.textContent = 'Intentos: ' + st.finalExam.attemptsUsed + ' / ' + st.finalExam.maxAttempts + ' · Mejor nota: ' + st.finalExam.bestScore + '%';
+
+        // Cola de repetición espaciada
+        var sb = document.getElementById('spaced-box');
+        var sl = document.getElementById('spaced-list');
+        if (st.missedQuestions && st.missedQuestions.length) {
+          sb.style.display = 'block';
+          sl.innerHTML = st.missedQuestions.slice(0, 6).map(function (m) {
+            return '<li>' + m.prompt + ' (fallada ' + m.misses + '×)</li>';
+          }).join('');
+        } else {
+          sb.style.display = 'none';
+        }
+
+        if (st.finalExam.passed) {
+          certSec.hidden = false;
+          var nm = (nameInput.value || st.finalExam.studentName || 'Estudiante de Fundamenta').trim();
+          document.getElementById('cert-student-display').textContent = nm;
+          document.getElementById('cert-score').textContent = st.finalExam.bestScore + '%';
+          document.getElementById('cert-date').textContent = st.finalExam.passedDate || '2026';
+          document.getElementById('cert-code').textContent = 'FND-' + st.finalExam.bestScore + '-' + (st.xp || 0);
+        } else {
+          certSec.hidden = true;
+        }
+      }
+
+      nameInput.addEventListener('input', function () {
+        FundamentaState.setStudentName(nameInput.value);
+      });
+
+      var examRunning = false;
+      startBtn.addEventListener('click', function () {
+        if (examRunning && !window.confirm('Ya tienes un examen en curso. ¿Deseas reiniciarlo desde la pregunta 1?')) return;
+        examRunning = true;
+        FundamentaState.setStudentName(nameInput.value);
+        FundamentaQuiz.mount(host, {
+          isFinal: true,
+          unit: 0,
+          passThreshold: 75,
+          questions: FundamentaExams.finalExam,
+          onComplete: function () { examRunning = false; syncUI(FundamentaState.get()); }
+        });
+      });
+
+      var spacedBtn = document.getElementById('practice-spaced-btn');
+      if (spacedBtn) {
+        spacedBtn.addEventListener('click', function () {
+          var st = FundamentaState.get();
+          var ids = {};
+          (st.missedQuestions || []).forEach(function (m) { ids[m.id] = true; });
+          var allPool = []
+            .concat(FundamentaExams.units[1], FundamentaExams.units[2], FundamentaExams.units[3], FundamentaExams.units[4], FundamentaExams.finalExam);
+          var seen = {};
+          var filtered = allPool.filter(function (q) {
+            if (!ids[q.id] || seen[q.id]) return false;
+            seen[q.id] = true;
+            return true;
+          });
+          if (!filtered.length) return;
+          examRunning = false;
+          FundamentaQuiz.mount(host, {
+            isFinal: false,
+            unit: 0,
+            passThreshold: 80,
+            xpKey: 'spaced-review-session',
+            questions: filtered,
+            onComplete: function () { syncUI(FundamentaState.get()); }
+          });
+        });
+      }
+
+      syncUI(FundamentaState.get());
+      window.addEventListener('fundamenta:statechange', function (ev) { syncUI(ev.detail); });
+    })();
+  </script>
+</body>
+</html>

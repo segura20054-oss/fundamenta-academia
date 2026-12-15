@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terminal en Vivo (EE. UU. + BMV) — Fundamenta</title>
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/terminal.css">
+</head>
+<body data-page="terminal">
+  <div id="site-header-mount"></div>
+
+  <main id="main-content" class="container section" style="padding-top:24px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+      <div>
+        <span class="eyebrow"><span class="live-dot" aria-hidden="true"></span>Terminal en vivo · EE. UU. (NYSE/NASDAQ) y BMV México (.MX)</span>
+        <h1 style="margin:4px 0 4px">Analizador Fundamental Interactivo</h1>
+        <p style="margin:0;font-size:0.92rem;max-width:68ch">Busca cualquier acción de <strong>EE. UU.</strong> o la <strong>BMV de México</strong>. Combina las <strong>3 Tablas y semáforos de Fundamenta</strong>, finanzas graficables al clic estilo <strong>TIKR</strong>, diagrama <strong>Sankey + segmentos + escenarios</strong> estilo <strong>Companio</strong> y comparativa de pares estilo <strong>InvestingPro</strong>.</p>
+      </div>
+      <div id="term-api-badges" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"></div>
+    </div>
+
+    <!-- BARRA DE BÚSQUEDA EN VIVO -->
+    <div class="term-search-bar">
+      <div class="term-search-wrap">
+        <label for="term-search-input" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Buscar empresa o ticker</label>
+        <input id="term-search-input" class="term-search-input" type="search" autocomplete="off" placeholder="Busca cualquier ticker o empresa: AAPL, MU, PANW, WALMEX.MX, AMXB.MX, GFNORTEO.MX...">
+        <span class="term-kbd-hint">Ctrl+K</span>
+        <div id="term-search-dd" class="term-dropdown" role="listbox" aria-label="Resultados de búsqueda"></div>
+      </div>
+      <button type="button" class="btn btn-primary" id="term-search-go">Analizar</button>
+    </div>
+
+    <!-- CHIPS DE ACCESO RÁPIDO EE. UU. + BMV -->
+    <div class="term-quick-chips" aria-label="Accesos rápidos de acciones">
+      <span style="font-size:0.76rem;font-weight:700;color:var(--ink-muted)">EE. UU.:</span>
+      <button type="button" class="term-chip" data-pick="AAPL">AAPL</button>
+      <button type="button" class="term-chip" data-pick="NVDA">NVDA</button>
+      <button type="button" class="term-chip" data-pick="MU">MU</button>
+      <button type="button" class="term-chip" data-pick="PANW">PANW</button>
+      <button type="button" class="term-chip" data-pick="MSFT">MSFT</button>
+      <button type="button" class="term-chip" data-pick="GOOGL">GOOGL</button>
+      <button type="button" class="term-chip" data-pick="TSM">TSM</button>
+      <button type="button" class="term-chip" data-pick="NU">NU</button>
+      <span style="font-size:0.76rem;font-weight:700;color:var(--ink-muted);margin-left:6px">BMV México:</span>
+      <button type="button" class="term-chip bmv" data-pick="WALMEX.MX">WALMEX.MX</button>
+      <button type="button" class="term-chip bmv" data-pick="AMXB.MX">AMXB.MX</button>
+      <button type="button" class="term-chip bmv" data-pick="GMEXICOB.MX">GMEXICOB.MX</button>
+      <button type="button" class="term-chip bmv" data-pick="GFNORTEO.MX">GFNORTEO.MX</button>
+      <button type="button" class="term-chip bmv" data-pick="FEMSAUBD.MX">FEMSAUBD.MX</button>
+      <button type="button" class="term-chip bmv" data-pick="BIMBOA.MX">BIMBOA.MX</button>
+    </div>
+
+    <!-- AVISO EDUCATIVO -->
+    <div class="disclaimer-box" style="margin-top:0">
+      <strong>Uso estrictamente educativo (no es asesoría financiera):</strong>
+      <span>Los datos en vivo provienen de fuentes públicas/gratuitas (SEC EDGAR, Yahoo Finance y, cuando están configuradas, Finnhub y FMP). Ningún semáforo, escenario ni cifra de consenso constituye recomendación de compra, venta o precio objetivo.</span>
+    </div>
+
+    <!-- CONTENEDOR DINÁMICO DEL TERMINAL -->
+    <div id="term-app" aria-live="polite"></div>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="js/state.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="data/cases.js"></script>
+  <script src="js/terminal.js"></script>
+</body>
+</html>
