@@ -1233,8 +1233,13 @@
 
       /* TABLA LADO A LADO ESTILO COMPANIO */
       '<div class="card">' +
-        '<span class="concept-tag">Comparación lado a lado · Clic en cualquier rival para analizarlo</span>' +
-        '<h3 style="margin:4px 0 10px">Tabla de Rivales</h3>' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">' +
+          '<div>' +
+            '<span class="concept-tag" style="margin:0">Comparación lado a lado · Clic en cualquier rival para analizarlo</span>' +
+            '<h3 style="margin:4px 0 0">Tabla de Rivales</h3>' +
+          '</div>' +
+          '<a class="btn btn-primary btn-sm" href="comparador.html?tickers=' + encodeURIComponent(all.map(function (x) { return x.symbol; }).slice(0, 5).join(',')) + '">Abrir en Comparador completo →</a>' +
+        '</div>' +
         '<div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Market Cap</th><th>P/E</th><th>Margen Bruto</th><th>Margen EBIT</th><th>ROE</th><th>Crec. Ing.</th></tr></thead><tbody>' +
           all.map(function (r) {
             return '<tr style="' + (r.isSelf ? 'background:var(--brand-soft);font-weight:700' : '') + '">' +

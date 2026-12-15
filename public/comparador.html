@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comparador Multi-Empresa (Estilo Companio · EE. UU. + BMV) — Fundamenta</title>
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/terminal.css">
+</head>
+<body data-page="comparador">
+  <div id="site-header-mount"></div>
+
+  <main id="main-content" class="container section" style="padding-top:24px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+      <div>
+        <span class="eyebrow"><span class="live-dot" aria-hidden="true"></span>Comparador Multi-Empresa · Estilo Companio</span>
+        <h1 style="margin:4px 0 4px">Compara hasta 5 empresas lado a lado</h1>
+        <p style="margin:0;font-size:0.92rem;max-width:72ch">Enfrenta acciones de <strong>EE. UU.</strong> y la <strong>BMV de México</strong> bajo las mismas métricas: tabla con <strong>ranking automático (1° / 2° / 3°)</strong>, <strong>gráficas comparativas</strong> (Base 100 y barras exportables a PNG/CSV) y <strong>diagrama de dispersión</strong>.</p>
+      </div>
+      <div id="cmp-meta" class="snapshot-tag">Hasta 5 emisoras en paralelo</div>
+    </div>
+
+    <!-- BARRA DE SELECCIÓN DE EMPRESAS + PRESETS -->
+    <div class="card" style="padding:14px 16px;margin-bottom:16px">
+      <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center">
+        <div id="cmp-active-pills" class="tikr-series-pills" style="margin:0"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+          <div class="term-search-wrap" style="width:260px;flex:none">
+            <input id="cmp-add-input" class="input" type="search" autocomplete="off" placeholder="+ Empresa (NVDA, WALMEX.MX)" aria-label="Agregar empresa al comparador">
+            <div id="cmp-add-dd" class="term-dropdown" role="listbox"></div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="cmp-add-btn">Agregar</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="cmp-export-csv">Exportar CSV</button>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--border)">
+        <span style="font-size:0.76rem;font-weight:700;color:var(--ink-muted)">Comparativas rápidas:</span>
+        <button type="button" class="term-chip" data-cmp-preset="META,GOOGL,AAPL,MSFT">Big Tech IA</button>
+        <button type="button" class="term-chip" data-cmp-preset="NVDA,AMD,MU,TSM,AVGO">Semiconductores</button>
+        <button type="button" class="term-chip bmv" data-cmp-preset="WALMEX.MX,FEMSAUBD.MX,AC.MX,BIMBOA.MX">BMV Consumo</button>
+        <button type="button" class="term-chip bmv" data-cmp-preset="GAPB.MX,ASURB.MX,OMAB.MX">BMV Aeropuertos</button>
+        <button type="button" class="term-chip bmv" data-cmp-preset="GFNORTEO.MX,GFINBURO.MX,BBAJIOO.MX,NU">Banca MX vs. NU</button>
+      </div>
+    </div>
+
+    <!-- PESTAÑAS DE VISTA ESTILO COMPANIO (TABLA | GRÁFICAS | DISPERSIÓN) -->
+    <div class="tabs" role="tablist" aria-label="Modo de comparación">
+      <button type="button" class="tab-btn active" role="tab" data-cmp-tab="table">1. Tabla con Ranking (1° / 2° / 3°)</button>
+      <button type="button" class="tab-btn" role="tab" data-cmp-tab="charts">2. Gráficas Comparativas (Base 100 + Barras)</button>
+      <button type="button" class="tab-btn" role="tab" data-cmp-tab="scatter">3. Dispersión (Scatter Plot)</button>
+    </div>
+
+    <div id="cmp-body" aria-live="polite"></div>
+
+    <div class="disclaimer-box" style="margin-top:18px">
+      <strong>Criterio educativo (no es asesoría financiera):</strong>
+      <span>El ranking <code>1° / 2° / 3°</code> ordena mecánicamente cada cifra (mayor margen o crecimiento arriba; menor P/E o deuda arriba) como guía visual. Un P/E más bajo no implica automáticamente que una acción «esté barata» sin analizar calidad, ciclo y crecimiento.</span>
+    </div>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="js/state.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/comparator.js"></script>
+</body>
+</html>

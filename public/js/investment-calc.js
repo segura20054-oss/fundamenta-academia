@@ -46,17 +46,33 @@
     return { price: parsed[parsed.length - 1][1], exact: true };
   }
 
+  /* Convención exacta de Investor.gov (SEC):
+     - Capitalización anual (1), semestral (2), trimestral (4) o mensual (12):
+       el interés r/n se aplica al saldo y las contribuciones del periodo (12/n × pmtMonthly)
+       se suman al cierre de cada periodo de capitalización.
+       Ej.: $10,000 + $300/mes a 8% Anual → Año 1 = $14,400.00, Año 15 = $129,469.30.
+     - Capitalización diaria (365): factor mensual efectivo (1 + r/365)^(365/12) con aporte mensual al cierre. */
   function computeCompound(P, pmtMonthly, years, annualRatePct, compPerYear) {
     var r = annualRatePct / 100;
     var rows = [];
     var bal = P;
     var contrib = P;
     rows.push({ year: 0, balance: bal, contrib: contrib, interest: 0 });
-    var effMonthly = compPerYear > 0 ? (Math.pow(1 + r / compPerYear, compPerYear / 12) - 1) : 0;
+    var n = Number(compPerYear) || 1;
     for (var y = 1; y <= years; y++) {
-      for (var m = 1; m <= 12; m++) {
-        bal = bal * (1 + effMonthly) + pmtMonthly;
-        contrib += pmtMonthly;
+      if (n === 1 || n === 2 || n === 4 || n === 12) {
+        var periodRate = r / n;
+        var pmtPerPeriod = pmtMonthly * (12 / n);
+        for (var p = 0; p < n; p++) {
+          bal = bal * (1 + periodRate) + pmtPerPeriod;
+          contrib += pmtPerPeriod;
+        }
+      } else {
+        var effMonthly = Math.pow(1 + r / n, n / 12) - 1;
+        for (var m = 1; m <= 12; m++) {
+          bal = bal * (1 + effMonthly) + pmtMonthly;
+          contrib += pmtMonthly;
+        }
       }
       rows.push({ year: y, balance: bal, contrib: contrib, interest: bal - contrib });
     }
@@ -159,12 +175,12 @@
               '</div>' +
               '<div class="grid grid-2">' +
                 '<div><label class="field-label" for="ic-years">Horizonte en años (1–50)</label><input id="ic-years" class="input num" type="number" min="1" max="50" step="1" value="15"></div>' +
-                '<div><label class="field-label" for="ic-freq">Capitalización</label>' +
+                '<div><label class="field-label" for="ic-freq">Capitalización (fórmula Investor.gov)</label>' +
                   '<select id="ic-freq" class="input">' +
-                    '<option value="12" selected>Mensual (12/año)</option>' +
-                    '<option value="1">Anual (1/año)</option>' +
+                    '<option value="1" selected>Anual (1/año · estándar Investor.gov)</option>' +
                     '<option value="2">Semestral (2/año)</option>' +
                     '<option value="4">Trimestral (4/año)</option>' +
+                    '<option value="12">Mensual (12/año)</option>' +
                     '<option value="365">Diaria (365/año)</option>' +
                   '</select>' +
                 '</div>' +
@@ -353,7 +369,7 @@
       host.querySelector('#ic-years').value = '15';
       host.querySelector('#ic-rate').value = '8';
       host.querySelector('#ic-var').value = '2';
-      host.querySelector('#ic-freq').value = '12';
+      host.querySelector('#ic-freq').value = '1';
       updateCompound();
     });
 

@@ -45,7 +45,8 @@ const apiRoutes = {
   '/api/stock': () => import('../netlify/functions/stock.mjs'),
   '/api/heatmap': () => import('../netlify/functions/heatmap.mjs'),
   '/api/watchlist': () => import('../netlify/functions/watchlist.mjs'),
-  '/api/calendar': () => import('../netlify/functions/calendar.mjs')
+  '/api/calendar': () => import('../netlify/functions/calendar.mjs'),
+  '/api/compare': () => import('../netlify/functions/compare.mjs')
 };
 
 const server = http.createServer(async (req, res) => {

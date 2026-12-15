@@ -9,13 +9,14 @@
     { href: 'analizar.html', label: 'Terminal', title: 'Terminal en vivo · EE. UU. + BMV México', id: 'terminal', isLive: true },
     { href: 'mapa.html', label: 'Mapa', title: 'Mapa de calor estilo Finviz (EE. UU. + BMV + Mundo)', id: 'mapa' },
     { href: 'watchlist.html', label: 'Watchlist', title: 'Watchlist y Calendario estilo InvestingPro', id: 'watchlist' },
-    { href: 'unidad-1.html', label: 'U1', title: 'Academia · Nivel 1 · Entender el negocio', id: 'u1', unit: 1 },
-    { href: 'unidad-2.html', label: 'U2', title: 'Academia · Nivel 2 · Radiografía de resultados', id: 'u2', unit: 2 },
-    { href: 'unidad-3.html', label: 'U3', title: 'Academia · Nivel 3 · Tablero y semáforos', id: 'u3', unit: 3 },
-    { href: 'unidad-4.html', label: 'U4', title: 'Academia · Nivel 4 · Valuación, ciclos y juicio', id: 'u4', unit: 4 }
+    { href: 'comparador.html', label: 'Comparar', title: 'Comparador multi-empresa estilo Companio', id: 'comparador' }
   ];
 
   var ACADEMY_MORE = [
+    { href: 'unidad-1.html', label: 'Nivel 1 · Entender el negocio (U1)', id: 'u1', unit: 1 },
+    { href: 'unidad-2.html', label: 'Nivel 2 · Radiografía (U2)', id: 'u2', unit: 2 },
+    { href: 'unidad-3.html', label: 'Nivel 3 · Semáforos (U3)', id: 'u3', unit: 3 },
+    { href: 'unidad-4.html', label: 'Nivel 4 · Valuación y juicio (U4)', id: 'u4', unit: 4 },
     { href: 'radiografia.html', label: 'Radiografía interactiva', id: 'radiografia' },
     { href: 'laboratorio.html', label: 'Laboratorio (6 casos)', id: 'laboratorio' },
     { href: 'atlas.html', label: 'Atlas por sector', id: 'atlas' },
@@ -121,10 +122,12 @@
             }).join('') +
             '<li class="nav-dropdown-wrap" id="academy-dd-wrap">' +
               '<button type="button" class="nav-dropdown-btn" id="academy-dd-btn" aria-expanded="false" aria-controls="academy-dd-menu">Academia ▾</button>' +
-              '<ul class="nav-dropdown-menu" id="academy-dd-menu">' +
+              '<ul class="nav-dropdown-menu" id="academy-dd-menu" style="min-width:255px">' +
                 ACADEMY_MORE.map(function (sub) {
                   var active = sub.id === pageId ? ' aria-current="page"' : '';
-                  return '<li><a href="' + sub.href + '"' + active + '>' + sub.label + '</a></li>';
+                  var lockIcon = (sub.unit && sub.unit > st.unlockedLevel && !st.freeExploreMode) ? ' 🔒' : '';
+                  var unitAttrs = sub.unit ? ' data-nav-unit="' + sub.unit + '" data-nav-label="' + sub.label + '"' : '';
+                  return '<li><a href="' + sub.href + '"' + active + unitAttrs + '>' + sub.label + lockIcon + '</a></li>';
                 }).join('') +
               '</ul>' +
             '</li>' +
