@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Watchlist y Calendario (InvestingPro · EE. UU. + BMV) — Fundamenta</title>
+  <title>Watchlist y Calendario de Mercado — Fundamenta</title>
   <link rel="stylesheet" href="css/design-system.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/terminal.css">
@@ -11,28 +11,27 @@
 <body data-page="watchlist">
   <div id="site-header-mount"></div>
 
-  <main id="main-content" class="container section" style="padding-top:24px">
+  <main id="main-content" class="container section" style="padding-top:22px">
     <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:14px">
       <div>
-        <span class="eyebrow"><span class="live-dot" aria-hidden="true"></span>Seguimiento y Calendario · Estilo InvestingPro</span>
-        <h1 style="margin:4px 0 4px">Watchlist Personalizada y Calendario de Resultados</h1>
-        <p style="margin:0;font-size:0.92rem;max-width:70ch">Organiza tus listas de empresas de <strong>EE. UU.</strong> y la <strong>BMV de México</strong>, cambia de vista entre mercado, riesgo, rentabilidad y <strong>semáforos Fundamenta</strong>, y revisa los próximos reportes trimestrales y citas de la Fed y Banxico.</p>
+        <h1 style="margin:0 0 4px">Watchlist y Calendario</h1>
+        <p style="margin:0;font-size:0.9rem;color:var(--ink-muted)">Monitoreo personalizado multi-mercado (EE. UU. y BMV México), métricas comparadas y calendario de resultados trimestrales.</p>
       </div>
-      <div id="wl-meta" class="snapshot-tag">Sincronizado localmente</div>
+      <div id="wl-meta" class="snapshot-tag">Sincronizado</div>
     </div>
 
     <!-- BARRA DE LISTAS + AGREGAR TICKER -->
     <div class="card" style="padding:14px 16px;margin-bottom:14px">
       <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center">
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-          <label for="wl-list-select" class="field-label" style="margin:0">Lista activa:</label>
+          <label for="wl-list-select" class="field-label" style="margin:0">Lista:</label>
           <select id="wl-list-select" class="input" style="width:auto;min-width:190px;padding:7px 10px"></select>
           <button type="button" class="btn btn-ghost btn-sm" id="wl-new-list">+ Nueva lista</button>
           <button type="button" class="btn btn-ghost btn-sm" id="wl-del-list" style="display:none">Eliminar lista</button>
         </div>
 
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-          <div class="term-search-wrap" style="width:270px;flex:none">
+          <div class="term-search-wrap" style="width:260px;flex:none">
             <input id="wl-add-input" class="input" type="search" autocomplete="off" placeholder="+ Ticker (NVDA, WALMEX.MX)" aria-label="Agregar empresa a la watchlist">
             <div id="wl-add-dd" class="term-dropdown" role="listbox"></div>
           </div>
@@ -41,13 +40,13 @@
         </div>
       </div>
 
-      <!-- PESTAÑAS DE VISTAS ESTILO INVESTINGPRO + FILTROS -->
+      <!-- PESTAÑAS DE VISTAS + FILTROS -->
       <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
         <div class="term-tf-group" role="tablist" aria-label="Vista de columnas">
-          <button type="button" class="term-tf-btn active" role="tab" data-wl-view="market">Vista Mercado</button>
+          <button type="button" class="term-tf-btn active" role="tab" data-wl-view="market">Mercado</button>
           <button type="button" class="term-tf-btn" role="tab" data-wl-view="risk">Valuación y Riesgo</button>
           <button type="button" class="term-tf-btn" role="tab" data-wl-view="profit">Rentabilidad y Crec.</button>
-          <button type="button" class="term-tf-btn" role="tab" data-wl-view="signals">Semáforos Fundamenta</button>
+          <button type="button" class="term-tf-btn" role="tab" data-wl-view="signals">Semáforos</button>
         </div>
 
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
@@ -64,26 +63,20 @@
     <!-- TABLA EN VIVO DE WATCHLIST -->
     <div id="wl-table-host" aria-live="polite"></div>
 
-    <!-- CALENDARIO DE RESULTADOS (EARNINGS) Y AGENDA MACRO -->
+    <!-- CALENDARIO DE RESULTADOS Y AGENDA MACRO -->
     <section class="section-tight section-border" style="margin-top:26px">
       <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px;margin-bottom:12px">
         <div>
-          <span class="eyebrow">Próximas 3 semanas · Finnhub en vivo + Macro EE. UU. y México</span>
-          <h2 style="margin:4px 0">Calendario de Resultados (Earnings) y Agenda Económica</h2>
+          <h2 style="margin:0">Calendario de Resultados y Agenda Económica</h2>
         </div>
         <div class="term-tf-group" role="tablist" aria-label="Sección de calendario">
-          <button type="button" class="term-tf-btn active" role="tab" data-cal-tab="all">Reportes Mercado EE. UU.</button>
-          <button type="button" class="term-tf-btn" role="tab" data-cal-tab="mine">Solo mi Watchlist</button>
+          <button type="button" class="term-tf-btn active" role="tab" data-cal-tab="all">Próximos Reportes</button>
+          <button type="button" class="term-tf-btn" role="tab" data-cal-tab="mine">Mi Watchlist</button>
           <button type="button" class="term-tf-btn" role="tab" data-cal-tab="macro">Agenda Macro (Fed &amp; Banxico)</button>
         </div>
       </div>
       <div id="cal-host" aria-live="polite"></div>
     </section>
-
-    <div class="disclaimer-box" style="margin-top:18px">
-      <strong>Uso estrictamente educativo:</strong>
-      <span>Tus listas se guardan únicamente en tu navegador (<code>localStorage</code>). Las métricas, semáforos y fechas de reportes provienen de Yahoo Finance y Finnhub con fines didácticos y no constituyen recomendación de inversión.</span>
-    </div>
   </main>
 
   <div id="site-footer-mount"></div>

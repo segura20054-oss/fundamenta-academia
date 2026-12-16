@@ -93,7 +93,7 @@
 
   function fmtPrice(v, currency) {
     if (v == null || !isFinite(v)) return 'N/D';
-    return curSym(currency) + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return (state.isIndex ? '' : curSym(currency)) + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
   function fmtCompact(v, currency) {
@@ -144,23 +144,121 @@
     });
   }
 
-  /* ---------------- CARGA DE SALUD DE FUENTES ---------------- */
-  function loadHealth() {
-    var box = document.getElementById('term-api-badges');
-    if (!box) return;
+  /* ---------------- UTILIDADES DE ÍNDICES ---------------- */
+  function isIndexSymbol(sym) {
+    var s = String(sym || '').toUpperCase();
+    return s.charAt(0) === '^' || /^\d{6}\.(SS|SZ)$/.test(s);
+  }
+
+  function monogram(sym) {
+    var s = String(sym || '').replace(/^\^/, '').replace(/\.[A-Z]+$/, '');
+    return s.slice(0, s.length > 4 ? 3 : 4) || '—';
+  }
+
+  /* ---------------- EXPLORADOR DE DIRECTORIO (+10,450) ---------------- */
+  var dirState = { market: 'sp500', sector: '', q: '', page: 1, totalPages: 1, loadedSectorsFor: '' };
+
+  function initDirectoryExplorer() {
+    var toggle = document.getElementById('term-dir-toggle');
+    var panel = document.getElementById('term-dir-panel');
+    if (!toggle || !panel) return;
+    var secSel = document.getElementById('term-dir-sector');
+    var qInp = document.getElementById('term-dir-q');
+    var prev = document.getElementById('term-dir-prev');
+    var next = document.getElementById('term-dir-next');
+    var qTimer = null;
+
+    toggle.addEventListener('click', function () {
+      var open = panel.hasAttribute('hidden');
+      if (open) {
+        panel.removeAttribute('hidden');
+        toggle.setAttribute('aria-expanded', 'true');
+        toggle.textContent = 'Cerrar directorio ▴';
+        if (!dirState.loadedSectorsFor) loadDirectory();
+      } else {
+        panel.setAttribute('hidden', '');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.textContent = 'Explorar Directorio (+10,450) ▾';
+      }
+    });
+
+    panel.querySelectorAll('[data-dir-mkt]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        panel.querySelectorAll('[data-dir-mkt]').forEach(function (x) { x.classList.remove('active'); });
+        b.classList.add('active');
+        dirState.market = b.getAttribute('data-dir-mkt');
+        dirState.sector = '';
+        dirState.page = 1;
+        if (secSel) secSel.value = '';
+        loadDirectory();
+      });
+    });
+    if (secSel) secSel.addEventListener('change', function () { dirState.sector = secSel.value; dirState.page = 1; loadDirectory(); });
+    if (qInp) qInp.addEventListener('input', function () {
+      clearTimeout(qTimer);
+      qTimer = setTimeout(function () { dirState.q = qInp.value.trim(); dirState.page = 1; loadDirectory(); }, 220);
+    });
+    if (prev) prev.addEventListener('click', function () { if (dirState.page > 1) { dirState.page--; loadDirectory(); } });
+    if (next) next.addEventListener('click', function () { if (dirState.page < dirState.totalPages) { dirState.page++; loadDirectory(); } });
+  }
+
+  function loadDirectory() {
+    var grid = document.getElementById('term-dir-grid');
+    var info = document.getElementById('term-dir-info');
+    var secSel = document.getElementById('term-dir-sector');
+    var prev = document.getElementById('term-dir-prev');
+    var next = document.getElementById('term-dir-next');
+    if (!grid) return;
     if (global.location.protocol === 'file:') {
-      box.innerHTML = '<span class="sig sig-amber">Modo local offline (file://)</span>';
+      grid.innerHTML = '<p style="margin:0;color:var(--ink-muted);font-size:0.86rem">El directorio requiere el servidor en línea.</p>';
       return;
     }
-    global.fetch('/api/health').then(function (r) { return r.json(); }).then(function (h) {
-      if (!h || !h.sources) return;
-      box.innerHTML =
-        '<span class="sig sig-green" title="Cotizaciones EE. UU. + BMV México">✔ Yahoo Finance</span>' +
-        '<span class="sig sig-green" title="Estados 10-K y 10-Q oficiales EE. UU.">✔ SEC EDGAR</span>' +
-        '<span class="sig ' + (h.sources.finnhub.enabled ? 'sig-green' : 'sig-neutral') + '" title="Configura FINNHUB_API_KEY en Netlify">' + (h.sources.finnhub.enabled ? '✔' : '⚪') + ' Finnhub</span>' +
-        '<span class="sig ' + (h.sources.fmp.enabled ? 'sig-green' : 'sig-neutral') + '" title="Configura FMP_API_KEY en Netlify para segmentos">' + (h.sources.fmp.enabled ? '✔' : '⚪') + ' FMP Segmentos</span>';
+    grid.innerHTML = '<p style="margin:0;color:var(--ink-muted);font-size:0.86rem">Cargando emisoras…</p>';
+    var url = '/api/directory?market=' + encodeURIComponent(dirState.market) +
+      '&sector=' + encodeURIComponent(dirState.sector) +
+      '&q=' + encodeURIComponent(dirState.q) +
+      '&page=' + dirState.page + '&limit=60';
+    global.fetch(url).then(function (r) { return r.json(); }).then(function (d) {
+      dirState.totalPages = d.totalPages || 1;
+      if (secSel && dirState.loadedSectorsFor !== dirState.market) {
+        var secs = d.sectors || [];
+        secSel.innerHTML = '<option value="">Todos los sectores</option>' +
+          secs.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('');
+        secSel.disabled = secs.length <= 1;
+        dirState.loadedSectorsFor = dirState.market;
+      }
+      var items = d.items || [];
+      if (!items.length) {
+        grid.innerHTML = '<p style="margin:0;color:var(--ink-muted);font-size:0.86rem">Sin coincidencias en este universo.</p>';
+      } else {
+        grid.innerHTML = items.map(function (it) {
+          return '<button type="button" class="dir-stock-btn" data-dir-sym="' + esc(it.symbol) + '" title="Analizar ' + esc(it.name) + '">' +
+            '<span class="dir-stock-top"><span class="dir-stock-sym">' + esc(it.symbol) + '</span><span class="dir-stock-mkt">' + esc(it.market) + '</span></span>' +
+            '<span class="dir-stock-name">' + esc(it.name) + '</span>' +
+            (it.sector && it.sector !== 'SEC Listed' && it.sector !== 'EE. UU.' ? '<span class="dir-stock-sec">' + esc(it.sector) + '</span>' : '') +
+          '</button>';
+        }).join('');
+        grid.querySelectorAll('[data-dir-sym]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var sym = b.getAttribute('data-dir-sym');
+            var inp = document.getElementById('term-search-input');
+            if (inp) inp.value = sym;
+            var panel = document.getElementById('term-dir-panel');
+            var toggle = document.getElementById('term-dir-toggle');
+            if (panel) panel.setAttribute('hidden', '');
+            if (toggle) { toggle.setAttribute('aria-expanded', 'false'); toggle.textContent = 'Explorar Directorio (+10,450) ▾'; }
+            state.activeTab = 'resumen';
+            loadTicker(sym);
+            var app = document.getElementById('term-app');
+            if (app && app.scrollIntoView) app.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        });
+      }
+      if (info) info.textContent = Number(d.total || 0).toLocaleString('es-MX') + ' emisoras · Página ' + d.page + ' de ' + dirState.totalPages;
+      if (prev) prev.disabled = dirState.page <= 1;
+      if (next) next.disabled = dirState.page >= dirState.totalPages;
     }).catch(function () {
-      box.innerHTML = '<span class="sig sig-amber">API local no iniciada</span>';
+      grid.innerHTML = '<p style="margin:0;color:var(--sig-red);font-size:0.86rem">No se pudo cargar el directorio.</p>';
     });
   }
 
@@ -172,7 +270,17 @@
     if (!inp || !dd) return;
 
     var timer = null;
+    var searchSeq = 0;
+    var suppressUntil = 0;
+    function closeDropdown(clearHtml) {
+      clearTimeout(timer);
+      searchSeq++;
+      suppressUntil = Date.now() + 450;
+      dd.classList.remove('open');
+      if (clearHtml) dd.innerHTML = '';
+    }
     function renderDropdown(items) {
+      if (Date.now() < suppressUntil) return;
       if (!items || !items.length) {
         dd.innerHTML = '<div style="padding:10px 14px;font-size:0.84rem;color:var(--ink-muted)">Sin coincidencias. Para BMV agrega <code>.MX</code> (ej. WALMEX.MX).</div>';
         dd.classList.add('open');
@@ -192,42 +300,52 @@
       dd.querySelectorAll('[data-dd-sym]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           var sym = btn.getAttribute('data-dd-sym');
-          dd.classList.remove('open');
+          closeDropdown(true);
           inp.value = sym;
+          inp.blur();
           loadTicker(sym);
         });
       });
     }
 
     function doSearch(q) {
-      if (global.location.protocol === 'file:') return;
+      if (global.location.protocol === 'file:' || Date.now() < suppressUntil) return;
+      var seq = ++searchSeq;
       global.fetch('/api/search?q=' + encodeURIComponent(q)).then(function (r) { return r.json(); }).then(function (d) {
+        if (seq !== searchSeq || document.activeElement !== inp || Date.now() < suppressUntil) return;
         renderDropdown(d.results || []);
       }).catch(function () {});
     }
 
     inp.addEventListener('input', function () {
       clearTimeout(timer);
+      if (Date.now() < suppressUntil) return;
       var v = inp.value.trim();
       timer = setTimeout(function () { doSearch(v); }, 180);
     });
     inp.addEventListener('focus', function () {
+      if (Date.now() < suppressUntil) return;
       if (!dd.innerHTML) doSearch(inp.value.trim());
       else dd.classList.add('open');
     });
     inp.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Enter') {
+      if (ev.key === 'Enter' || ev.keyCode === 13) {
         ev.preventDefault();
-        dd.classList.remove('open');
+        closeDropdown(true);
+        inp.blur();
         var v = inp.value.trim().toUpperCase();
         if (v) loadTicker(v);
       } else if (ev.key === 'Escape') {
-        dd.classList.remove('open');
+        closeDropdown(false);
       }
+    });
+    inp.addEventListener('search', function () {
+      closeDropdown(true);
     });
     if (goBtn) {
       goBtn.addEventListener('click', function () {
-        dd.classList.remove('open');
+        closeDropdown(true);
+        inp.blur();
         var v = inp.value.trim().toUpperCase();
         if (v) loadTicker(v);
       });
@@ -249,6 +367,8 @@
   function loadTicker(ticker, range) {
     var app = document.getElementById('term-app');
     if (!app) return;
+    var ddEl = document.getElementById('term-search-dd');
+    if (ddEl) { ddEl.classList.remove('open'); ddEl.innerHTML = ''; }
     state.ticker = String(ticker || 'AAPL').trim().toUpperCase();
     state.range = range || state.range || '1y';
     state.measure = null;
@@ -262,7 +382,7 @@
 
     app.innerHTML =
       '<div class="term-loading">' +
-        '<span class="eyebrow" style="justify-content:center">Consultando fuentes gratuitas en vivo…</span>' +
+        '<span class="eyebrow" style="justify-content:center">Cargando datos de mercado…</span>' +
         '<h3 style="margin:6px 0">Analizando ' + esc(state.ticker) + '</h3>' +
         '<p style="font-size:0.86rem;margin:0;color:var(--ink-muted)">Extrayendo cotización, estados financieros, semáforos, pares y noticias…</p>' +
       '</div>';
@@ -318,42 +438,51 @@
     var inWl = (st.watchlist || []).indexOf(p.symbol) >= 0;
     var fetchDate = d.fetchedAt ? new Date(d.fetchedAt).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' }) : '';
 
+    var isIdx = isIndexSymbol(p.symbol);
+    state.isIndex = isIdx;
+    if (isIdx && state.activeTab !== 'resumen' && state.activeTab !== 'reportes') state.activeTab = 'resumen';
+    var marketLbl = isIdx ? 'Índice bursátil' : (p.market + (p.exchange ? ' · ' + p.exchange : ''));
+    var priceTxt = isIdx
+      ? (q.price != null ? Number(q.price).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' pts' : 'N/D')
+      : fmtPrice(q.price, cur);
+
     app.innerHTML =
-      /* CABECERA ESTILO COMPANIO */
       '<section class="term-hero">' +
-        '<div class="term-hero-left">' +
-          '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px">' +
-            '<span class="concept-tag" style="margin:0">' + esc(p.symbol) + '</span>' +
-            '<span class="sig ' + (p.market === 'BMV México' ? 'sig-green' : 'sig-blue') + '">' + esc(p.market) + ' · ' + esc(p.exchange) + '</span>' +
-            '<span class="snapshot-tag">' + esc(cur) + '</span>' +
-            (p.sector && p.sector !== 'No especificado' ? '<span class="snapshot-tag">' + esc(p.sector) + '</span>' : '') +
-          '</div>' +
-          '<h2 style="margin:0 0 4px">' + esc(p.name) + '</h2>' +
-          '<div style="display:flex;flex-wrap:wrap;gap:10px;font-size:0.82rem;color:var(--ink-muted)">' +
-            '<span>Fuentes: <strong>' + esc((d.sourcesUsed || []).join(' · ')) + '</strong></span>' +
-            '<span>Corte: ' + esc(fetchDate) + '</span>' +
-            (p.nextEarningsDate ? '<span>Próx. resultados: <strong>' + esc(p.nextEarningsDate) + '</strong></span>' : '') +
+        '<div class="term-hero-left" style="display:flex;gap:14px;align-items:flex-start">' +
+          '<div class="term-monogram" aria-hidden="true">' + esc(monogram(p.symbol)) + '</div>' +
+          '<div style="min-width:0">' +
+            '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px">' +
+              '<span class="concept-tag" style="margin:0">' + esc(p.symbol) + '</span>' +
+              '<span class="sig ' + (p.market === 'BMV México' ? 'sig-green' : 'sig-blue') + '">' + esc(marketLbl) + '</span>' +
+              (isIdx ? '' : '<span class="snapshot-tag">' + esc(cur) + '</span>') +
+              (!isIdx && p.sector && p.sector !== 'No especificado' ? '<span class="snapshot-tag">' + esc(p.sector) + '</span>' : '') +
+            '</div>' +
+            '<h2 style="margin:0 0 4px">' + esc(p.name) + '</h2>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:12px;font-size:0.8rem;color:var(--ink-muted)">' +
+              '<span>Actualizado: ' + esc(fetchDate) + '</span>' +
+              (p.nextEarningsDate && !isIdx ? '<span>Próx. resultados: <strong>' + esc(p.nextEarningsDate) + '</strong></span>' : '') +
+            '</div>' +
           '</div>' +
         '</div>' +
         '<div class="term-hero-right">' +
-          '<div class="term-price-big">' + fmtPrice(q.price, cur) + '</div>' +
+          '<div class="term-price-big">' + priceTxt + '</div>' +
           '<div class="' + (up ? 'term-chg-up' : 'term-chg-down') + '">' +
             (q.change != null ? ((up ? '+' : '') + q.change.toFixed(2) + ' (' + (up ? '+' : '') + (q.changePct || 0).toFixed(2) + '%) · 1D') : '') +
           '</div>' +
           '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">' +
             '<button type="button" class="btn ' + (inWl ? 'btn-primary' : 'btn-secondary') + ' btn-sm" id="term-wl-btn">' + (inWl ? '★ En Watchlist' : '☆ Seguir') + '</button>' +
-            (p.cik ? '<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener noreferrer" href="https://www.sec.gov/edgar/browse/?CIK=' + esc(p.cik) + '">SEC EDGAR ↗</a>' : '') +
+            (p.cik && !isIdx ? '<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener noreferrer" href="https://www.sec.gov/edgar/browse/?CIK=' + esc(p.cik) + '">Reportes SEC ↗</a>' : '') +
           '</div>' +
         '</div>' +
       '</section>' +
 
-      /* 5 PESTAÑAS PRINCIPALES (COMPANIO + TIKR + INVESTINGPRO) */
       '<div class="tabs" role="tablist" aria-label="Secciones de análisis">' +
-        '<button type="button" class="tab-btn' + (state.activeTab === 'resumen' ? ' active' : '') + '" role="tab" data-ttab="resumen">1. Resumen y Semáforos</button>' +
-        '<button type="button" class="tab-btn' + (state.activeTab === 'finanzas' ? ' active' : '') + '" role="tab" data-ttab="finanzas">2. Finanzas (TIKR + Sankey)</button>' +
-        '<button type="button" class="tab-btn' + (state.activeTab === 'rivales' ? ' active' : '') + '" role="tab" data-ttab="rivales">3. Rivales y Pares</button>' +
-        '<button type="button" class="tab-btn' + (state.activeTab === 'valuacion' ? ' active' : '') + '" role="tab" data-ttab="valuacion">4. Valuación y Escenarios</button>' +
-        '<button type="button" class="tab-btn' + (state.activeTab === 'reportes' ? ' active' : '') + '" role="tab" data-ttab="reportes">5. Reportes y Noticias</button>' +
+        '<button type="button" class="tab-btn' + (state.activeTab === 'resumen' ? ' active' : '') + '" role="tab" data-ttab="resumen">Resumen</button>' +
+        (isIdx ? '' :
+          '<button type="button" class="tab-btn' + (state.activeTab === 'finanzas' ? ' active' : '') + '" role="tab" data-ttab="finanzas">Finanzas</button>' +
+          '<button type="button" class="tab-btn' + (state.activeTab === 'rivales' ? ' active' : '') + '" role="tab" data-ttab="rivales">Competidores</button>' +
+          '<button type="button" class="tab-btn' + (state.activeTab === 'valuacion' ? ' active' : '') + '" role="tab" data-ttab="valuacion">Valuación</button>') +
+        '<button type="button" class="tab-btn' + (state.activeTab === 'reportes' ? ' active' : '') + '" role="tab" data-ttab="reportes">' + (isIdx ? 'Noticias' : 'Resultados y Noticias') + '</button>' +
       '</div>' +
 
       '<div id="term-tab-body"></div>';
@@ -436,9 +565,9 @@
         '<div class="term-svg-host" id="term-price-svg"></div>' +
       '</div>' +
 
-      /* ESTADÍSTICAS CLAVE ESTILO INVESTINGPRO */
+      (state.isIndex ? renderIndexStats(q) : (
       '<div class="card" style="margin-bottom:16px">' +
-        '<span class="concept-tag">Resumen de mercado · Estilo InvestingPro</span>' +
+        '<span class="concept-tag">Resumen de mercado</span>' +
         '<h3 style="margin:4px 0 12px">Estadísticas clave</h3>' +
         '<div class="grid grid-4" style="gap:10px">' +
           statBox('Capitalización', fmtCompact(q.marketCap, cur)) +
@@ -455,7 +584,7 @@
       /* DETECTOR DE ARTEFACTOS (*) */
       (t.artifacts && t.artifacts.length ? (
         '<div class="card" style="margin-bottom:16px;border-left:4px solid var(--sig-amber)">' +
-          '<span class="concept-tag">Detector automático de trampas y matices (*) · Fundamenta</span>' +
+          '<span class="concept-tag">Alertas contables</span>' +
           '<h3 style="margin:4px 0 10px">Alertas contables detectadas en ' + esc(p.symbol) + '</h3>' +
           '<div style="display:grid;gap:8px">' +
             t.artifacts.map(function (a) {
@@ -472,7 +601,7 @@
       ) : '') +
 
       /* LAS 3 TABLAS DE FUNDAMENTA */
-      renderFundTable('Tabla 1 · Valuación, escala y salud financiera', 'Semáforos de consenso (Investopedia · CFI · FINRA · Fundamenta)', t.table1) +
+      renderFundTable('Tabla 1 · Valuación, escala y salud financiera', 'Semáforos de referencia', t.table1) +
       '<div class="grid grid-2" style="align-items:start">' +
         renderFundTable('Tabla 2 · Rentabilidad', 'Eficiencia del negocio', t.table2) +
         renderFundTable('Tabla 3 · Crecimiento y proyecciones', 'Expansión histórica y consenso', t.table3) +
@@ -480,7 +609,7 @@
 
       /* PERFIL DE LA EMPRESA (¿QUIÉN ES?) */
       '<div class="card" style="margin-top:14px">' +
-        '<span class="concept-tag">Perfil corporativo · Estilo Companio</span>' +
+        '<span class="concept-tag">Perfil corporativo</span>' +
         '<h3 style="margin:4px 0 8px">¿Quién es ' + esc(p.name) + '?</h3>' +
         '<div style="display:flex;flex-wrap:wrap;gap:14px;font-size:0.84rem;margin-bottom:10px;color:var(--ink-secondary)">' +
           '<span><strong>Sector:</strong> ' + esc(p.sector) + '</span>' +
@@ -490,7 +619,7 @@
           (p.website ? '<a href="' + esc(p.website) + '" target="_blank" rel="noopener noreferrer">Sitio oficial ↗</a>' : '') +
         '</div>' +
         '<p style="font-size:0.87rem;line-height:1.55;margin:0">' + esc(p.summary || 'Resumen corporativo no disponible en esta fuente gratuita.') + '</p>' +
-      '</div>';
+      '</div>'));
 
     // Wire timeframe buttons (carga rápida /api/chart)
     host.querySelectorAll('[data-tf]').forEach(function (b) {
@@ -529,6 +658,29 @@
     }
 
     paintPriceSVG();
+  }
+
+  function renderIndexStats(q) {
+    var pts = (state.data.chart && state.data.chart.points) || [];
+    var first = pts.length ? pts[0].close : null;
+    var last = pts.length ? pts[pts.length - 1].close : null;
+    var rangeRet = (first && last) ? ((last - first) / first) * 100 : null;
+    var pos52 = (q.low52 != null && q.high52 != null && q.price != null && q.high52 > q.low52)
+      ? ((q.price - q.low52) / (q.high52 - q.low52)) * 100 : null;
+    var offHigh = (q.high52 && q.price) ? ((q.price - q.high52) / q.high52) * 100 : null;
+    return '<div class="card" style="margin-bottom:16px">' +
+      '<span class="concept-tag">Índice bursátil</span>' +
+      '<h3 style="margin:4px 0 12px">Estadísticas del índice</h3>' +
+      '<div class="grid grid-4" style="gap:10px">' +
+        statBox('Nivel actual', fmtPrice(q.price) + ' pts') +
+        statBox('Rango 52 semanas', (q.low52 != null && q.high52 != null) ? (fmtPrice(q.low52) + ' – ' + fmtPrice(q.high52)) : 'N/D') +
+        statBox('Distancia al máximo 52s', offHigh != null ? offHigh.toFixed(1) + '%' : 'N/D') +
+        statBox('Posición en rango 52s', pos52 != null ? pos52.toFixed(0) + '%' : 'N/D') +
+        statBox('Variación en el rango mostrado', rangeRet != null ? (rangeRet >= 0 ? '+' : '') + rangeRet.toFixed(2) + '%' : 'N/D') +
+        statBox('Variación 1D', q.changePct != null ? (q.changePct >= 0 ? '+' : '') + q.changePct.toFixed(2) + '%' : 'N/D') +
+      '</div>' +
+      '<p style="font-size:0.8rem;color:var(--ink-muted);margin:12px 0 0">Los índices no publican estados financieros propios; las pestañas de Finanzas, Competidores y Valuación aplican a empresas individuales. Explora sus componentes en el <a href="mapa.html">Mapa de mercado</a>.</p>' +
+    '</div>';
   }
 
   function statBox(label, val) {
@@ -710,7 +862,7 @@
       '<div class="tikr-builder-card">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">' +
           '<div>' +
-            '<span class="concept-tag" style="margin:0">Gráfica interactiva estilo TIKR · Clic en cualquier fila abajo (máx. 6 series)</span>' +
+            '<span class="concept-tag" style="margin:0">Gráfica interactiva · clic en cualquier fila (máx. 6 series)</span>' +
             '<h3 style="margin:4px 0 0">' + esc(d.profile.symbol) + ' — ' + esc(d.profile.name) + '</h3>' +
           '</div>' +
           '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
@@ -751,7 +903,7 @@
         '<button type="button" class="tab-btn' + (state.finSubTab === 'bs' ? ' active' : '') + '" data-fsub="bs">Balance General</button>' +
         '<button type="button" class="tab-btn' + (state.finSubTab === 'cf' ? ' active' : '') + '" data-fsub="cf">Flujo de Efectivo</button>' +
         '<button type="button" class="tab-btn' + (state.finSubTab === 'ratios' ? ' active' : '') + '" data-fsub="ratios">Ratios Históricos</button>' +
-        '<button type="button" class="tab-btn' + (state.finSubTab === 'sankey' ? ' active' : '') + '" data-fsub="sankey">Sankey + Segmentos (Productos y Regiones)</button>' +
+        '<button type="button" class="tab-btn' + (state.finSubTab === 'sankey' ? ' active' : '') + '" data-fsub="sankey">Sankey y Segmentos</button>' +
       '</div>' +
       '<div id="fin-sub-body"></div>';
 
@@ -964,7 +1116,7 @@
           '</tr>';
         }).join('') +
       '</tbody></table></div>' +
-      '<p style="font-size:0.78rem;color:var(--ink-muted);margin:8px 0 0">Nota contable: rubros directos de SEC EDGAR (US-GAAP) y/o Yahoo Finance (IFRS en BMV). En IFRS, otros ingresos operativos pueden hacer que SG&amp;A bruto supere al OpEx neto.</p>';
+      '<p style="font-size:0.78rem;color:var(--ink-muted);margin:8px 0 0">Nota contable: EE. UU. reporta en US-GAAP y la BMV en IFRS. En IFRS, otros ingresos operativos pueden hacer que SG&amp;A bruto supere al OpEx neto.</p>';
 
     host.querySelectorAll('tr[data-fkey]').forEach(function (tr) {
       tr.addEventListener('click', function () {
@@ -1018,7 +1170,7 @@
         '<div class="card" style="margin-bottom:16px">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">' +
             '<div>' +
-              '<span class="concept-tag" style="margin:0">Flujo de resultados · Estilo Companio</span>' +
+              '<span class="concept-tag" style="margin:0">Flujo de resultados</span>' +
               '<h3 style="margin:4px 0 0">Diagrama Sankey: ¿En qué se convierte cada peso/dólar vendido?</h3>' +
             '</div>' +
             '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
@@ -1202,7 +1354,7 @@
     host.innerHTML =
       /* BARRA DE POSICIÓN RELATIVA ESTILO INVESTINGPRO */
       '<div class="card" style="margin-bottom:16px">' +
-        '<span class="concept-tag">Comparativa relativa · Estilo InvestingPro</span>' +
+        '<span class="concept-tag">Posición relativa</span>' +
         '<h3 style="margin:4px 0 10px">' + esc(d.profile.symbol) + ' frente al promedio de sus rivales</h3>' +
         '<div style="display:flex;gap:14px;font-size:0.78rem;margin-bottom:10px">' +
           '<span><strong style="color:var(--sig-blue)">●</strong> ' + esc(d.profile.symbol) + '</span>' +
@@ -1235,8 +1387,8 @@
       '<div class="card">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">' +
           '<div>' +
-            '<span class="concept-tag" style="margin:0">Comparación lado a lado · Clic en cualquier rival para analizarlo</span>' +
-            '<h3 style="margin:4px 0 0">Tabla de Rivales</h3>' +
+            '<span class="concept-tag" style="margin:0">Clic en cualquier competidor para analizarlo</span>' +
+            '<h3 style="margin:4px 0 0">Tabla de competidores</h3>' +
           '</div>' +
           '<a class="btn btn-primary btn-sm" href="comparador.html?tickers=' + encodeURIComponent(all.map(function (x) { return x.symbol; }).slice(0, 5).join(',')) + '">Abrir en Comparador completo →</a>' +
         '</div>' +
@@ -1284,13 +1436,11 @@
     var savedList = (global.FundamentaState.get().savedValuations || []).filter(function (v) { return v.symbol === d.profile.symbol; });
 
     host.innerHTML =
-      '<div class="disclaimer-box" style="margin-top:0">' +
-        '<strong>Enfoque Fundamenta («¿Qué tendría que cumplirse?»):</strong>' +
-        '<span>Esta herramienta NO predice el precio futuro ni emite recomendaciones. Sirve para probar qué crecimiento de BPA y qué múltiplo P/E en 5 años tendrían que cumplirse para justificar la valuación actual.</span>' +
-      '</div>' +
+      '<p style="font-size:0.82rem;color:var(--ink-muted);margin:0 0 14px">Análisis de expectativas implícitas: qué crecimiento del BPA y qué múltiplo P/E a 5 años justificarían el precio actual. Resultado ilustrativo, no es una recomendación.</p>' +
+
       '<div class="grid grid-2" style="align-items:start">' +
         '<div class="card">' +
-          '<span class="concept-tag">Simulador a 5 años · Estilo Companio</span>' +
+          '<span class="concept-tag">Simulador a 5 años</span>' +
           '<h3 style="margin:4px 0 10px">Elige una historia y ajusta tus supuestos</h3>' +
           '<div class="term-tf-group" style="margin-bottom:14px">' +
             '<button type="button" class="term-tf-btn' + (state.valScenario === 'pesimista' ? ' active' : '') + '" data-vsc="pesimista">Pesimista</button>' +
@@ -1430,7 +1580,7 @@
     host.innerHTML =
       '<div class="grid grid-2" style="align-items:start;margin-bottom:16px">' +
         '<div class="card">' +
-          '<span class="concept-tag">Reportes trimestrales · Estilo InvestingPro</span>' +
+          '<span class="concept-tag">Resultados trimestrales</span>' +
           '<h3 style="margin:4px 0 10px">BPA Real vs. Estimado</h3>' +
           earnHtml +
         '</div>' +
@@ -1459,7 +1609,7 @@
 
   /* ---------------- BOOT ---------------- */
   function init() {
-    loadHealth();
+    initDirectoryExplorer();
     initSearch();
     var initialTicker = 'AAPL';
     try {

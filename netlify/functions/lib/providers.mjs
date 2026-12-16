@@ -7,6 +7,14 @@
      4) Financial Modeling Prep Free (FMP_API_KEY opcional/recomendada: segmentos)
    ========================================================================== */
 
+import {
+  SP500_FULL,
+  NASDAQ100_FULL,
+  BMV_FULL,
+  WORLD_INDICES_FULL,
+  WORLD_ADRS_FULL
+} from './universes.mjs';
+
 const UA_BROWSER = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
 
 export const CURATED_TICKERS = [
@@ -146,48 +154,144 @@ async function getYahooAuth() {
   return { cookie: '', crumb: '' };
 }
 
-/* ---------------- BUSCADOR DE TICKERS (EE. UU. + BMV) ---------------- */
+/* ---------------- BATCH QUOTES ULTRA-RÁPIDAS (YAHOO v7 · HASTA 600 SÍMBOLOS) ---------------- */
+export async function fetchYahooBatchQuotes(symbols) {
+  if (!symbols || !symbols.length) return [];
+  const auth = await getYahooAuth();
+  if (!auth.crumb) return [];
+  const chunks = [];
+  for (let i = 0; i < symbols.length; i += 180) {
+    chunks.push(symbols.slice(i, i + 180));
+  }
+  const results = await Promise.all(chunks.map(async (ch) => {
+    const url = `https://query2.finance.yahoo.com/v7/finance/quote?symbols=${encodeURIComponent(ch.join(','))}&crumb=${encodeURIComponent(auth.crumb)}`;
+    const resp = await fetchJSON(url, { headers: { Cookie: auth.cookie }, timeoutMs: 8500 });
+    return Array.isArray(resp.data?.quoteResponse?.result) ? resp.data.quoteResponse.result : [];
+  }));
+  return results.flat();
+}
+
+/* ---------------- DIRECTORIO SEC COMPLETO (~10,400+ EMISORAS EE. UU.) ---------------- */
+let secFullListCache = null;
+let secFullListTs = 0;
+
+export async function getSecFullDirectory() {
+  const now = Date.now();
+  if (secFullListCache && now - secFullListTs < 12 * 3600 * 1000) {
+    return secFullListCache;
+  }
+  const ua = getEnv('SEC_USER_AGENT') || 'FundamentaTerminal/2.0 (contacto@fundamenta.app)';
+  const resp = await fetchJSON('https://www.sec.gov/files/company_tickers.json', {
+    headers: { 'User-Agent': ua },
+    timeoutMs: 7500
+  });
+  if (resp.ok && resp.data) {
+    const list = [];
+    secTickersMap = {};
+    for (const item of Object.values(resp.data)) {
+      if (!item?.ticker) continue;
+      const sym = String(item.ticker).toUpperCase();
+      const cik = String(item.cik_str).padStart(10, '0');
+      secTickersMap[sym] = cik;
+      list.push({
+        symbol: sym.replace(/\./g, '-'),
+        name: item.title || sym,
+        exchange: 'US',
+        market: 'EE. UU.'
+      });
+    }
+    secTickersTs = now;
+    secFullListCache = list;
+    secFullListTs = now;
+    return list;
+  }
+  return [];
+}
+
+/* ---------------- BUSCADOR UNIVERSAL (+10,500 ACCIONES EE. UU. + BMV + GLOBAL) ---------------- */
+const MASTER_STATIC = (() => {
+  const seen = new Set();
+  const list = [];
+  const add = (arr, market, exchange) => {
+    for (const x of arr) {
+      if (!x?.s || seen.has(x.s)) continue;
+      seen.add(x.s);
+      list.push({ symbol: x.s, name: x.n, sector: x.g, exchange, market });
+    }
+  };
+  add(BMV_FULL, 'BMV México', 'BMV');
+  add(SP500_FULL, 'EE. UU.', 'S&P 500');
+  add(NASDAQ100_FULL, 'EE. UU.', 'Nasdaq 100');
+  add(WORLD_ADRS_FULL, 'ADR Global', 'NYSE/NASDAQ');
+  add(WORLD_INDICES_FULL, 'Índice Mundial', 'Índice');
+  return list;
+})();
+
 export async function searchTickers(query) {
   const q = String(query || '').trim();
   if (!q) {
-    return { results: CURATED_TICKERS.slice(0, 16), source: 'curated' };
+    // Muestra mix equilibrado de líderes EE. UU. y BMV + conteo total del universo
+    const topUs = SP500_FULL.slice().sort((a, b) => (b.w || 0) - (a.w || 0)).slice(0, 10)
+      .map((x) => ({ symbol: x.s, name: x.n, sector: x.g, exchange: 'EE. UU.', market: 'EE. UU.' }));
+    const topBmv = BMV_FULL.slice().sort((a, b) => (b.w || 0) - (a.w || 0)).slice(0, 10)
+      .map((x) => ({ symbol: x.s, name: x.n, sector: x.g, exchange: 'BMV', market: 'BMV México' }));
+    return {
+      results: [...topUs.slice(0, 6), ...topBmv.slice(0, 6), ...topUs.slice(6, 10), ...topBmv.slice(6, 10)],
+      universeCounts: { usSec: 10400, sp500: SP500_FULL.length, nasdaq100: NASDAQ100_FULL.length, bmv: BMV_FULL.length },
+      source: 'directory'
+    };
   }
-  const qLow = q.toLowerCase();
-  const localHits = CURATED_TICKERS.filter(
-    (c) => c.symbol.toLowerCase().includes(qLow) || c.name.toLowerCase().includes(qLow)
-  );
 
-  const url = `https://query2.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(q)}&quotesCount=14&newsCount=0&enableFuzzyQuery=true`;
-  const resp = await fetchJSON(url, { timeoutMs: 5500 });
+  const qUp = q.toUpperCase();
+  const qLow = q.toLowerCase();
   const seen = new Set();
   const merged = [];
-
   const pushUnique = (item) => {
     if (!item || !item.symbol || seen.has(item.symbol)) return;
     seen.add(item.symbol);
     merged.push(item);
   };
 
-  localHits.forEach(pushUnique);
+  // 1) Coincidencia exacta o por prefijo en catálogo verificado (SP500 + NDX100 + 107 BMV + Mundo)
+  const exactStatic = MASTER_STATIC.filter((c) => c.symbol === qUp || c.symbol === qUp + '.MX');
+  const prefixStatic = MASTER_STATIC.filter((c) => c.symbol.startsWith(qUp) || c.name.toLowerCase().includes(qLow));
+  exactStatic.forEach(pushUnique);
+  prefixStatic.slice(0, 12).forEach(pushUnique);
+
+  // 2) En paralelo: Yahoo Global Search + Directorio completo SEC (~10,400 empresas EE. UU.)
+  const url = `https://query2.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(q)}&quotesCount=20&newsCount=0&enableFuzzyQuery=true`;
+  const [resp, secList] = await Promise.all([
+    fetchJSON(url, { timeoutMs: 5000 }),
+    getSecFullDirectory()
+  ]);
 
   if (resp.ok && Array.isArray(resp.data?.quotes)) {
     for (const qt of resp.data.quotes) {
       if (!qt.symbol) continue;
-      if (qt.quoteType && !['EQUITY', 'ETF'].includes(qt.quoteType)) continue;
+      if (qt.quoteType && !['EQUITY', 'ETF', 'INDEX'].includes(qt.quoteType)) continue;
       const isBmv = qt.symbol.endsWith('.MX') || qt.exchange === 'MEX';
       const isUs = ['NMS', 'NYQ', 'NGM', 'NCM', 'ASE', 'PCX', 'BTS', 'NAS', 'NYSE'].includes(qt.exchange);
-      if (!isBmv && !isUs && merged.length >= 12) continue;
       pushUnique({
         symbol: qt.symbol,
         name: qt.longname || qt.shortname || qt.symbol,
-        exchange: isBmv ? 'BMV' : (qt.exchDisp || qt.exchange || 'Mercado'),
-        market: isBmv ? 'BMV México' : (isUs ? 'EE. UU.' : 'Internacional'),
+        exchange: isBmv ? 'BMV' : (qt.exchDisp || qt.exchange || 'Global'),
+        market: isBmv ? 'BMV México' : (isUs ? 'EE. UU.' : (qt.quoteType === 'INDEX' ? 'Índice' : 'Global')),
         type: qt.quoteType || 'EQUITY'
       });
     }
   }
 
-  return { results: merged.slice(0, 14), source: resp.ok ? 'yahoo+curated' : 'curated' };
+  // 3) Completar con las ~10,400 emisoras de SEC EDGAR para cubrir mid/small/micro-caps de EE. UU.
+  if (secList.length && merged.length < 24) {
+    for (const s of secList) {
+      if (s.symbol === qUp || s.symbol.startsWith(qUp) || s.name.toLowerCase().includes(qLow)) {
+        pushUnique(s);
+        if (merged.length >= 24) break;
+      }
+    }
+  }
+
+  return { results: merged.slice(0, 24), source: 'universal' };
 }
 
 /* ---------------- HISTORIAL OHLCV + COTIZACIÓN (YAHOO v8) ---------------- */

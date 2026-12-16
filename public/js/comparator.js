@@ -191,7 +191,7 @@
           var cur = c.currency === 'MXN' ? 'MX$' : '$';
           return '<th style="text-align:right;min-width:120px">' +
             '<span class="tikr-dot" style="display:inline-block;margin-right:5px;background:' + COLORS[i % COLORS.length] + '"></span>' +
-            '<a href="analizar.html?ticker=' + encodeURIComponent(c.symbol) + '" style="color:#FFFDF8;text-decoration:none">' + esc(c.symbol) + '</a>' +
+            '<a href="analizar.html?ticker=' + encodeURIComponent(c.symbol) + '" style="color:inherit;text-decoration:none">' + esc(c.symbol) + '</a>' +
             '<div style="font-size:0.68rem;font-weight:500;opacity:0.85">' + cur + (c.price != null ? c.price.toFixed(2) : '—') + '</div>' +
           '</th>';
         }).join('') +
@@ -394,7 +394,7 @@
       '<div class="card">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">' +
           '<div>' +
-            '<span class="concept-tag" style="margin:0">Dispersión 2D · Estilo Companio (tamaño = Market Cap)</span>' +
+            '<span class="concept-tag" style="margin:0">Dispersión 2D (tamaño = capitalización)</span>' +
             '<h3 style="margin:4px 0 0">' + esc(preset.label) + '</h3>' +
           '</div>' +
           '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +

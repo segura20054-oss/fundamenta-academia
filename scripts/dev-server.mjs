@@ -46,7 +46,8 @@ const apiRoutes = {
   '/api/heatmap': () => import('../netlify/functions/heatmap.mjs'),
   '/api/watchlist': () => import('../netlify/functions/watchlist.mjs'),
   '/api/calendar': () => import('../netlify/functions/calendar.mjs'),
-  '/api/compare': () => import('../netlify/functions/compare.mjs')
+  '/api/compare': () => import('../netlify/functions/compare.mjs'),
+  '/api/directory': () => import('../netlify/functions/directory.mjs')
 };
 
 const server = http.createServer(async (req, res) => {
@@ -86,7 +87,10 @@ const server = http.createServer(async (req, res) => {
       }
     }
     const ext = path.extname(filePath).toLowerCase();
-    res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
+    res.writeHead(200, {
+      'Content-Type': MIME[ext] || 'application/octet-stream',
+      'Cache-Control': 'no-store'
+    });
     fs.createReadStream(filePath).pipe(res);
   } catch (err) {
     res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });

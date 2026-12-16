@@ -108,7 +108,96 @@
 }
 .term-chip.bmv { border-color: var(--sig-green-border); }
 
+/* Directory Explorer (+10,450 Securities) */
+.dir-stock-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 8px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.dir-stock-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 9px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  transition: border-color 0.14s var(--ease), background 0.14s var(--ease), transform 0.12s var(--ease);
+}
+.dir-stock-btn:hover, .dir-stock-btn:focus-visible {
+  border-color: var(--sig-blue);
+  background: var(--brand-soft);
+  transform: translateY(-1px);
+  outline: none;
+}
+.dir-stock-top {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.dir-stock-sym {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 0.86rem;
+  color: var(--sig-blue);
+}
+.dir-stock-mkt {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+.dir-stock-name {
+  width: 100%;
+  font-size: 0.81rem;
+  font-weight: 600;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dir-stock-sec {
+  width: 100%;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Company Hero Header */
+.term-monogram {
+  width: 46px;
+  height: 46px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #0F172A, #1E3A8A);
+  color: #FFFFFF;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 0.92rem;
+  letter-spacing: -0.02em;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-sm);
+}
 .term-hero {
   display: flex;
   flex-wrap: wrap;
@@ -401,19 +490,37 @@
   overflow: hidden;
 }
 .hm-sector-hdr {
+  width: 100%;
+  border: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
   height: 22px;
   line-height: 22px;
-  padding: 0 6px;
+  padding: 0 7px;
+  font-family: var(--font-sans);
   font-size: 0.68rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: #E2E8F0;
   background: #0F172A;
-  white-space: nowrap;
+  cursor: pointer;
+  text-align: left;
+  flex-shrink: 0;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.hm-sector-hdr > span:first-child {
   overflow: hidden;
   text-overflow: ellipsis;
-  flex-shrink: 0;
+  white-space: nowrap;
+  min-width: 0;
+}
+.hm-sector-hdr:hover, .hm-sector-hdr:focus-visible {
+  background: #1E293B;
+  color: #FFFFFF;
+  outline: none;
 }
 .hm-sector-body {
   position: relative;

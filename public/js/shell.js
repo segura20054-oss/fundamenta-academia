@@ -1,42 +1,60 @@
 /* ==========================================================================
-   FUNDAMENTA · Shell Global (Navegación, Modo Auditor, Bloqueo, Footer)
+   FUNDAMENTA 2.0 · Shell Institucional (50% Suite de Análisis / 50% Academia)
+   - Barra global limpia de 6 secciones + Buscador Universal Ctrl+K en vivo
+   - Sub-barra exclusiva para Academia (Niveles, Recursos, XP y Modo Profesor)
    ========================================================================== */
 (function (global) {
   'use strict';
 
-  var NAV_ITEMS = [
-    { href: 'index.html', label: 'Inicio', title: 'Portada de Fundamenta', id: 'inicio' },
-    { href: 'analizar.html', label: 'Terminal', title: 'Terminal en vivo · EE. UU. + BMV México', id: 'terminal', isLive: true },
-    { href: 'mapa.html', label: 'Mapa', title: 'Mapa de calor estilo Finviz (EE. UU. + BMV + Mundo)', id: 'mapa' },
-    { href: 'watchlist.html', label: 'Watchlist', title: 'Watchlist y Calendario estilo InvestingPro', id: 'watchlist' },
-    { href: 'comparador.html', label: 'Comparar', title: 'Comparador multi-empresa estilo Companio', id: 'comparador' }
+  var MAIN_NAV = [
+    { href: 'index.html', label: 'Inicio', id: 'inicio' },
+    { href: 'analizar.html', label: 'Terminal', id: 'terminal' },
+    { href: 'mapa.html', label: 'Mapa', id: 'mapa' },
+    { href: 'watchlist.html', label: 'Watchlist', id: 'watchlist' },
+    { href: 'comparador.html', label: 'Comparador', id: 'comparador' },
+    { href: 'academia.html', label: 'Academia', id: 'academia', isAcademyRoot: true }
   ];
 
-  var ACADEMY_MORE = [
-    { href: 'unidad-1.html', label: 'Nivel 1 · Entender el negocio (U1)', id: 'u1', unit: 1 },
-    { href: 'unidad-2.html', label: 'Nivel 2 · Radiografía (U2)', id: 'u2', unit: 2 },
-    { href: 'unidad-3.html', label: 'Nivel 3 · Semáforos (U3)', id: 'u3', unit: 3 },
-    { href: 'unidad-4.html', label: 'Nivel 4 · Valuación y juicio (U4)', id: 'u4', unit: 4 },
-    { href: 'radiografia.html', label: 'Radiografía interactiva', id: 'radiografia' },
-    { href: 'laboratorio.html', label: 'Laboratorio (6 casos)', id: 'laboratorio' },
-    { href: 'atlas.html', label: 'Atlas por sector', id: 'atlas' },
-    { href: 'noticias.html', label: 'Noticias + ejercicios', id: 'noticias' },
-    { href: 'videos.html', label: 'Videoteca curada', id: 'videos' },
-    { href: 'glosario.html', label: 'Glosario SEC EDGAR', id: 'glosario' },
-    { href: 'examen-final.html', label: 'Examen Final y Certificado', id: 'examen' }
+  var ACADEMY_PAGES = {
+    academia: true, u1: true, u2: true, u3: true, u4: true,
+    radiografia: true, laboratorio: true, atlas: true,
+    noticias: true, videos: true, glosario: true, examen: true
+  };
+
+  var ACADEMY_SUBNAV = [
+    { href: 'academia.html', label: 'Resumen', id: 'academia' },
+    { href: 'unidad-1.html', label: 'Nivel 1', id: 'u1', unit: 1 },
+    { href: 'unidad-2.html', label: 'Nivel 2', id: 'u2', unit: 2 },
+    { href: 'unidad-3.html', label: 'Nivel 3', id: 'u3', unit: 3 },
+    { href: 'unidad-4.html', label: 'Nivel 4', id: 'u4', unit: 4 },
+    { href: 'radiografia.html', label: 'Radiografía', id: 'radiografia' },
+    { href: 'laboratorio.html', label: 'Casos', id: 'laboratorio' },
+    { href: 'atlas.html', label: 'Atlas', id: 'atlas' },
+    { href: 'noticias.html', label: 'Noticias', id: 'noticias' },
+    { href: 'videos.html', label: 'Videos', id: 'videos' },
+    { href: 'glosario.html', label: 'Glosario', id: 'glosario' },
+    { href: 'examen-final.html', label: 'Examen Final', id: 'examen' }
   ];
 
   var BRAND_SVG =
-    '<svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">' +
-    '<rect x="2" y="2" width="32" height="32" rx="8" fill="#172A3A" stroke="#9A6B2F" stroke-width="1.6"/>' +
-    '<circle cx="11" cy="11" r="3" fill="#2DD488"/>' +
-    '<circle cx="18" cy="11" r="3" fill="#F5B546"/>' +
-    '<circle cx="25" cy="11" r="3" fill="#F87171"/>' +
-    '<path d="M8 26 L14 20 L19 23 L28 16" fill="none" stroke="#FFFDF8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<svg viewBox="0 0 36 36" width="30" height="30" aria-hidden="true">' +
+    '<rect x="2" y="2" width="32" height="32" rx="8" fill="#0F172A" stroke="#3B82F6" stroke-width="1.5"/>' +
+    '<path d="M9 24 L15 17 L20 20 L27 11" fill="none" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<circle cx="27" cy="11" r="2.5" fill="#10B981"/>' +
     '</svg>';
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
 
   function currentPageId() {
     return document.body.getAttribute('data-page') || 'inicio';
+  }
+
+  function isAcademyContext() {
+    return Boolean(ACADEMY_PAGES[currentPageId()]);
   }
 
   function applyThemeAndModes(st) {
@@ -44,26 +62,21 @@
     document.body.classList.toggle('auditor-mode', Boolean(st.auditorMode));
     document.body.classList.toggle('free-explore-mode', Boolean(st.freeExploreMode));
 
-    var audBtns = document.querySelectorAll('[data-action="toggle-auditor"]');
-    audBtns.forEach(function (b) {
+    document.querySelectorAll('[data-action="toggle-auditor"]').forEach(function (b) {
       b.setAttribute('aria-pressed', st.auditorMode ? 'true' : 'false');
     });
-    var freeBtns = document.querySelectorAll('[data-action="toggle-free"]');
-    freeBtns.forEach(function (b) {
+    document.querySelectorAll('[data-action="toggle-free"]').forEach(function (b) {
       b.setAttribute('aria-pressed', st.freeExploreMode ? 'true' : 'false');
       b.textContent = st.freeExploreMode ? 'Profesor: ON' : 'Modo profesor';
     });
-    var themeBtns = document.querySelectorAll('[data-action="toggle-theme"]');
-    themeBtns.forEach(function (b) {
+    document.querySelectorAll('[data-action="toggle-theme"]').forEach(function (b) {
       b.setAttribute('aria-pressed', st.theme === 'dark' ? 'true' : 'false');
-      b.textContent = st.theme === 'dark' ? 'Claro' : 'Oscuro';
+      b.textContent = st.theme === 'dark' ? '☀ Claro' : '☾ Oscuro';
     });
-    var xpEls = document.querySelectorAll('[data-bind="xp-pill"]');
-    xpEls.forEach(function (el) {
-      el.textContent = 'N' + st.unlockedLevel + ' · ' + st.xp + ' XP · ' + st.streakDays + 'd';
+    document.querySelectorAll('[data-bind="xp-pill"]').forEach(function (el) {
+      el.textContent = 'Nivel ' + st.unlockedLevel + ' · ' + st.xp + ' XP';
     });
 
-    // Actualizar íconos de candado en enlaces de unidades en tiempo real
     document.querySelectorAll('[data-nav-unit]').forEach(function (a) {
       var u = Number(a.getAttribute('data-nav-unit'));
       var baseLabel = a.getAttribute('data-nav-label') || a.textContent.replace(/\s*🔒\s*$/, '');
@@ -95,6 +108,7 @@
 
   function buildHeader() {
     var pageId = currentPageId();
+    var inAcad = isAcademyContext();
     var st = global.FundamentaState.get();
 
     var skip = document.createElement('a');
@@ -113,53 +127,63 @@
         '</a>' +
         '<nav aria-label="Navegación principal">' +
           '<ul class="nav-links">' +
-            NAV_ITEMS.map(function (item) {
-              var active = item.id === pageId ? ' aria-current="page"' : '';
-              var lockIcon = (item.unit && item.unit > st.unlockedLevel && !st.freeExploreMode) ? ' 🔒' : '';
-              var unitAttrs = item.unit ? ' data-nav-unit="' + item.unit + '" data-nav-label="' + item.label + '"' : '';
-              var dot = item.isLive ? '<span class="live-dot" aria-hidden="true"></span>' : '';
-              return '<li><a href="' + item.href + '"' + active + unitAttrs + ' title="' + (item.title || item.label) + '">' + dot + item.label + lockIcon + '</a></li>';
+            MAIN_NAV.map(function (item) {
+              var isCurrent = item.id === pageId || (item.isAcademyRoot && inAcad);
+              var active = isCurrent ? ' aria-current="page"' : '';
+              return '<li><a href="' + item.href + '"' + active + '>' + item.label + '</a></li>';
             }).join('') +
-            '<li class="nav-dropdown-wrap" id="academy-dd-wrap">' +
-              '<button type="button" class="nav-dropdown-btn" id="academy-dd-btn" aria-expanded="false" aria-controls="academy-dd-menu">Academia ▾</button>' +
-              '<ul class="nav-dropdown-menu" id="academy-dd-menu" style="min-width:255px">' +
-                ACADEMY_MORE.map(function (sub) {
+          '</ul>' +
+        '</nav>' +
+        '<div class="nav-controls">' +
+          '<button type="button" class="cmdk-trigger-btn hide-sm" data-action="open-cmdk" title="Buscar acciones o índices (Ctrl+K)">' +
+            '<span>🔍 Buscar acción o índice…</span><kbd>Ctrl+K</kbd>' +
+          '</button>' +
+          '<button type="button" class="ctrl-btn hide-sm" data-action="toggle-theme" aria-pressed="' + (st.theme === 'dark' ? 'true' : 'false') + '">' + (st.theme === 'dark' ? '☀ Claro' : '☾ Oscuro') + '</button>' +
+          '<button type="button" class="menu-toggle" id="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-drawer">Menú ☰</button>' +
+        '</div>' +
+      '</div>' +
+
+      /* MENÚ MÓVIL LIMPIO (SOLO LAS 6 SECCIONES PRINCIPALES, SIN SATURAR CON EL CURSO) */
+      '<div class="mobile-drawer" id="mobile-drawer">' +
+        '<ul>' +
+          MAIN_NAV.map(function (item) {
+            var isCurrent = item.id === pageId || (item.isAcademyRoot && inAcad);
+            var active = isCurrent ? ' aria-current="page"' : '';
+            return '<li><a href="' + item.href + '"' + active + '>' + item.label + '</a></li>';
+          }).join('') +
+        '</ul>' +
+        '<div class="mobile-controls">' +
+          '<button type="button" class="ctrl-btn" data-action="open-cmdk">🔍 Buscar acción (+10,450)</button>' +
+          '<button type="button" class="ctrl-btn" data-action="toggle-theme" aria-pressed="' + (st.theme === 'dark' ? 'true' : 'false') + '">' + (st.theme === 'dark' ? '☀ Claro' : '☾ Oscuro') + '</button>' +
+          (inAcad ? (
+            '<button type="button" class="ctrl-btn" data-action="toggle-auditor" aria-pressed="' + (st.auditorMode ? 'true' : 'false') + '">Modo auditor</button>' +
+            '<button type="button" class="ctrl-btn" data-action="toggle-free" aria-pressed="' + (st.freeExploreMode ? 'true' : 'false') + '">Modo profesor</button>'
+          ) : '') +
+        '</div>' +
+      '</div>' +
+
+      /* SUB-BARRA EXCLUSIVA CUANDO ESTÁS DENTRO DEL APARTADO ACADEMIA */
+      (inAcad ? (
+        '<div class="academy-subbar">' +
+          '<div class="container academy-subbar-inner">' +
+            '<nav aria-label="Navegación de Academia" class="academy-subnav-scroll">' +
+              '<ul class="academy-subnav-list">' +
+                ACADEMY_SUBNAV.map(function (sub) {
                   var active = sub.id === pageId ? ' aria-current="page"' : '';
                   var lockIcon = (sub.unit && sub.unit > st.unlockedLevel && !st.freeExploreMode) ? ' 🔒' : '';
                   var unitAttrs = sub.unit ? ' data-nav-unit="' + sub.unit + '" data-nav-label="' + sub.label + '"' : '';
                   return '<li><a href="' + sub.href + '"' + active + unitAttrs + '>' + sub.label + lockIcon + '</a></li>';
                 }).join('') +
               '</ul>' +
-            '</li>' +
-          '</ul>' +
-        '</nav>' +
-        '<div class="nav-controls">' +
-          '<button type="button" class="ctrl-btn hide-sm" data-action="open-cmdk" title="Buscar cualquier acción EE. UU. o BMV (Ctrl+K)">🔍 Ctrl+K</button>' +
-          '<span class="xp-pill" data-bind="xp-pill" title="Nivel desbloqueado, experiencia y racha">N' + st.unlockedLevel + ' · ' + st.xp + ' XP</span>' +
-          '<button type="button" class="ctrl-btn hide-sm" data-action="toggle-auditor" aria-pressed="' + (st.auditorMode ? 'true' : 'false') + '" title="Resalta marcas ✔ ✖ ⚠ † * sobre cifras y textos">Modo auditor</button>' +
-          '<button type="button" class="ctrl-btn hide-sm" data-action="toggle-free" aria-pressed="' + (st.freeExploreMode ? 'true' : 'false') + '" title="Modo exploración libre / profesor para revisar niveles sin romper tu avance normal">Modo profesor</button>' +
-          '<button type="button" class="ctrl-btn hide-sm" data-action="toggle-theme" aria-pressed="' + (st.theme === 'dark' ? 'true' : 'false') + '" title="Cambiar tema claro/oscuro">Oscuro</button>' +
-          '<button type="button" class="menu-toggle" id="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-drawer">Menú ☰</button>' +
-        '</div>' +
-      '</div>' +
-      '<div class="mobile-drawer" id="mobile-drawer">' +
-        '<ul>' +
-          NAV_ITEMS.concat(ACADEMY_MORE).map(function (item) {
-            var active = item.id === pageId ? ' aria-current="page"' : '';
-            var lockIcon = (item.unit && item.unit > st.unlockedLevel && !st.freeExploreMode) ? ' 🔒' : '';
-            var unitAttrs = item.unit ? ' data-nav-unit="' + item.unit + '" data-nav-label="' + item.label + '"' : '';
-            var dot = item.isLive ? '<span class="live-dot" aria-hidden="true"></span>' : '';
-            return '<li><a href="' + item.href + '"' + active + unitAttrs + '>' + dot + item.label + lockIcon + '</a></li>';
-          }).join('') +
-        '</ul>' +
-        '<div class="mobile-controls">' +
-          '<span class="xp-pill" data-bind="xp-pill">N' + st.unlockedLevel + ' · ' + st.xp + ' XP</span>' +
-          '<button type="button" class="ctrl-btn" data-action="open-cmdk">🔍 Buscar acción</button>' +
-          '<button type="button" class="ctrl-btn" data-action="toggle-auditor" aria-pressed="' + (st.auditorMode ? 'true' : 'false') + '">Modo auditor</button>' +
-          '<button type="button" class="ctrl-btn" data-action="toggle-free" aria-pressed="' + (st.freeExploreMode ? 'true' : 'false') + '">Modo profesor</button>' +
-          '<button type="button" class="ctrl-btn" data-action="toggle-theme" aria-pressed="' + (st.theme === 'dark' ? 'true' : 'false') + '">Oscuro</button>' +
-        '</div>' +
-      '</div>';
+            '</nav>' +
+            '<div class="academy-subbar-ctrls hide-sm">' +
+              '<span class="xp-pill" data-bind="xp-pill">Nivel ' + st.unlockedLevel + ' · ' + st.xp + ' XP</span>' +
+              '<button type="button" class="ctrl-btn" data-action="toggle-auditor" aria-pressed="' + (st.auditorMode ? 'true' : 'false') + '">Modo auditor</button>' +
+              '<button type="button" class="ctrl-btn" data-action="toggle-free" aria-pressed="' + (st.freeExploreMode ? 'true' : 'false') + '">Modo profesor</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      ) : '');
 
     var mount = document.getElementById('site-header-mount');
     if (mount) mount.replaceWith(header);
@@ -173,30 +197,14 @@
         menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
       });
     }
-
-    var ddWrap = header.querySelector('#academy-dd-wrap');
-    var ddBtn = header.querySelector('#academy-dd-btn');
-    if (ddWrap && ddBtn) {
-      ddBtn.addEventListener('click', function (ev) {
-        ev.stopPropagation();
-        var open = ddWrap.classList.toggle('open');
-        ddBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      });
-      document.addEventListener('click', function (ev) {
-        if (!ddWrap.contains(ev.target)) {
-          ddWrap.classList.remove('open');
-          ddBtn.setAttribute('aria-expanded', 'false');
-        }
-      });
-    }
   }
 
-  function buildAuditorBar() {
+  function buildModalsAndBars() {
     var bar = document.createElement('aside');
     bar.className = 'auditor-bar';
     bar.setAttribute('aria-label', 'Leyenda del Modo Auditor');
     bar.innerHTML =
-      '<strong>Modo Auditor activo:</strong>' +
+      '<strong>Modo Auditor:</strong>' +
       '<span><strong style="color:#38D390">✔</strong> Verificado</span>' +
       '<span><strong style="color:#F87171">✖</strong> Discrepancia</span>' +
       '<span><strong style="color:#F5B546">⚠</strong> No verificado</span>' +
@@ -228,7 +236,7 @@
           '</div>' +
           '<button type="button" class="btn btn-ghost btn-sm" id="prof-auth-close" aria-label="Cerrar">✕</button>' +
         '</div>' +
-        '<p style="font-size:0.88rem;margin:10px 0 14px">Ingresa la contraseña de profesor para desbloquear todas las unidades y marcar las respuestas correctas de los ejercicios.</p>' +
+        '<p style="font-size:0.88rem;margin:10px 0 14px">Ingresa la contraseña docente para desbloquear todos los niveles de la Academia y visualizar claves de ejercicios.</p>' +
         '<form id="prof-auth-form" style="display:grid;gap:10px">' +
           '<div>' +
             '<label class="field-label" for="prof-auth-input">Contraseña</label>' +
@@ -237,12 +245,13 @@
           '<div id="prof-auth-err" style="color:var(--sig-red);font-size:0.84rem;font-weight:700" aria-live="polite" hidden>Contraseña incorrecta. Verifica mayúsculas y sin espacios.</div>' +
           '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px">' +
             '<button type="button" class="btn btn-ghost btn-sm" id="prof-auth-cancel">Cancelar</button>' +
-            '<button type="submit" class="btn btn-primary btn-sm">Activar Modo Profesor</button>' +
+            '<button type="submit" class="btn btn-primary btn-sm">Activar</button>' +
           '</div>' +
         '</form>' +
       '</div>';
     document.body.appendChild(modal);
 
+    /* BUSCADOR GLOBAL CTRL+K CON AUTOCOMPLETE EN VIVO (+10,450 EMISORAS) */
     var cmdk = document.createElement('div');
     cmdk.className = 'modal-backdrop';
     cmdk.id = 'cmdk-modal';
@@ -250,20 +259,16 @@
     cmdk.setAttribute('aria-modal', 'true');
     cmdk.setAttribute('aria-labelledby', 'cmdk-title');
     cmdk.innerHTML =
-      '<div class="modal-panel" style="max-width:520px">' +
+      '<div class="modal-panel cmdk-panel">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">' +
-          '<h3 id="cmdk-title" style="margin:0">Buscar acción en el Terminal (EE. UU. + BMV)</h3>' +
+          '<h3 id="cmdk-title" style="margin:0;font-size:1.05rem">Buscar acción o índice (+10,450 EE. UU., BMV y Mundo)</h3>' +
           '<button type="button" class="btn btn-ghost btn-sm" id="cmdk-close" aria-label="Cerrar">✕</button>' +
         '</div>' +
         '<form id="cmdk-form" style="display:flex;gap:8px">' +
-          '<input id="cmdk-input" class="input" type="search" autocomplete="off" required placeholder="Ej. AAPL, NVDA, MU, PANW, WALMEX.MX, AMXB.MX...">' +
-          '<button type="submit" class="btn btn-primary btn-sm">Ir</button>' +
+          '<input id="cmdk-input" class="input" type="search" autocomplete="off" placeholder="Escribe ticker o nombre (ej. AAPL, COST, FUNO11.MX, ALSEA.MX, ^MXX)...">' +
+          '<button type="submit" class="btn btn-primary btn-sm">Abrir</button>' +
         '</form>' +
-        '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:0.78rem">' +
-          ['AAPL','NVDA','MU','PANW','WALMEX.MX','AMXB.MX','GMEXICOB.MX','GFNORTEO.MX'].map(function (t) {
-            return '<a class="btn btn-ghost btn-sm" style="padding:4px 8px;font-family:var(--font-mono)" href="analizar.html?ticker=' + t + '">' + t + '</a>';
-          }).join('') +
-        '</div>' +
+        '<div id="cmdk-results" class="cmdk-results"></div>' +
       '</div>';
     document.body.appendChild(cmdk);
   }
@@ -275,34 +280,30 @@
       '<div class="container">' +
         '<div class="footer-grid">' +
           '<div>' +
-            '<div class="brand-link" style="margin-bottom:8px">' + BRAND_SVG + '<span>Fundamenta · Academia de Análisis Fundamental</span></div>' +
-            '<p style="font-size:0.86rem;max-width:46ch">Los números cuentan una historia. Aprende a leerla con rigor contable, semáforos objetivos y criterio propio.</p>' +
+            '<div class="brand-link" style="margin-bottom:8px">' + BRAND_SVG + '<span>Fundamenta</span></div>' +
+            '<p style="font-size:0.85rem;max-width:44ch;margin:0">Plataforma de análisis fundamental de renta variable (EE. UU., BMV México e índices internacionales) y formación financiera estructurada.</p>' +
           '</div>' +
           '<div>' +
-            '<h4>Ruta de estudio</h4>' +
-            '<ul style="list-style:none;padding:0;margin:0;display:grid;gap:4px">' +
-              '<li><a href="unidad-1.html">Nivel 1 · Entender el negocio</a></li>' +
-              '<li><a href="unidad-2.html">Nivel 2 · Radiografía de resultados</a></li>' +
-              '<li><a href="unidad-3.html">Nivel 3 · Tablero y semáforos</a></li>' +
-              '<li><a href="unidad-4.html">Nivel 4 · Valuación, ciclos y juicio</a></li>' +
-              '<li><a href="examen-final.html">Examen Final y Certificado</a></li>' +
+            '<h4>Suite de Análisis</h4>' +
+            '<ul class="footer-links">' +
+              '<li><a href="analizar.html">Terminal Financiero (+10,450 acciones)</a></li>' +
+              '<li><a href="mapa.html">Mapa de Mercado (S&amp;P 500, Nasdaq 100, BMV, Mundo)</a></li>' +
+              '<li><a href="watchlist.html">Watchlist y Calendario de Resultados</a></li>' +
+              '<li><a href="comparador.html">Comparador Multi-Empresa</a></li>' +
             '</ul>' +
           '</div>' +
           '<div>' +
-            '<h4>Herramientas y fuentes</h4>' +
-            '<ul style="list-style:none;padding:0;margin:0;display:grid;gap:4px">' +
-              '<li><a href="radiografia.html">Radiografía interactiva</a></li>' +
-              '<li><a href="laboratorio.html">Laboratorio de 6 casos fechados</a></li>' +
-              '<li><a href="atlas.html">Atlas de empresas</a></li>' +
-              '<li><a href="noticias.html">Noticias financieras + ejercicios</a></li>' +
-              '<li><a href="videos.html">Videoteca curada</a> · <a href="glosario.html">Glosario EDGAR</a></li>' +
+            '<h4>Academia de Inversión</h4>' +
+            '<ul class="footer-links">' +
+              '<li><a href="academia.html">Hub de la Academia (4 Niveles)</a></li>' +
+              '<li><a href="radiografia.html">Radiografía Contable</a> · <a href="laboratorio.html">Casos</a></li>' +
+              '<li><a href="atlas.html">Atlas Sectorial</a> · <a href="glosario.html">Glosario SEC</a></li>' +
+              '<li><a href="examen-final.html">Examen Final y Certificación</a></li>' +
             '</ul>' +
           '</div>' +
         '</div>' +
         '<div class="footer-disclaimer">' +
-          '<strong>Aviso importante (no es asesoría financiera ni fiscal):</strong> Fundamenta es material estrictamente educativo. Ningún caso, tabla, métrica ni escenario constituye recomendación de compra, venta o precio objetivo. ' +
-          'Todas las cifras de mercado son <strong>fotos con fecha (actualizadas al 23-nov-2026 en casos principales)</strong> y <strong>no se actualizan solas</strong>. ' +
-          'Registro de marcas: <strong>†</strong> cálculo propio · <strong>*</strong> matiz · <strong>✔</strong> verificado · <strong>✖</strong> discrepancia · <strong>⚠</strong> no verificado.' +
+          'Información de mercado y estados financieros provista con fines estrictamente analíticos e informativos. Fundamenta no ofrece asesoría personalizada ni recomendaciones de compra o venta.' +
         '</div>' +
       '</div>';
 
@@ -332,6 +333,56 @@
       if (lastProfTrigger && typeof lastProfTrigger.focus === 'function') lastProfTrigger.focus();
     }
 
+    var cmdkModal = document.getElementById('cmdk-modal');
+    var cmdkInput = document.getElementById('cmdk-input');
+    var cmdkResults = document.getElementById('cmdk-results');
+    var cmdkTimer = null;
+
+    function renderCmdkList(items) {
+      if (!cmdkResults) return;
+      if (!items || !items.length) {
+        cmdkResults.innerHTML = '<div style="padding:12px;font-size:0.83rem;color:var(--ink-muted)">Sin coincidencias directas. Presiona Enter para consultar el ticker exacto en el Terminal.</div>';
+        return;
+      }
+      cmdkResults.innerHTML = items.slice(0, 12).map(function (it) {
+        var cls = it.market === 'BMV México' ? 'sig-green' : 'sig-blue';
+        return '<a class="term-dd-item" href="analizar.html?ticker=' + encodeURIComponent(it.symbol) + '" style="text-decoration:none">' +
+          '<div style="min-width:0;display:flex;gap:10px;align-items:center">' +
+            '<span class="term-dd-sym">' + esc(it.symbol) + '</span>' +
+            '<span class="term-dd-name">' + esc(it.name) + '</span>' +
+          '</div>' +
+          '<span class="sig ' + cls + '" style="font-size:0.68rem">' + esc(it.market || it.exchange) + '</span>' +
+        '</a>';
+      }).join('');
+    }
+
+    function queryCmdk(q) {
+      if (global.location.protocol === 'file:') return;
+      global.fetch('/api/search?q=' + encodeURIComponent(q)).then(function (r) { return r.json(); }).then(function (d) {
+        renderCmdkList(d.results || []);
+      }).catch(function () {});
+    }
+
+    function openCmdk() {
+      if (!cmdkModal) return;
+      cmdkModal.classList.add('open');
+      if (cmdkInput) {
+        cmdkInput.value = '';
+        cmdkInput.focus();
+      }
+      queryCmdk('');
+    }
+
+    function closeCmdk() { if (cmdkModal) cmdkModal.classList.remove('open'); }
+
+    if (cmdkInput) {
+      cmdkInput.addEventListener('input', function () {
+        clearTimeout(cmdkTimer);
+        var v = cmdkInput.value.trim();
+        cmdkTimer = setTimeout(function () { queryCmdk(v); }, 160);
+      });
+    }
+
     document.addEventListener('click', function (ev) {
       var btn = ev.target.closest('[data-action]');
       if (!btn) return;
@@ -339,11 +390,7 @@
       if (action === 'toggle-auditor') global.FundamentaState.toggleAuditorMode();
       else if (action === 'toggle-theme') global.FundamentaState.toggleTheme();
       else if (action === 'disable-free') global.FundamentaState.disableFreeExplore();
-      else if (action === 'open-cmdk') {
-        var cm = document.getElementById('cmdk-modal');
-        var ci = document.getElementById('cmdk-input');
-        if (cm) { cm.classList.add('open'); if (ci) { ci.value = ''; ci.focus(); } }
-      }
+      else if (action === 'open-cmdk') openCmdk();
       else if (action === 'toggle-free') {
         var st = global.FundamentaState.get();
         if (st.freeExploreMode) global.FundamentaState.disableFreeExplore();
@@ -358,9 +405,8 @@
         var inp = document.getElementById('prof-auth-input');
         var err = document.getElementById('prof-auth-err');
         var ok = global.FundamentaState.enableFreeExplore(inp ? inp.value : '');
-        if (ok) {
-          closeProfModal();
-        } else {
+        if (ok) closeProfModal();
+        else {
           if (err) err.hidden = false;
           if (inp) { inp.value = ''; inp.focus(); }
         }
@@ -373,16 +419,15 @@
     if (closeBtn) closeBtn.addEventListener('click', closeProfModal);
     if (cancelBtn) cancelBtn.addEventListener('click', closeProfModal);
     if (modal) modal.addEventListener('click', function (ev) { if (ev.target === modal) closeProfModal(); });
-    var cmdkModal = document.getElementById('cmdk-modal');
+
     var cmdkClose = document.getElementById('cmdk-close');
     var cmdkForm = document.getElementById('cmdk-form');
-    function closeCmdk() { if (cmdkModal) cmdkModal.classList.remove('open'); }
     if (cmdkClose) cmdkClose.addEventListener('click', closeCmdk);
     if (cmdkModal) cmdkModal.addEventListener('click', function (ev) { if (ev.target === cmdkModal) closeCmdk(); });
     if (cmdkForm) {
       cmdkForm.addEventListener('submit', function (ev) {
         ev.preventDefault();
-        var v = (document.getElementById('cmdk-input').value || '').trim().toUpperCase();
+        var v = (cmdkInput && cmdkInput.value || '').trim().toUpperCase();
         if (v) global.location.href = 'analizar.html?ticker=' + encodeURIComponent(v);
       });
     }
@@ -390,11 +435,7 @@
     document.addEventListener('keydown', function (ev) {
       if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'k') {
         ev.preventDefault();
-        if (cmdkModal) {
-          cmdkModal.classList.add('open');
-          var ci = document.getElementById('cmdk-input');
-          if (ci) { ci.value = ''; ci.focus(); }
-        }
+        openCmdk();
       }
       if (ev.key === 'Escape') {
         if (modal && modal.classList.contains('open')) closeProfModal();
@@ -425,20 +466,19 @@
     els.forEach(function (el) { io.observe(el); });
   }
 
-  // Helper público para enriquecer marcas de auditoría en HTML
   function formatAuditMarks(text) {
     if (!text) return '';
     return String(text)
       .replace(/✔/g, '<span class="am am-ok" title="Verificado contra fuente primaria">✔</span>')
       .replace(/✖/g, '<span class="am am-err" title="Discrepancia documentada entre fuentes">✖</span>')
       .replace(/⚠/g, '<span class="am am-warn" title="No verificado o con conflicto entre fuentes">⚠</span>')
-      .replace(/†/g, '<span class="am am-calc" title="Cálculo propio del proyecto">†</span>')
-      .replace(/\*/g, '<span class="am am-nuance" title="Matiz importante: revisa la nota">*</span>');
+      .replace(/†/g, '<span class="am am-calc" title="Cálculo propio">†</span>')
+      .replace(/\*/g, '<span class="am am-nuance" title="Matiz contable">*</span>');
   }
 
   function init() {
     buildHeader();
-    buildAuditorBar();
+    buildModalsAndBars();
     buildFooter();
     wireGlobalControls();
     applyThemeAndModes(global.FundamentaState.get());

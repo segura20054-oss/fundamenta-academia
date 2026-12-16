@@ -419,6 +419,10 @@
       var chartEl = host.querySelector('#eq-chart');
       var insightEl = host.querySelector('#eq-insight');
       var inspectWrap = host.querySelector('#eq-inspect-wrap');
+      if (!stock) {
+        if (chartEl) chartEl.innerHTML = '<span class="sig sig-amber">Datos históricos no disponibles.</span>';
+        return;
+      }
       host.querySelector('#eq-source-note').textContent = stock.note;
 
       if (isNaN(initAmt) || initAmt <= 0 || startMs >= endMs) {

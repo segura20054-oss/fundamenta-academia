@@ -160,9 +160,16 @@
       .then(function (r) { return r.json(); })
       .then(function (data) {
         state.rows = data.rows || [];
+        var returnedMap = {};
+        state.rows.forEach(function (r) { returnedMap[String(r.symbol || '').toUpperCase()] = true; });
+        state.missingTickers = active.tickers.filter(function (t) { return !returnedMap[String(t).toUpperCase()]; });
         if (meta && data.fetchedAt) {
-          meta.textContent = active.name + ' · Corte ' + new Date(data.fetchedAt).toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' });
+          var cntTxt = state.missingTickers.length
+            ? (state.rows.length + ' de ' + active.tickers.length + ' cotizados')
+            : (state.rows.length + ' emisoras');
+          meta.textContent = cntTxt + ' · Corte ' + new Date(data.fetchedAt).toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' });
         }
+        renderListSelector();
         paintTable();
       })
       .catch(function () {
@@ -291,7 +298,31 @@
             '</td>' +
           '</tr>';
         }).join('') +
-      '</tbody></table></div>';
+      '</tbody></table></div>' +
+      ((state.missingTickers && state.missingTickers.length) ? (
+        '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;padding:9px 12px;border-radius:8px;background:var(--bg-subtle);border:1px solid var(--border);font-size:0.8rem">' +
+          '<span style="color:var(--ink-muted)">Sin cotización disponible para: <strong style="color:var(--ink)">' + esc(state.missingTickers.join(', ')) + '</strong></span>' +
+          (active.editable ? '<button type="button" class="btn btn-ghost btn-sm" id="wl-clean-missing" style="padding:3px 9px">Quitar sin cotización</button>' : '') +
+        '</div>'
+      ) : '');
+
+    var cleanBtn = host.querySelector('#wl-clean-missing');
+    if (cleanBtn) {
+      cleanBtn.addEventListener('click', function () {
+        (state.missingTickers || []).slice().forEach(function (sym) {
+          if (active.id === 'main') global.FundamentaState.toggleWatchlist(sym);
+          else {
+            var custom = loadCustomLists();
+            if (custom[active.id]) {
+              custom[active.id].tickers = (custom[active.id].tickers || []).filter(function (t) { return t !== sym; });
+              saveCustomLists(custom);
+            }
+          }
+        });
+        renderListSelector();
+        loadWatchlistData();
+      });
+    }
 
     host.querySelectorAll('[data-sort]').forEach(function (th) {
       th.addEventListener('click', function () {
@@ -319,7 +350,7 @@
     }
     var st = global.FundamentaState.get();
     var syms = (st.watchlist || []).join(',');
-    host.innerHTML = '<div class="term-loading"><span class="eyebrow" style="justify-content:center">Consultando calendario de resultados (Finnhub)…</span></div>';
+    host.innerHTML = '<div class="term-loading"><span class="eyebrow" style="justify-content:center">Cargando calendario de resultados…</span></div>';
     global.fetch('/api/calendar?tickers=' + encodeURIComponent(syms))
       .then(function (r) { return r.json(); })
       .then(function (data) {
@@ -382,7 +413,7 @@
           '</tr>';
         }).join('') +
       '</tbody></table></div>' +
-      '<p style="font-size:0.78rem;color:var(--ink-muted);margin:8px 0 0">Fuente: ' + esc(d.source) + ' (' + esc(d.from) + ' a ' + esc(d.to) + ').</p>';
+      '<p style="font-size:0.78rem;color:var(--ink-muted);margin:8px 0 0">Ventana: ' + esc(d.from) + ' a ' + esc(d.to) + '.</p>';
   }
 
   /* ---------------- AUTOCOMPLETE AGREGAR TICKER ---------------- */

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mapa de Calor del Mercado (Finviz · EE. UU. + BMV) — Fundamenta</title>
+  <title>Mapa de Mercado (S&amp;P 500, Nasdaq 100, BMV e Índices Globales) — Fundamenta</title>
   <link rel="stylesheet" href="css/design-system.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/terminal.css">
@@ -11,30 +11,30 @@
 <body data-page="mapa">
   <div id="site-header-mount"></div>
 
-  <main id="main-content" class="container section" style="padding-top:24px">
+  <main id="main-content" class="container section" style="padding-top:22px">
     <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:14px">
       <div>
-        <span class="eyebrow"><span class="live-dot" aria-hidden="true"></span>Mapa de Calor en Vivo · Estilo Finviz</span>
-        <h1 style="margin:4px 0 4px">Mapa del Mercado (EE. UU., BMV México y Mundo)</h1>
-        <p style="margin:0;font-size:0.92rem;max-width:70ch">Visualiza de un vistazo qué sectores y empresas lideran o caen en cada índice. Pasa el cursor para ver detalles y <strong>haz clic en cualquier bloque</strong> para abrir su análisis completo en el Terminal.</p>
+        <h1 style="margin:0 0 4px">Mapa de Mercado</h1>
+        <p style="margin:0;font-size:0.9rem;color:var(--ink-muted)">Índices completos en tiempo real. Haz clic en el encabezado de un sector para ampliarlo o en cualquier activo para abrir su análisis.</p>
       </div>
-      <div id="hm-meta" class="snapshot-tag">Cargando cotizaciones…</div>
+      <div id="hm-meta" class="snapshot-tag">Actualizando…</div>
     </div>
 
     <!-- CONTROLES DEL MAPA -->
-    <div class="card" style="padding:14px 16px;margin-bottom:14px">
-      <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center">
+    <div class="card" style="padding:13px 16px;margin-bottom:14px">
+      <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center">
         <div class="term-tf-group" role="tablist" aria-label="Índice o mercado">
-          <button type="button" class="term-tf-btn active" role="tab" data-hm-idx="sp500">S&amp;P 500</button>
-          <button type="button" class="term-tf-btn" role="tab" data-hm-idx="nasdaq100">Nasdaq 100</button>
+          <button type="button" class="term-tf-btn active" role="tab" data-hm-idx="sp500">S&amp;P 500 (503)</button>
+          <button type="button" class="term-tf-btn" role="tab" data-hm-idx="nasdaq100">Nasdaq 100 (101)</button>
           <button type="button" class="term-tf-btn" role="tab" data-hm-idx="dow30">Dow 30</button>
-          <button type="button" class="term-tf-btn" role="tab" data-hm-idx="bmv">BMV IPC México</button>
-          <button type="button" class="term-tf-btn" role="tab" data-hm-idx="world">ADRs Mundo</button>
+          <button type="button" class="term-tf-btn" role="tab" data-hm-idx="bmv">BMV México (107)</button>
+          <button type="button" class="term-tf-btn" role="tab" data-hm-idx="indices">Índices País (25)</button>
+          <button type="button" class="term-tf-btn" role="tab" data-hm-idx="world">Líderes Mundo</button>
         </div>
 
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
           <div class="term-tf-group" aria-label="Tamaño de bloques">
-            <button type="button" class="term-tf-btn active" data-hm-size="mcap">Market Cap</button>
+            <button type="button" class="term-tf-btn active" data-hm-size="mcap">Cap. Mercado</button>
             <button type="button" class="term-tf-btn" data-hm-size="equal">Igualitario</button>
           </div>
           <div class="term-tf-group" aria-label="Periodo de rendimiento">
@@ -48,8 +48,11 @@
         </div>
       </div>
 
-      <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--border)">
-        <input id="hm-filter" class="input" type="search" placeholder="Filtrar ticker, empresa o sector..." style="max-width:360px" aria-label="Filtrar mapa de calor">
+      <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:11px;padding-top:10px;border-top:1px solid var(--border)">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex:1">
+          <input id="hm-filter" class="input" type="search" placeholder="Filtrar ticker, empresa o sector..." style="max-width:300px;padding:6px 10px" aria-label="Filtrar mapa de calor">
+          <button type="button" class="btn btn-secondary btn-sm" id="hm-zoom-reset" hidden>← Volver al índice completo</button>
+        </div>
         <div id="hm-legend" class="hm-legend" aria-label="Escala de colores"></div>
       </div>
     </div>
@@ -62,11 +65,6 @@
 
     <!-- TOOLTIP FLOTANTE -->
     <div id="hm-tooltip" class="hm-tooltip" role="tooltip" hidden></div>
-
-    <div class="disclaimer-box" style="margin-top:16px">
-      <strong>Nota educativa y de fuentes:</strong>
-      <span>Cotizaciones en vivo/diferidas vía Yahoo Finance. El tamaño proporcional usa capitalización de referencia del índice; el rendimiento se calcula en vivo para el horizonte elegido. Herramienta informativa, no recomendación de compra o venta.</span>
-    </div>
   </main>
 
   <div id="site-footer-mount"></div>
