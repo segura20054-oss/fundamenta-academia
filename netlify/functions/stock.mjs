@@ -91,6 +91,7 @@ export default async (req) => {
   const url = new URL(req.url);
   const ticker = sanitizeTicker(url.searchParams.get('ticker'));
   const range = url.searchParams.get('range') || '1y';
+  const forceFresh = url.searchParams.get('fresh') === '1';
 
   if (!ticker) {
     return Response.json({ error: 'Debes indicar un ticker (ej. AAPL, MU, PANW o WALMEX.MX).' }, { status: 400 });
@@ -260,7 +261,14 @@ export default async (req) => {
     forwardEps: ks.forwardEps?.raw ?? null,
     priceToBook: ks.priceToBook?.raw ?? null,
     evToEbitda: ks.enterpriseToEbitda?.raw ?? null,
-    marketTime: chart.marketTime
+    marketTime: chart.marketTime,
+    marketState: pr.marketState || null,
+    preMarketPrice: pr.preMarketPrice?.raw ?? null,
+    preMarketChange: pr.preMarketChange?.raw ?? null,
+    preMarketChangePct: pr.preMarketChangePercent?.raw != null ? pr.preMarketChangePercent.raw * 100 : null,
+    postMarketPrice: pr.postMarketPrice?.raw ?? null,
+    postMarketChange: pr.postMarketChange?.raw ?? null,
+    postMarketChangePct: pr.postMarketChangePercent?.raw != null ? pr.postMarketChangePercent.raw * 100 : null
   };
 
   const metrics = {
@@ -378,13 +386,21 @@ export default async (req) => {
     news
   };
 
+  const headers = forceFresh
+    ? {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store, max-age=0',
+        'Netlify-CDN-Cache-Control': 'no-store'
+      }
+    : {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Netlify-CDN-Cache-Control': 'public, durable, max-age=300, stale-while-revalidate=900',
+        'Netlify-Vary': 'query=ticker|range|fresh'
+      };
+
   return new Response(JSON.stringify(payload), {
     status: 200,
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Netlify-CDN-Cache-Control': 'public, durable, max-age=300, stale-while-revalidate=900',
-      'Netlify-Vary': 'query=ticker|range'
-    }
+    headers
   });
 };
 

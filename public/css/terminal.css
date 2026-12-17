@@ -222,6 +222,30 @@
 }
 .term-chg-up { color: var(--sig-green); font-family: var(--font-mono); font-weight: 700; font-size: 0.92rem; }
 .term-chg-down { color: var(--sig-red); font-family: var(--font-mono); font-weight: 700; font-size: 0.92rem; }
+.term-ext-hours {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-strong);
+  font-size: 0.82rem;
+  color: var(--ink);
+}
+.term-ext-tag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--sig-blue);
+}
+@media (max-width: 640px) {
+  .term-hero-right { align-items: flex-start; width: 100%; }
+  .term-hero-right > div:last-child { justify-content: flex-start !important; }
+}
 
 /* Interactive Price Chart & Range Measurement */
 .term-chart-toolbar {

@@ -369,7 +369,7 @@
   }
 
   /* ---------------- CARGA PRINCIPAL DE TICKER ---------------- */
-  function loadTicker(ticker, range) {
+  function loadTicker(ticker, range, forceFresh) {
     var app = document.getElementById('term-app');
     if (!app) return;
     var ddEl = document.getElementById('term-search-dd');
@@ -377,7 +377,7 @@
     state.ticker = String(ticker || 'AAPL').trim().toUpperCase();
     state.range = range || state.range || '1y';
     state.measure = null;
-    state.customPeers = null;
+    if (!forceFresh) state.customPeers = null;
     updateUrlTicker(state.ticker);
     highlightActiveChip();
 
@@ -386,16 +386,23 @@
       return;
     }
 
-    app.innerHTML =
-      '<div class="term-loading">' +
-        '<span class="eyebrow" style="justify-content:center">Cargando datos de mercado…</span>' +
-        '<h3 style="margin:6px 0">Analizando ' + esc(state.ticker) + '</h3>' +
-        '<p style="font-size:0.86rem;margin:0;color:var(--ink-muted)">Extrayendo cotización, 50 métricas normalizadas, estados financieros y pares…</p>' +
-      '</div>';
+    if (forceFresh && global.FundamentaData && global.FundamentaData.invalidatePrefix) {
+      global.FundamentaData.invalidatePrefix('stock:' + state.ticker + ':');
+      global.FundamentaData.invalidatePrefix('chart:' + state.ticker + ':');
+    }
 
-    var stockUrl = '/api/stock?ticker=' + encodeURIComponent(state.ticker) + '&range=' + encodeURIComponent(state.range);
+    if (!forceFresh || !state.data) {
+      app.innerHTML =
+        '<div class="term-loading">' +
+          '<span class="eyebrow" style="justify-content:center">Cargando datos de mercado…</span>' +
+          '<h3 style="margin:6px 0">Analizando ' + esc(state.ticker) + '</h3>' +
+          '<p style="font-size:0.86rem;margin:0;color:var(--ink-muted)">Extrayendo cotización, 50 métricas normalizadas, estados financieros y pares…</p>' +
+        '</div>';
+    }
+
+    var stockUrl = '/api/stock?ticker=' + encodeURIComponent(state.ticker) + '&range=' + encodeURIComponent(state.range) + (forceFresh ? '&fresh=1&_t=' + Date.now() : '');
     var fetcher = global.FundamentaData
-      ? global.FundamentaData.fetchQueued(stockUrl, { cacheKey: 'stock:' + state.ticker + ':' + state.range })
+      ? global.FundamentaData.fetchQueued(stockUrl, { cacheKey: 'stock:' + state.ticker + ':' + state.range, bypassCache: Boolean(forceFresh) })
       : global.fetch(stockUrl).then(function (r) {
           return r.json().then(function (body) { return { ok: r.ok, status: r.status, body: body }; });
         });
@@ -480,6 +487,36 @@
       ? (q.price != null ? Number(q.price).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' pts' : 'N/D')
       : fmtPrice(q.price, cur);
 
+    // Cotización en horario extendido (Pre-Market / After-Hours) si está disponible fuera de sesión regular
+    var extHtml = '';
+    if (!isIdx) {
+      var mState = String(q.marketState || '').toUpperCase();
+      var extLabel = null, extPrice = null, extChg = null, extPct = null;
+      if ((mState === 'PRE' || mState === 'PREPRE') && q.preMarketPrice != null && isFinite(q.preMarketPrice)) {
+        extLabel = 'Pre-Market';
+        extPrice = q.preMarketPrice;
+        extChg = q.preMarketChange;
+        extPct = q.preMarketChangePct;
+      } else if (mState !== 'REGULAR' && q.postMarketPrice != null && isFinite(q.postMarketPrice)) {
+        extLabel = 'After-Hours';
+        extPrice = q.postMarketPrice;
+        extChg = q.postMarketChange;
+        extPct = q.postMarketChangePct;
+      }
+      if (extLabel && extPrice != null) {
+        var extUp = (extChg != null ? extChg : (extPct || 0)) >= 0;
+        var extChgStr = (extChg != null && isFinite(extChg))
+          ? ((extUp ? '+' : '') + extChg.toFixed(2) + (extPct != null && isFinite(extPct) ? ' (' + (extUp ? '+' : '') + extPct.toFixed(2) + '%)' : ''))
+          : (extPct != null && isFinite(extPct) ? ((extUp ? '+' : '') + extPct.toFixed(2) + '%') : '');
+        extHtml =
+          '<div class="term-ext-hours" aria-label="Cotización ' + esc(extLabel) + '">' +
+            '<span class="term-ext-tag">' + esc(extLabel) + '</span>' +
+            '<strong class="num">' + esc(fmtPrice(extPrice, cur)) + '</strong>' +
+            (extChgStr ? '<span class="num ' + (extUp ? 'term-chg-up' : 'term-chg-down') + '" style="font-size:0.8rem">' + esc(extChgStr) + '</span>' : '') +
+          '</div>';
+      }
+    }
+
     app.innerHTML =
       '<section class="term-hero">' +
         '<div class="term-hero-left" style="display:flex;gap:14px;align-items:flex-start">' +
@@ -504,7 +541,9 @@
           '<div class="' + (up ? 'term-chg-up' : 'term-chg-down') + '">' +
             (q.change != null ? ((up ? '+' : '') + q.change.toFixed(2) + ' (' + (up ? '+' : '') + (q.changePct || 0).toFixed(2) + '%) · 1D') : '') +
           '</div>' +
-          '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">' +
+          extHtml +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;justify-content:flex-end">' +
+            '<button type="button" class="btn btn-ghost btn-sm" id="term-refresh-btn" title="Actualizar cotización y datos en vivo desde el servidor">↻ Actualizar</button>' +
             '<button type="button" class="btn ' + (inWl ? 'btn-primary' : 'btn-secondary') + ' btn-sm" id="term-wl-btn">' + (inWl ? '★ En Watchlist' : '☆ Seguir') + '</button>' +
             (p.cik && !isIdx ? '<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener noreferrer" href="https://www.sec.gov/edgar/browse/?CIK=' + esc(p.cik) + '">Reportes SEC ↗</a>' : '') +
           '</div>' +
@@ -512,15 +551,25 @@
       '</section>' +
 
       '<div class="tabs" role="tablist" aria-label="Secciones de análisis">' +
-        '<button type="button" class="tab-btn' + (state.activeTab === 'resumen' ? ' active' : '') + '" role="tab" data-ttab="resumen">Resumen</button>' +
+        '<button type="button" class="tab-btn' + (state.activeTab === 'resumen' ? ' active' : '') + '" role="tab" aria-selected="' + (state.activeTab === 'resumen' ? 'true' : 'false') + '" data-ttab="resumen">Resumen</button>' +
         (isIdx ? '' :
-          '<button type="button" class="tab-btn' + (state.activeTab === 'finanzas' ? ' active' : '') + '" role="tab" data-ttab="finanzas">Finanzas</button>' +
-          '<button type="button" class="tab-btn' + (state.activeTab === 'rivales' ? ' active' : '') + '" role="tab" data-ttab="rivales">Competidores</button>' +
-          '<button type="button" class="tab-btn' + (state.activeTab === 'valuacion' ? ' active' : '') + '" role="tab" data-ttab="valuacion">Valuación</button>') +
-        '<button type="button" class="tab-btn' + (state.activeTab === 'reportes' ? ' active' : '') + '" role="tab" data-ttab="reportes">' + (isIdx ? 'Noticias' : 'Resultados y Noticias') + '</button>' +
+          '<button type="button" class="tab-btn' + (state.activeTab === 'finanzas' ? ' active' : '') + '" role="tab" aria-selected="' + (state.activeTab === 'finanzas' ? 'true' : 'false') + '" data-ttab="finanzas">Finanzas</button>' +
+          '<button type="button" class="tab-btn' + (state.activeTab === 'rivales' ? ' active' : '') + '" role="tab" aria-selected="' + (state.activeTab === 'rivales' ? 'true' : 'false') + '" data-ttab="rivales">Competidores</button>' +
+          '<button type="button" class="tab-btn' + (state.activeTab === 'valuacion' ? ' active' : '') + '" role="tab" aria-selected="' + (state.activeTab === 'valuacion' ? 'true' : 'false') + '" data-ttab="valuacion">Valuación</button>') +
+        '<button type="button" class="tab-btn' + (state.activeTab === 'reportes' ? ' active' : '') + '" role="tab" aria-selected="' + (state.activeTab === 'reportes' ? 'true' : 'false') + '" data-ttab="reportes">' + (isIdx ? 'Noticias' : 'Resultados y Noticias') + '</button>' +
       '</div>' +
 
       '<div id="term-tab-body"></div>';
+
+    // Wire Refresh button (salta caché de navegador y CDN)
+    var refBtn = document.getElementById('term-refresh-btn');
+    if (refBtn) {
+      refBtn.addEventListener('click', function () {
+        refBtn.disabled = true;
+        refBtn.textContent = '↻ Actualizando…';
+        loadTicker(p.symbol, state.range, true);
+      });
+    }
 
     // Wire Watchlist button
     var wlBtn = document.getElementById('term-wl-btn');

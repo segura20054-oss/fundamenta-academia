@@ -8,8 +8,24 @@
   'use strict';
 
   var TTL_MS = 15 * 60 * 1000; // 15 minutos
-  var PREFIX = 'fund_cache_v5:';
+  var PREFIX = 'fund_cache_v6:';
   var memCache = new Map();
+
+  function invalidatePrefix(subPrefix) {
+    var pref = String(subPrefix || '');
+    memCache.forEach(function (_v, k) {
+      if (!pref || k.indexOf(pref) === 0) memCache.delete(k);
+    });
+    try {
+      var fullPref = PREFIX + pref;
+      var toDel = [];
+      for (var i = 0; i < global.sessionStorage.length; i++) {
+        var k = global.sessionStorage.key(i);
+        if (k && k.indexOf(fullPref) === 0) toDel.push(k);
+      }
+      toDel.forEach(function (k) { global.sessionStorage.removeItem(k); });
+    } catch (e) {}
+  }
 
   /* ---------------- CACHÉ MEMORIA + SESSIONSTORAGE ---------------- */
   function getCached(key) {
@@ -207,6 +223,7 @@
   global.FundamentaData = {
     getCached: getCached,
     setCached: setCached,
+    invalidatePrefix: invalidatePrefix,
     fetchQueued: fetchQueued,
     extractRaw: extractRaw,
     safeDiv: safeDiv,
