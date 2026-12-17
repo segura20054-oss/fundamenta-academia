@@ -32,8 +32,11 @@ function mergeSeries(primary, secondary) {
   if (!secondary?.length) return primary;
   const secByYm = {};
   for (const r of secondary) secByYm[r.period.slice(0, 7)] = r;
-  return primary.map((p) => {
-    const match = secByYm[p.period.slice(0, 7)];
+  const seenYm = new Set();
+  const mergedList = primary.map((p) => {
+    const ym = p.period.slice(0, 7);
+    seenYm.add(ym);
+    const match = secByYm[ym];
     if (!match) return p;
     const merged = { ...match, ...p };
     // Conservar campos que primary no tuvo pero secondary sí
@@ -42,6 +45,15 @@ function mergeSeries(primary, secondary) {
     }
     return enrichFinancialRow(merged);
   });
+  // Incorporar periodos más recientes de secondary ausentes en primary (ej. Q4 implícito del 10-K)
+  const lastPrimaryYm = primary[primary.length - 1].period.slice(0, 7);
+  for (const s of secondary) {
+    const ym = s.period.slice(0, 7);
+    if (!seenYm.has(ym) && ym > lastPrimaryYm) {
+      mergedList.push(enrichFinancialRow({ ...s }));
+    }
+  }
+  return mergedList.sort((a, b) => a.period.localeCompare(b.period));
 }
 
 function buildLtmRow(quarterly) {
@@ -55,6 +67,7 @@ function buildLtmRow(quarterly) {
   const latestBal = last4[last4.length - 1];
   const ltm = {
     period: 'LTM',
+    latestPeriod: latestBal.period,
     source: latestBal.source || 'Cálculo LTM†',
     cash: latestBal.cash ?? null,
     cashAndSt: latestBal.cashAndSt ?? null,
@@ -114,7 +127,8 @@ export default async (req) => {
 
   const latestAnnual = annual.length ? annual[annual.length - 1] : null;
   const prevAnnual = annual.length >= 2 ? annual[annual.length - 2] : null;
-  const refRow = ltm && ltm.revenue ? ltm : latestAnnual;
+  const ltmIsCurrent = ltm && ltm.revenue && (!latestAnnual || (ltm.latestPeriod || '') >= latestAnnual.period.slice(0, 7));
+  const refRow = ltmIsCurrent ? ltm : (latestAnnual || ltm);
 
   const pr = summary?.price || {};
   const sd = summary?.summaryDetail || {};
@@ -124,6 +138,17 @@ export default async (req) => {
   const cal = summary?.calendarEvents || {};
 
   const currency = chart.currency || pr.currency || (isBmv ? 'MXN' : 'USD');
+  const finCurrency = fd.financialCurrency || currency;
+  let finToQuoteFx = 1;
+  if (finCurrency && finCurrency !== currency) {
+    const directFx = await fetchYahooChart(`${finCurrency}${currency}=X`, '5d');
+    if (directFx?.price && directFx.price > 0) {
+      finToQuoteFx = directFx.price;
+    } else {
+      const invFx = await fetchYahooChart(`${currency}${finCurrency}=X`, '5d');
+      if (invFx?.price && invFx.price > 0) finToQuoteFx = 1 / invFx.price;
+    }
+  }
   const fxToUsd = currency === 'MXN'
     ? (fxChart?.price && fxChart.price > 5 ? 1 / fxChart.price : 1 / 19.0)
     : 1;
@@ -149,7 +174,9 @@ export default async (req) => {
   const revenue = fd.totalRevenue?.raw ?? refRow?.revenue ?? latestAnnual?.revenue ?? null;
   const ebit = refRow?.operatingIncome ?? latestAnnual?.operatingIncome ?? null;
   const netIncome = refRow?.netIncome ?? latestAnnual?.netIncome ?? null;
-  const fcf = fd.freeCashflow?.raw ?? refRow?.freeCashFlow ?? latestAnnual?.freeCashFlow ?? null;
+  const fcfStatement = refRow?.freeCashFlow ?? latestAnnual?.freeCashFlow ?? null;
+  const fcfRaw = fcfStatement != null ? fcfStatement : (fd.freeCashflow?.raw ?? null);
+  const fcf = fcfRaw != null ? fcfRaw * finToQuoteFx : null;
   const netCash = (totalCash != null && totalDebt != null) ? (totalCash - Math.abs(totalDebt)) : null;
 
   const debtToCapital = (totalDebt != null && equity != null && (Math.abs(totalDebt) + equity) > 0)
@@ -306,7 +333,9 @@ export default async (req) => {
     profile,
     analystConsensus,
     currency,
-    fxToUsd
+    fxToUsd,
+    finToQuoteFx,
+    finCurrency
   });
 
   // Pares y noticias en paralelo (hasta 7 rivales sugeridos)

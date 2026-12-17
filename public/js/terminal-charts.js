@@ -822,16 +822,25 @@
     var netDebt = flat.netDebt != null ? flat.netDebt : 0;
     var isFin = Boolean(flat.isFinancial);
 
-    var defaultG = flat.expectedEpsGrowth != null && flat.expectedEpsGrowth > 0
-      ? Math.max(2, Math.min(22, Math.round(flat.expectedEpsGrowth)))
-      : Math.max(2, Math.min(20, Math.round(flat.revCagr != null ? flat.revCagr : 10)));
+    var defaultG = flat.dcfGrowth1 != null && isFinite(flat.dcfGrowth1)
+      ? flat.dcfGrowth1
+      : (flat.expectedEpsGrowth != null && flat.expectedEpsGrowth > 0
+        ? Math.max(2, Math.min(18, Number(flat.expectedEpsGrowth.toFixed(1))))
+        : Math.max(2, Math.min(18, Number((flat.revCagr != null ? flat.revCagr : 8).toFixed(1)))));
+    var defaultWacc = flat.waccDefault || (cur === 'MXN' ? 13.0 : 8.5);
+    var defaultTermG = flat.dcfTermG || (cur === 'MXN' ? 4.5 : 3.5);
+    var defaultFcf = (fcfTtm != null && fcfTtm > 0 && !isFin) ? fcfTtm : null;
+    var swsBeta = flat.swsBeta != null ? flat.swsBeta : 1.0;
+    var swsRf = flat.swsRf != null ? flat.swsRf : (cur === 'MXN' ? 8.5 : 3.8);
+    var swsErp = flat.swsErp != null ? flat.swsErp : (cur === 'MXN' ? 4.5 : 4.3);
+    var fxConverted = flat.finCurrency && flat.finCurrency !== cur && flat.finToQuoteFx && flat.finToQuoteFx !== 1;
 
     var dcf = {
-      horizon: 10, // 10 (Estándar 2 etapas estilo Simply Wall St) | 5 (Conservador)
-      fcfBase: (fcfTtm != null && fcfTtm > 0 && !isFin) ? fcfTtm : null,
+      horizon: 10, // 10 (FCFE 2 etapas estilo Simply Wall St) | 5 (Conservador)
+      fcfBase: defaultFcf,
       growth: defaultG,
-      wacc: flat.waccDefault || 9.2,
-      termG: 3.0,
+      wacc: defaultWacc,
+      termG: defaultTermG,
       editOpen: false
     };
 
@@ -844,8 +853,10 @@
       var fcfN = dcf.fcfBase;
       var yearly = [];
       for (var t = 1; t <= dcf.horizon; t++) {
-        // En horizonte 10 años: años 1–5 crecen a g; años 6–10 desaceleran linealmente hacia perpetuidad tg
-        var stepG = (dcf.horizon === 10 && t > 5) ? (g - ((g - tg) * (t - 5)) / 5) : g;
+        // En 10 años (estilo Simply Wall St): desaceleración progresiva desde Año 1 (g) hasta Año 10 (tg)
+        var stepG = dcf.horizon === 10
+          ? (g - ((g - tg) * (t - 1)) / 9)
+          : g;
         fcfN = fcfN * (1 + stepG);
         var pv = fcfN / Math.pow(1 + r, t);
         pvSum += pv;
@@ -853,7 +864,8 @@
       }
       var termVal = (fcfN * (1 + tg)) / (r - tg);
       var pvTerm = termVal / Math.pow(1 + r, dcf.horizon);
-      var eqVal = (pvSum + pvTerm) - (netDebt || 0);
+      // 10A usa FCFE puro descontado a Costo de Capital CAPM (sin restar deuda); 5A conserva ajuste de caja/deuda neta
+      var eqVal = dcf.horizon === 10 ? (pvSum + pvTerm) : ((pvSum + pvTerm) - (netDebt || 0));
       var perShare = eqVal / shares;
       if (!isFinite(perShare) || perShare <= 0) return null;
       return { fairPerShare: perShare, pvSum: pvSum, pvTerm: pvTerm, eqVal: eqVal, yearly: yearly };
@@ -862,11 +874,16 @@
     function paint() {
       var res = computeDCF();
       var formHtml = dcf.editOpen ? (
-        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;padding:12px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border);margin-bottom:14px">' +
-          '<div><label class="field-label" for="dcf-fcf-in">FCF base (en MM ' + esc(cur) + ')</label><input id="dcf-fcf-in" class="input num" type="number" step="10" value="' + (dcf.fcfBase ? (dcf.fcfBase / 1e6).toFixed(0) : '') + '" placeholder="Ej. 5000"></div>' +
-          '<div><label class="field-label" for="dcf-g-in">Crec. Etapa 1 (Años 1–5, %)</label><input id="dcf-g-in" class="input num" type="number" step="0.5" min="-5" max="35" value="' + dcf.growth + '"></div>' +
-          '<div><label class="field-label" for="dcf-wacc-in">Tasa descuento CAPM/WACC (%)</label><input id="dcf-wacc-in" class="input num" type="number" step="0.25" min="5" max="20" value="' + dcf.wacc + '"></div>' +
-          '<div><label class="field-label" for="dcf-tg-in">Crec. perpetuo (%)</label><input id="dcf-tg-in" class="input num" type="number" step="0.25" min="0" max="4.5" value="' + dcf.termG + '"></div>' +
+        '<div style="padding:12px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border);margin-bottom:14px">' +
+          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">' +
+            '<div><label class="field-label" for="dcf-fcf-in">FCF base (en MM ' + esc(cur) + ')</label><input id="dcf-fcf-in" class="input num" type="number" step="10" value="' + (dcf.fcfBase ? (dcf.fcfBase / 1e6).toFixed(0) : '') + '" placeholder="Ej. 5000"></div>' +
+            '<div><label class="field-label" for="dcf-g-in">' + (dcf.horizon === 10 ? 'Crec. inicial Año 1 (%)' : 'Crec. Años 1–5 (%)') + '</label><input id="dcf-g-in" class="input num" type="number" step="0.5" min="-5" max="35" value="' + dcf.growth + '"></div>' +
+            '<div><label class="field-label" for="dcf-wacc-in">Costo Capital CAPM (%)</label><input id="dcf-wacc-in" class="input num" type="number" step="0.1" min="5" max="20" value="' + dcf.wacc + '"></div>' +
+            '<div><label class="field-label" for="dcf-tg-in">Crec. perpetuo (%)</label><input id="dcf-tg-in" class="input num" type="number" step="0.1" min="0" max="5.5" value="' + dcf.termG + '"></div>' +
+          '</div>' +
+          '<div style="display:flex;justify-content:flex-end;margin-top:10px">' +
+            '<button type="button" class="btn btn-ghost btn-sm" id="dcf-reset-btn">Restaurar supuestos base</button>' +
+          '</div>' +
         '</div>'
       ) : '';
 
@@ -897,6 +914,10 @@
         var brLeft = Math.min(pPrice, pFair);
         var brWidth = Math.max(2, Math.abs(pFair - pPrice));
 
+        var thirdKpi = dcf.horizon === 10
+          ? '<div class="fv-kpi"><div class="fv-kpi-lbl">Costo Capital CAPM (Ke)</div><div class="fv-kpi-val num" style="font-size:1rem">' + dcf.wacc + '%</div></div>'
+          : '<div class="fv-kpi"><div class="fv-kpi-lbl">' + ((netDebt || 0) <= 0 ? '+ Caja Neta' : '− Deuda Neta') + '</div><div class="fv-kpi-val num" style="font-size:1rem">' + esc(fmtCompact(-(netDebt || 0), cur)) + '</div></div>';
+
         bodyHtml =
           '<div class="dcf-stage">' +
             '<div class="dcf-bracket-row">' +
@@ -922,16 +943,16 @@
               '<span style="color:var(--sig-amber)">Adecuado (±20%)</span>' +
               '<span style="color:var(--sig-red)">20% Sobrevalorada</span>' +
             '</div>' +
-            '<div style="font-size:0.76rem;color:var(--ink-muted);margin-top:10px">Supuestos DCF (' + dcf.horizon + ' años): FCF base ' + esc(fmtCompact(dcf.fcfBase, cur)) + ' · Crec. Años 1–5: ' + dcf.growth + '%' + (dcf.horizon === 10 ? ' (desacelera años 6–10 a ' + dcf.termG + '%)' : '') + ' · Descuento CAPM: ' + dcf.wacc + '% · Perpetuidad: ' + dcf.termG + '%.</div>' +
+            '<div style="font-size:0.76rem;color:var(--ink-muted);margin-top:10px">Supuestos FCFE (' + dcf.horizon + ' años): FCF GAAP base ' + esc(fmtCompact(dcf.fcfBase, cur)) + (fxConverted ? ' (convertido de ' + esc(flat.finCurrency) + ' a ' + esc(cur) + ')' : '') + ' · Crec. Año 1: ' + dcf.growth + '%' + (dcf.horizon === 10 ? ' → desacelera a ' + dcf.termG + '% en Año 10' : '') + ' · CAPM (Ke): ' + dcf.wacc + '% · Perpetuidad: ' + dcf.termG + '%.</div>' +
             '<details style="margin-top:10px;border-top:1px solid var(--border);padding-top:8px;font-size:0.8rem;color:var(--ink-secondary)">' +
-              '<summary style="cursor:pointer;font-weight:700;color:var(--ink)">Ver desglose del cálculo DCF (VP flujos, valor terminal y caja neta)</summary>' +
+              '<summary style="cursor:pointer;font-weight:700;color:var(--ink)">Ver desglose del cálculo DCF (VP flujos, valor terminal y CAPM)</summary>' +
               '<div class="grid grid-4" style="gap:8px;margin-top:8px">' +
                 '<div class="fv-kpi"><div class="fv-kpi-lbl">VP Flujos (Años 1–' + dcf.horizon + ')</div><div class="fv-kpi-val num" style="font-size:1rem">' + esc(fmtCompact(res.pvSum, cur)) + '</div></div>' +
                 '<div class="fv-kpi"><div class="fv-kpi-lbl">VP Valor Terminal</div><div class="fv-kpi-val num" style="font-size:1rem">' + esc(fmtCompact(res.pvTerm, cur)) + '</div></div>' +
-                '<div class="fv-kpi"><div class="fv-kpi-lbl">' + ((netDebt || 0) <= 0 ? '+ Caja Neta' : '− Deuda Neta') + '</div><div class="fv-kpi-val num" style="font-size:1rem">' + esc(fmtCompact(-(netDebt || 0), cur)) + '</div></div>' +
+                thirdKpi +
                 '<div class="fv-kpi"><div class="fv-kpi-lbl">Valor Equidad ÷ Acciones</div><div class="fv-kpi-val num" style="font-size:1rem">' + esc(fmtPrice(fair, cur)) + '</div></div>' +
               '</div>' +
-              '<p style="margin:8px 0 0;font-size:0.75rem;color:var(--ink-muted)">Nota metodológica: Fundamenta parte del FCF TTM reportado (sin estimaciones propietarias de pago). Plataformas como Simply Wall St usan proyecciones consensuadas de analistas para los años 1–3 y tasa de perpetuidad ligada al bono del Tesoro a 10 años; puedes ajustar el FCF base o la tasa en "Editar supuestos DCF" para probar escenarios.</p>' +
+              '<p style="margin:8px 0 0;font-size:0.75rem;color:var(--ink-muted)">Metodología FCFE 2 Etapas (alineada a Simply Wall St): parte del FCF GAAP real LTM (OCF − CapEx), proyecta 10 años desacelerando suavemente desde el crecimiento consenso hasta la tasa perpetua (' + dcf.termG + '%, promedio 5A del bono a 10 años), y descuenta al Costo de Capital CAPM = Rf (' + swsRf + '%) + β acotada (' + swsBeta + ') × ERP (' + swsErp + '%). Estimación cuantitativa ilustrativa, editable en "Editar supuestos DCF".</p>' +
             '</details>' +
           '</div>';
       }
@@ -940,7 +961,7 @@
         '<div class="card" style="margin-bottom:16px">' +
           '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:10px">' +
             '<div>' +
-              '<span class="concept-tag">Modelo de Flujo de Caja Descontado (DCF 2 etapas · ' + dcf.horizon + ' años)</span>' +
+              '<span class="concept-tag">Modelo FCFE 2 Etapas (' + (dcf.horizon === 10 ? '10 años · Estándar Simply Wall St' : '5 años · Conservador') + ')</span>' +
               '<h3 style="margin:4px 0 2px">Precio de la acción vs. Valor del flujo de caja futuro</h3>' +
               '<p style="font-size:0.82rem;color:var(--ink-muted);margin:0">Estimación del valor intrínseco de ' + esc(sym) + ' descontando sus flujos de caja libres proyectados.</p>' +
             '</div>' +
@@ -958,7 +979,7 @@
       host.querySelectorAll('[data-dcf-h]').forEach(function (b) {
         b.addEventListener('click', function () {
           dcf.horizon = parseInt(b.getAttribute('data-dcf-h'), 10) || 10;
-          dcf.termG = dcf.horizon === 10 ? 3.0 : 2.5;
+          dcf.termG = dcf.horizon === 10 ? defaultTermG : 2.5;
           paint();
         });
       });
@@ -966,6 +987,15 @@
       if (editBtn) editBtn.addEventListener('click', function () { dcf.editOpen = !dcf.editOpen; paint(); });
       var actBtn = host.querySelector('#dcf-activate-manual');
       if (actBtn) actBtn.addEventListener('click', function () { dcf.editOpen = true; paint(); });
+      var rstBtn = host.querySelector('#dcf-reset-btn');
+      if (rstBtn) rstBtn.addEventListener('click', function () {
+        dcf.horizon = 10;
+        dcf.fcfBase = defaultFcf;
+        dcf.growth = defaultG;
+        dcf.wacc = defaultWacc;
+        dcf.termG = defaultTermG;
+        paint();
+      });
 
       ['dcf-fcf-in', 'dcf-g-in', 'dcf-wacc-in', 'dcf-tg-in'].forEach(function (id) {
         var el = host.querySelector('#' + id);
@@ -978,7 +1008,7 @@
           if (isFinite(vFcf) && vFcf > 0) dcf.fcfBase = vFcf * 1e6;
           if (isFinite(vG)) dcf.growth = Math.max(-5, Math.min(35, vG));
           if (isFinite(vW)) dcf.wacc = Math.max(5, Math.min(20, vW));
-          if (isFinite(vT)) dcf.termG = Math.max(0, Math.min(4.5, vT));
+          if (isFinite(vT)) dcf.termG = Math.max(0, Math.min(5.5, vT));
           paint();
         });
       });

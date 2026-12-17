@@ -8,7 +8,7 @@
   'use strict';
 
   var TTL_MS = 15 * 60 * 1000; // 15 minutos
-  var PREFIX = 'fund_cache_v3:';
+  var PREFIX = 'fund_cache_v4:';
   var memCache = new Map();
 
   /* ---------------- CACHÉ MEMORIA + SESSIONSTORAGE ---------------- */

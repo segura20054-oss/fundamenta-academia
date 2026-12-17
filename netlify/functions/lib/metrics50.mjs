@@ -154,18 +154,23 @@ export function build50Metrics({
   profile = {},
   analystConsensus = null,
   currency = 'USD',
-  fxToUsd = 1
+  fxToUsd = 1,
+  finToQuoteFx = 1,
+  finCurrency = null
 }) {
   const pr = summary?.price || {};
   const sd = summary?.summaryDetail || {};
   const ks = summary?.defaultKeyStatistics || {};
   const fd = summary?.financialData || {};
   const fm = finnhubMetric || {};
+  const fx = (finToQuoteFx && Number.isFinite(finToQuoteFx) && finToQuoteFx > 0) ? finToQuoteFx : 1;
+  const toQuote = (v) => (v == null || !Number.isFinite(v) ? null : v * fx);
 
   const annual = financials?.annual || [];
   const latestA = annual.length ? annual[annual.length - 1] : null;
   const prevA = annual.length >= 2 ? annual[annual.length - 2] : null;
-  const ref = financials?.ltm?.revenue ? financials.ltm : latestA;
+  const ltmCur = financials?.ltm?.revenue && (!latestA || (financials.ltm.latestPeriod || '') >= latestA.period.slice(0, 7));
+  const ref = ltmCur ? financials.ltm : (latestA || financials?.ltm);
 
   const isFin = isFinancialSector(profile.sector, profile.industry);
   const price = extractRaw(quote.price ?? pr.regularMarketPrice);
@@ -174,32 +179,34 @@ export function build50Metrics({
   const fmMcap = extractRaw(fm.marketCapitalization);
   const marketCap = extractRaw(quote.marketCap ?? pr.marketCap ?? sd.marketCap)
     ?? (fmMcap != null ? fmMcap * 1e6 : null);
-  const totalDebt = extractRaw(fd.totalDebt) ?? extractRaw(ref?.totalDebt ?? latestA?.totalDebt);
-  const totalCash = extractRaw(fd.totalCash) ?? extractRaw(ref?.cashAndSt ?? ref?.cash ?? latestA?.cashAndSt ?? latestA?.cash);
+  const totalDebt = toQuote(extractRaw(fd.totalDebt) ?? extractRaw(ref?.totalDebt ?? latestA?.totalDebt));
+  const totalCash = toQuote(extractRaw(fd.totalCash) ?? extractRaw(ref?.cashAndSt ?? ref?.cash ?? latestA?.cashAndSt ?? latestA?.cash));
   const netDebt = (totalDebt != null && totalCash != null) ? (Math.abs(totalDebt) - totalCash) : null;
   const ev = extractRaw(ks.enterpriseValue)
     ?? (marketCap != null && netDebt != null ? marketCap + netDebt : null);
 
-  const revenue = extractRaw(fd.totalRevenue) ?? extractRaw(ref?.revenue ?? latestA?.revenue);
-  const ebit = extractRaw(ref?.operatingIncome ?? latestA?.operatingIncome);
-  const da = extractRaw(ref?.da ?? latestA?.da);
-  const ebitda = extractRaw(fd.ebitda)
-    ?? extractRaw(ref?.ebitda ?? latestA?.ebitda)
+  const revenue = toQuote(extractRaw(fd.totalRevenue) ?? extractRaw(ref?.revenue ?? latestA?.revenue));
+  const ebit = toQuote(extractRaw(ref?.operatingIncome ?? latestA?.operatingIncome));
+  const da = toQuote(extractRaw(ref?.da ?? latestA?.da));
+  const ebitda = toQuote(extractRaw(fd.ebitda)
+    ?? extractRaw(ref?.ebitda ?? latestA?.ebitda))
     ?? (ebit != null && da != null ? ebit + Math.abs(da) : null);
-  const netIncome = extractRaw(ref?.netIncome ?? latestA?.netIncome);
-  const ocf = extractRaw(fd.operatingCashflow) ?? extractRaw(ref?.operatingCashFlow ?? latestA?.operatingCashFlow);
-  const capexRaw = extractRaw(ref?.capex ?? latestA?.capex);
+  const netIncome = toQuote(extractRaw(ref?.netIncome ?? latestA?.netIncome));
+  const ocf = toQuote(extractRaw(ref?.operatingCashFlow ?? latestA?.operatingCashFlow) ?? extractRaw(fd.operatingCashflow));
+  const capexRaw = toQuote(extractRaw(ref?.capex ?? latestA?.capex));
   const capexAbs = capexRaw != null ? Math.abs(capexRaw) : null;
-  const fcf = extractRaw(fd.freeCashflow)
-    ?? extractRaw(ref?.freeCashFlow ?? latestA?.freeCashFlow)
-    ?? (ocf != null && capexAbs != null ? ocf - capexAbs : null);
+  // Priorizar FCF GAAP real de estados financieros (OCF - CapEx LTM/anual) antes de fd.freeCashflow de Yahoo
+  const fcfStmt = toQuote(extractRaw(ref?.freeCashFlow ?? latestA?.freeCashFlow));
+  const fcf = fcfStmt
+    ?? (ocf != null && capexAbs != null ? ocf - capexAbs : null)
+    ?? toQuote(extractRaw(fd.freeCashflow));
 
-  const equity = extractRaw(ref?.stockholdersEquity ?? latestA?.stockholdersEquity);
-  const totalAssets = extractRaw(ref?.totalAssets ?? latestA?.totalAssets);
-  const totalLiabilities = extractRaw(ref?.totalLiabilities ?? latestA?.totalLiabilities);
-  const currentAssets = extractRaw(ref?.currentAssets ?? latestA?.currentAssets);
-  const currentLiabilities = extractRaw(ref?.currentLiabilities ?? latestA?.currentLiabilities);
-  const retainedEarnings = extractRaw(ref?.retainedEarnings ?? latestA?.retainedEarnings);
+  const equity = toQuote(extractRaw(ref?.stockholdersEquity ?? latestA?.stockholdersEquity));
+  const totalAssets = toQuote(extractRaw(ref?.totalAssets ?? latestA?.totalAssets));
+  const totalLiabilities = toQuote(extractRaw(ref?.totalLiabilities ?? latestA?.totalLiabilities));
+  const currentAssets = toQuote(extractRaw(ref?.currentAssets ?? latestA?.currentAssets));
+  const currentLiabilities = toQuote(extractRaw(ref?.currentLiabilities ?? latestA?.currentLiabilities));
+  const retainedEarnings = toQuote(extractRaw(ref?.retainedEarnings ?? latestA?.retainedEarnings));
   const workingCapital = (currentAssets != null && currentLiabilities != null) ? (currentAssets - currentLiabilities) : null;
 
   const epsTtm = extractRaw(quote.epsTtm ?? ks.trailingEps) ?? extractRaw(ref?.epsDiluted ?? latestA?.epsDiluted);
@@ -438,11 +445,30 @@ export function build50Metrics({
   // Mapa plano de valores normalizados clave para otros módulos (DCF, Rivales, 13F señales)
   const flat = {};
   categories.forEach((cat) => cat.metrics.forEach((m) => { flat[m.key] = m.raw; }));
-  // CAPM institucional (ajuste Blume sobre Beta acotada [0.8, 1.9], Rf 3.8%, ERP 4.6%)
-  const clampedBeta = beta != null && Number.isFinite(beta) ? Math.max(0.8, Math.min(1.9, beta)) : 1.0;
-  const blumeBeta = 0.67 * clampedBeta + 0.33;
-  flat.waccDefault = Number(Math.max(7.0, Math.min(11.8, 3.8 + blumeBeta * 4.6)).toFixed(2));
-  flat.blumeBeta = Number(blumeBeta.toFixed(2));
+  // Costo de Capital CAPM estilo Simply Wall St: Beta acotada [0.8, 2.0], Rf bono 10A (3.8% USD / 8.5% MXN), ERP 4.3%
+  const swsBeta = beta != null && Number.isFinite(beta) ? Math.max(0.8, Math.min(2.0, beta)) : 1.0;
+  const isMxn = currency === 'MXN';
+  const rf = isMxn ? 8.5 : 3.8;
+  const erp = isMxn ? 4.5 : 4.3;
+  flat.swsBeta = Number(swsBeta.toFixed(2));
+  flat.swsRf = rf;
+  flat.swsErp = erp;
+  flat.waccDefault = Number((rf + swsBeta * erp).toFixed(2));
+  flat.dcfTermG = isMxn ? 4.5 : 3.5;
+
+  // Crecimiento consenso inicial Año 1 (mezcla 50/50 ingresos + BPA +1y acotado [2%, 18%], estilo Simply Wall St)
+  const gRevFwd = yahooDecToPct(nextTrend?.revenueEstimate?.growth);
+  const gEpsFwd = expectedEpsGrowth;
+  let gBlend = null;
+  if (gRevFwd != null && gEpsFwd != null) {
+    const epsBounded = Math.max(gRevFwd - 15, Math.min(gRevFwd + 15, gEpsFwd));
+    gBlend = 0.5 * gRevFwd + 0.5 * epsBounded;
+  } else {
+    gBlend = gRevFwd ?? gEpsFwd ?? revCagr ?? 8;
+  }
+  flat.dcfGrowth1 = Number(Math.max(2, Math.min(18, gBlend)).toFixed(1));
+  flat.finCurrency = finCurrency || currency;
+  flat.finToQuoteFx = Number(fx.toFixed(6));
   flat.isFinancial = isFin;
   flat.piotroskiDetail = piotroski;
   flat.cccDetail = ccc;
