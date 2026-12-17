@@ -25,6 +25,7 @@ import {
   buildFundamentaTables,
   buildSankeyData
 } from './lib/analytics.mjs';
+import { build50Metrics } from './lib/metrics50.mjs';
 
 function mergeSeries(primary, secondary) {
   if (!primary?.length) return secondary || [];
@@ -85,8 +86,9 @@ export default async (req) => {
   const isBmv = ticker.endsWith('.MX');
 
   // Consultas principales en paralelo para máxima velocidad
-  const [chart, summary, yTs, secData, finnhub, fmpSeg, fxChart] = await Promise.all([
+  const [chart, chart2y, summary, yTs, secData, finnhub, fmpSeg, fxChart] = await Promise.all([
     fetchYahooChart(ticker, range),
+    range === '2y' ? Promise.resolve(null) : fetchYahooChart(ticker, '2y'),
     fetchYahooSummary(ticker),
     fetchYahooTimeseries(ticker),
     isBmv ? Promise.resolve(null) : fetchSecEdgarFinancials(ticker),
@@ -296,10 +298,21 @@ export default async (req) => {
     };
   }
 
-  // Pares y noticias en paralelo
+  const metrics50 = build50Metrics({
+    summary,
+    finnhubMetric: finnhub?.metric,
+    financials: { annual, quarterly, ltm },
+    quote,
+    profile,
+    analystConsensus,
+    currency,
+    fxToUsd
+  });
+
+  // Pares y noticias en paralelo (hasta 7 rivales sugeridos)
   const peerSymbols = finnhub?.peers?.length
-    ? finnhub.peers.slice(0, 4)
-    : (CURATED_PEERS[ticker] || []);
+    ? finnhub.peers.slice(0, 6)
+    : (CURATED_PEERS[ticker] || []).slice(0, 6);
   const [peers, news] = await Promise.all([
     peerSymbols.length ? fetchPeerSnapshots(peerSymbols) : Promise.resolve([]),
     finnhub?.news?.length ? Promise.resolve(finnhub.news) : fetchYahooNewsFallback(ticker, profile.name)
@@ -309,6 +322,9 @@ export default async (req) => {
   if (secData?.annual?.length) sourcesUsed.push('SEC EDGAR ✔');
   if (finnhub) sourcesUsed.push('Finnhub');
   if (fmpSeg && (fmpSeg.product?.length || fmpSeg.geographic?.length)) sourcesUsed.push('FMP Segmentos');
+
+  const hist2ySrc = (range === '2y' ? chart : chart2y) || chart;
+  const priceHistory2y = (hist2ySrc?.points || []).map((pt) => ({ d: pt.date, c: pt.close }));
 
   const payload = {
     fetchedAt: new Date().toISOString(),
@@ -320,11 +336,13 @@ export default async (req) => {
     profile,
     quote,
     metrics,
+    metrics50,
     tables,
     sankey,
     segments: fmpSeg || { product: [], geographic: [] },
     financials: { annual, quarterly, ltm },
     chart: chartPayload,
+    priceHistory2y,
     earningsHistory,
     analystConsensus,
     peers,

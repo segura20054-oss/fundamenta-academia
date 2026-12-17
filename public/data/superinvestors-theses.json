@@ -1,0 +1,142 @@
+{
+  "disclaimer": "Las tesis resumidas reflejan marcos públicos conocidos de cada gestor y son estrictamente analíticas/informativas. Los datos de tenencias provienen directamente del Form 13F-HR oficial ante la SEC.",
+  "funds": {
+    "0001067983": {
+      "name": "Berkshire Hathaway",
+      "manager": "Greg Abel (CEO desde 2026) · Legado Warren Buffett",
+      "philosophy": "Adquirir negocios con ventajas competitivas duraderas (moat), retornos elevados sobre capital, flujos de caja predecibles y equipos directivos disciplinados, manteniéndolos durante décadas.",
+      "criteria": ["ROIC / ROE sostenido >15%", "Poder de fijación de precios y marca global", "Balance conservador y alta generación de FCF", "Recompras y dividendos crecientes"],
+      "holdings": {
+        "AAPL": "Ecosistema de hardware y servicios con altísima retención de clientes, márgenes operativos >30% y programa masivo de recompra de acciones.",
+        "AXP": "Red cerrada de pagos con clientes de alto ingreso, efecto red difícil de replicar y resiliencia en márgenes frente a inflación.",
+        "BAC": "Escala líder en depósitos de bajo costo en EE. UU., apalancamiento operativo ante tasas normalizadas y valoración moderada frente a valor en libros.",
+        "KO": "Distribución mundial sin rival, demanda defensiva inelástica y décadas de dividendos crecientes sobre una base de activos ligera.",
+        "CVX": "Disciplina de capital en energía integrada, flujo de caja libre sólido y cobertura natural contra presiones inflacionarias.",
+        "OXY": "Activos de bajo costo en la cuenca Pérmica y respaldo estratégico a la reducción de deuda y captura de carbono.",
+        "MCO": "Duopolio de facto en calificaciones crediticias con peaje sobre emisión global de deuda y altísima conversión de caja.",
+        "CB": "Aseguradora comercial con suscripción disciplinada, float creciente y retornos superiores al promedio de la industria."
+      }
+    },
+    "0001336528": {
+      "name": "Pershing Square Capital",
+      "manager": "Bill Ackman",
+      "philosophy": "Cartera ultra-concentrada (8–12 empresas) en negocios simples, predecibles y generadores de caja con barreras de entrada, combinando análisis fundamental profundo con catalizadores operativos.",
+      "criteria": ["Negocios predecibles tipo franquicia o peaje", "Alta conversión de FCF", "Oportunidad de mejora operativa o re-rating", "Baja amenaza de disrupción tecnológica"],
+      "holdings": {
+        "GOOGL": "Dominio en búsqueda y nube a un múltiplo razonable frente a pares tecnológicos, con potencial de monetización de IA sobre su escala global.",
+        "HLT": "Modelo asset-light de franquicias hoteleras con crecimiento neto de habitaciones de alta rentabilidad y fuerte recompra de acciones.",
+        "QSR": "Sistema global de franquicias (Burger King, Tim Hortons, Popeyes) con regalías recurrentes y margen de recuperación operativa.",
+        "CMG": "Economía unitaria sobresaliente en restaurantes de servicio rápido, expansión de tiendas propias sin deuda financiera y poder de precios.",
+        "BN": "Gestor global de activos reales e infraestructura cotizando con descuento frente a la suma de sus partes.",
+        "UBER": "Líder global en movilidad y entregas con apalancamiento operativo creciente y fuerte expansión de flujo de caja libre.",
+        "CP": "Red ferroviaria norteamericana única conectando Canadá, EE. UU. y México con barreras de entrada físicas irrepetibles."
+      }
+    },
+    "0001656456": {
+      "name": "Appaloosa Management",
+      "manager": "David Tepper",
+      "philosophy": "Inversión oportunista que combina lectura macroeconómica (tasas, liquidez, estímulos) con valor relativo en tecnología, energía y mercados internacionales con descuento extremo.",
+      "criteria": ["Catalizadores macro y de liquidez", "Descuentos fuertes frente a pares globales", "Apalancamiento operativo en ciclos de recuperación", "Flexibilidad entre mega-caps EE. UU. y China"],
+      "holdings": {
+        "BABA": "Valoración comprimida frente a su caja neta y flujo de caja libre, apostando por estímulos económicos y recompras agresivas.",
+        "AMZN": "Expansión de márgenes en AWS y publicidad digital con aceleración de flujo de caja libre.",
+        "MSFT": "Infraestructura crítica empresarial e IA en la nube con ingresos recurrentes.",
+        "META": "Escala publicitaria global con mejoras en eficiencia operativa y valoración atractiva frente a crecimiento.",
+        "NVDA": "Liderazgo dominante en infraestructura de cómputo para centros de datos de inteligencia artificial.",
+        "PDD": "Crecimiento acelerado en comercio electrónico internacional con estructura de costos ultraligera."
+      }
+    },
+    "0001649339": {
+      "name": "Scion Asset Management",
+      "manager": "Michael Burry",
+      "philosophy": "Enfoque contrarian y de valor profundo buscando activos castigados por el consenso, divergencias extremas de valoración y coberturas tácticas mediante opciones (PUT/CALL).",
+      "criteria": ["Múltiplos de valoración muy deprimidos", "Activos fuera del consenso de Wall Street", "Catalizadores asimétricos o coberturas con opciones", "Alta rotación táctica según ciclo"],
+      "holdings": {
+        "BABA": "Apuesta contrarian por múltiplos de un dígito sobre flujo libre y programa masivo de recompras en comercio electrónico chino.",
+        "JD": "Logística propia y balance sólido cotizando cerca de múltiplos mínimos históricos.",
+        "BIDU": "Descuento profundo frente a su caja neta y activos de IA / conducción autónoma.",
+        "MOH": "Aseguradora enfocada en programas gubernamentales con disciplina de costos y alto retorno sobre capital."
+      }
+    },
+    "0001709323": {
+      "name": "Himalaya Capital",
+      "manager": "Li Lu",
+      "philosophy": "Inversión en valor de muy largo plazo inspirada en Charlie Munger y Benjamin Graham, enfocada en negocios extraordinarios en EE. UU. y Asia comprados con margen de seguridad.",
+      "criteria": ["Horizonte multianual con bajísima rotación", "Entendimiento profundo del sector y dirección", "Economías de escala duraderas", "Valoración atractiva al momento de entrada"],
+      "holdings": {
+        "BAC": "Franquicia bancaria de gran escala en EE. UU. con retornos consistentes y gestión prudente del riesgo.",
+        "GOOGL": "Ventaja competitiva estructural en distribución digital, YouTube y computación en la nube.",
+        "BRK-B": "Conglomerado diversificado con fortaleza de balance excepcional y asignación racional de capital.",
+        "EWBC": "Banco puente líder entre EE. UU. y la comunidad empresarial asiática, con altos retornos sobre activos.",
+        "OXY": "Exposición a activos energéticos de bajo costo y disciplina de retorno al accionista."
+      }
+    },
+    "0001061768": {
+      "name": "Baupost Group",
+      "manager": "Seth Klarman",
+      "philosophy": "Preservación de capital ante todo y búsqueda paciente de margen de seguridad en valor infravalorado, escisiones (spin-offs), situaciones complejas y deuda en estrés.",
+      "criteria": ["Margen de seguridad tangible en activos o caja", "Catalizadores corporativos (spin-offs, reestructuras)", "Baja correlación con modas del mercado", "Disciplina estricta de precio de entrada"],
+      "holdings": {
+        "GOOGL": "Generación de caja masiva y múltiplos razonables ofreciendo margen de seguridad dentro de mega-caps tecnológicas.",
+        "WTW": "Correduría de seguros con ingresos recurrentes por comisiones y expansión progresiva de márgenes.",
+        "CRH": "Líder en materiales de construcción beneficiado por el cambio de listado a EE. UU. y gasto en infraestructura.",
+        "LBTYK": "Activos de telecomunicaciones europeos cotizando con fuerte descuento sobre el valor de sus participaciones."
+      }
+    },
+    "0001569205": {
+      "name": "Fundsmith",
+      "manager": "Terry Smith",
+      "philosophy": "Regla en tres pasos: comprar buenas compañías (alto ROCE, márgenes brutos elevados, baja intensidad de capital), no pagar de más y no hacer nada (muy baja rotación).",
+      "criteria": ["ROCE consistentemente superior a 20%", "Ingresos recurrentes de consumo, salud o software", "Alta conversión de utilidad en FCF", "Sin bancos ni industrias altamente cíclicas"],
+      "holdings": {
+        "MSFT": "Software empresarial indispensable con ingresos recurrentes y altísimo retorno sobre capital empleado.",
+        "META": "Red social global con márgenes operativos superiores y potente conversión a flujo de caja libre.",
+        "SYK": "Dispositivos médicos y ortopedia con demanda estructural envejecida y altos costos de cambio.",
+        "NVO": "Liderazgo global en tratamientos metabólicos con retornos excepcionales sobre capital.",
+        "PM": "Transición hacia productos libres de humo con márgenes elevados y flujo de caja predecible.",
+        "V": "Infraestructura global de pagos con márgenes operativos >60% y barreras de red.",
+        "ADP": "Procesamiento de nómina con contratos recurrentes y retención superior al 90%."
+      }
+    },
+    "0001040273": {
+      "name": "Third Point",
+      "manager": "Dan Loeb",
+      "philosophy": "Inversión orientada a eventos (event-driven) y activismo constructivo, combinando empresas de calidad con catalizadores de gobernanza, desinversiones o re-rating tecnológico.",
+      "criteria": ["Catalizadores corporativos identificables", "Potencial de mejora en asignación de capital", "Aceleración de crecimiento o cambio de ciclo", "Gestión activa del riesgo en cartera"],
+      "holdings": {
+        "PG&E": "Normalización operativa y regulatoria en servicios públicos de California con visibilidad de crecimiento en base tarifaria.",
+        "PCG": "Normalización operativa y regulatoria en servicios públicos de California con visibilidad de crecimiento en base tarifaria.",
+        "AMZN": "Aceleración de rentabilidad en comercio minorista y liderazgo en servicios cloud e IA.",
+        "MSFT": "Posicionamiento estratégico en IA generativa corporativa sobre su base instalada global.",
+        "TSM": "Fundición líder mundial de semiconductores avanzados sin sustituto viable a corto plazo.",
+        "DHR": "Plataforma de ciencias de la vida con ingresos recurrentes en consumibles de laboratorio."
+      }
+    },
+    "0001536411": {
+      "name": "Duquesne Family Office",
+      "manager": "Stanley Druckenmiller",
+      "philosophy": "Enfoque macro top-down acoplado a análisis de tendencias estructurales de crecimiento (IA, biotecnología, energía y manufactura), concentrando capital en convicciones asimétricas.",
+      "criteria": ["Vientos de cola macro y sectoriales claros", "Aceleración en revisiones de utilidades", "Liderazgo competitivo en tendencias seculares", "Disciplina rápida para recortar pérdidas"],
+      "holdings": {
+        "NTRA": "Crecimiento acelerado en pruebas genéticas y oncología molecular con fuerte mejora en márgenes brutos.",
+        "CPNG": "Dominio logístico en comercio electrónico en Corea del Sur con expansión sostenida de rentabilidad.",
+        "COHR": "Infraestructura óptica crítica para centros de datos de alta velocidad e IA.",
+        "WWD": "Exposición al ciclo alcista aeroespacial y sistemas industriales de control.",
+        "TSM": "Beneficiario directo del despliegue global de semiconductores de inteligencia artificial.",
+        "TEVA": "Cambio de tendencia hacia fármacos innovadores y desapalancamiento financiero progresivo."
+      }
+    },
+    "0000949509": {
+      "name": "Oaktree Capital Management",
+      "manager": "Howard Marks",
+      "philosophy": "Control riguroso del riesgo, conciencia del ciclo económico y búsqueda de valor en activos infravalorados, crédito estructurado, transporte marítimo y reestructuraciones.",
+      "criteria": ["Asimetría: limitar caídas antes que perseguir euforia", "Lectura del péndulo del ciclo de crédito", "Activos reales o emisoras post-reestructuración", "Descuento frente al valor de activos netos"],
+      "holdings": {
+        "TRMD": "Generación de caja elevada en transporte marítimo de productos refinados con disciplina de dividendos.",
+        "EXE": "Productor líder de gas natural norteamericano con escala y balance fortalecido.",
+        "GTX": "Proveedor automotriz de turbocompresores con alto flujo libre surgido de reestructuración.",
+        "TFPM": "Regalías de metales preciosos con márgenes estructuralmente altos y bajo riesgo operativo."
+      }
+    }
+  }
+}

@@ -12,6 +12,7 @@
     { href: 'mapa.html', label: 'Mapa', id: 'mapa' },
     { href: 'watchlist.html', label: 'Watchlist', id: 'watchlist' },
     { href: 'comparador.html', label: 'Comparador', id: 'comparador' },
+    { href: 'smart-money.html', label: '13F Smart Money', id: 'smartmoney' },
     { href: 'academia.html', label: 'Academia', id: 'academia', isAcademyRoot: true }
   ];
 
@@ -290,6 +291,7 @@
               '<li><a href="mapa.html">Mapa de Mercado (S&amp;P 500, Nasdaq 100, BMV, Mundo)</a></li>' +
               '<li><a href="watchlist.html">Watchlist y Calendario de Resultados</a></li>' +
               '<li><a href="comparador.html">Comparador Multi-Empresa</a></li>' +
+              '<li><a href="smart-money.html">13F — Smart Money (Top 10 Fondos)</a></li>' +
             '</ul>' +
           '</div>' +
           '<div>' +

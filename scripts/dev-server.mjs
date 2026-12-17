@@ -47,7 +47,9 @@ const apiRoutes = {
   '/api/watchlist': () => import('../netlify/functions/watchlist.mjs'),
   '/api/calendar': () => import('../netlify/functions/calendar.mjs'),
   '/api/compare': () => import('../netlify/functions/compare.mjs'),
-  '/api/directory': () => import('../netlify/functions/directory.mjs')
+  '/api/directory': () => import('../netlify/functions/directory.mjs'),
+  '/api/peers': () => import('../netlify/functions/peers.mjs'),
+  '/api/sec-13f': () => import('../netlify/functions/sec-13f.mjs')
 };
 
 const server = http.createServer(async (req, res) => {

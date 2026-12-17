@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>13F Smart Money — Top 10 Fondos Institucionales · Fundamenta</title>
+  <meta name="description" content="Seguimiento oficial SEC EDGAR Form 13F-HR de los 10 superinversores más influyentes: Berkshire Hathaway, Pershing Square, Scion, Appaloosa, Himalaya, Baupost, Fundsmith, Third Point, Duquesne y Oaktree.">
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/terminal.css">
+</head>
+<body data-page="smartmoney">
+  <div id="site-header-mount"></div>
+
+  <main id="main-content" class="container section" style="padding-top:22px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+      <div>
+        <span class="eyebrow" style="margin-bottom:4px">SEC EDGAR · Form 13F-HR Oficial</span>
+        <h1 style="margin:0 0 4px">13F — Smart Money</h1>
+        <p style="margin:0;font-size:0.9rem;color:var(--ink-muted)">Portafolios, compras nuevas, salidas y radar trimestral de los 10 fondos institucionales más seguidos del mercado.</p>
+      </div>
+      <div id="sm-meta" class="snapshot-tag">Cargando reportes SEC…</div>
+    </div>
+
+    <!-- 2 SUB-PESTAÑAS PRINCIPALES -->
+    <div class="tabs" role="tablist" aria-label="Secciones 13F Smart Money">
+      <button type="button" class="tab-btn active" role="tab" data-sm-tab="portfolios">Portafolios de los 10 Fondos</button>
+      <button type="button" class="tab-btn" role="tab" data-sm-tab="radar">Noticias, Anuncios y Radar 13F</button>
+    </div>
+
+    <div id="sm-app" aria-live="polite"></div>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="js/state.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/data-normalizer.js"></script>
+  <script src="js/smart-money.js"></script>
+</body>
+</html>

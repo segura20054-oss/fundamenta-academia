@@ -78,7 +78,12 @@
     ],
     sankeyYearIdx: -1,
     sankeyMode: 'usd', // 'usd' | 'pct'
-    valScenario: 'base'
+    valScenario: 'base',
+    m50Cat: 'valoracion',
+    rivalView: 'bar', // 'bar' | 'table' | 'scatter'
+    rivalMetric: 'peTrailing',
+    customPeers: null,
+    sp500Open: false
   };
 
   function esc(s) {
@@ -372,6 +377,7 @@
     state.ticker = String(ticker || 'AAPL').trim().toUpperCase();
     state.range = range || state.range || '1y';
     state.measure = null;
+    state.customPeers = null;
     updateUrlTicker(state.ticker);
     highlightActiveChip();
 
@@ -384,13 +390,17 @@
       '<div class="term-loading">' +
         '<span class="eyebrow" style="justify-content:center">Cargando datos de mercado…</span>' +
         '<h3 style="margin:6px 0">Analizando ' + esc(state.ticker) + '</h3>' +
-        '<p style="font-size:0.86rem;margin:0;color:var(--ink-muted)">Extrayendo cotización, estados financieros, semáforos, pares y noticias…</p>' +
+        '<p style="font-size:0.86rem;margin:0;color:var(--ink-muted)">Extrayendo cotización, 50 métricas normalizadas, estados financieros y pares…</p>' +
       '</div>';
 
-    global.fetch('/api/stock?ticker=' + encodeURIComponent(state.ticker) + '&range=' + encodeURIComponent(state.range))
-      .then(function (r) {
-        return r.json().then(function (body) { return { ok: r.ok, status: r.status, body: body }; });
-      })
+    var stockUrl = '/api/stock?ticker=' + encodeURIComponent(state.ticker) + '&range=' + encodeURIComponent(state.range);
+    var fetcher = global.FundamentaData
+      ? global.FundamentaData.fetchQueued(stockUrl, { cacheKey: 'stock:' + state.ticker + ':' + state.range })
+      : global.fetch(stockUrl).then(function (r) {
+          return r.json().then(function (body) { return { ok: r.ok, status: r.status, body: body }; });
+        });
+
+    fetcher
       .then(function (res) {
         if (!res.ok) {
           app.innerHTML =
@@ -404,10 +414,34 @@
         state.data = res.body;
         state.sankeyYearIdx = (res.body.sankey && res.body.sankey.length) ? (res.body.sankey.length - 1) : 0;
         renderTerminal();
+        load13FPresence(res.body.profile.symbol);
       })
       .catch(function (err) {
         renderOfflineNotice(app, err && err.message);
       });
+  }
+
+  function load13FPresence(symbol) {
+    if (!symbol || isIndexSymbol(symbol) || symbol.indexOf('.') >= 0 || global.location.protocol === 'file:') return;
+    var url = '/api/sec-13f?mode=ticker&symbol=' + encodeURIComponent(symbol);
+    var req = global.FundamentaData
+      ? global.FundamentaData.fetchQueued(url, { cacheKey: '13f:ticker:' + symbol })
+      : global.fetch(url).then(function (r) { return r.json().then(function (b) { return { ok: r.ok, body: b }; }); });
+    req.then(function (res) {
+      if (!res.ok || !res.body || !res.body.matches || !res.body.matches.length) return;
+      if (state.ticker !== symbol) return;
+      var slot = document.getElementById('term-13f-presence');
+      if (!slot) return;
+      var list = res.body.matches;
+      slot.hidden = false;
+      slot.innerHTML =
+        '<span class="sig sig-blue" style="font-size:0.7rem">13F Smart Money</span>' +
+        '<span>En cartera de: ' + list.slice(0, 4).map(function (m) {
+          var instTag = m.instrument !== 'SH' ? (' · ' + m.instrument) : '';
+          return '<a href="smart-money.html?cik=' + encodeURIComponent(m.cik) + '" style="font-weight:700;text-decoration:none">' + esc(m.short) + '</a> <span class="num" style="color:var(--ink-muted)">(' + m.portfolioPct.toFixed(1) + '%' + instTag + ')</span>';
+        }).join(' · ') + (list.length > 4 ? (' y ' + (list.length - 4) + ' más') : '') + '</span>' +
+        '<a href="smart-money.html?cik=' + encodeURIComponent(list[0].cik) + '" style="margin-left:auto;font-weight:700;font-size:0.78rem">Ver 13F →</a>';
+    }).catch(function () {});
   }
 
   function renderOfflineNotice(app, detail) {
@@ -462,6 +496,7 @@
               '<span>Actualizado: ' + esc(fetchDate) + '</span>' +
               (p.nextEarningsDate && !isIdx ? '<span>Próx. resultados: <strong>' + esc(p.nextEarningsDate) + '</strong></span>' : '') +
             '</div>' +
+            '<div id="term-13f-presence" class="sm-presence-strip" hidden></div>' +
           '</div>' +
         '</div>' +
         '<div class="term-hero-right">' +
@@ -600,12 +635,8 @@
         '</div>'
       ) : '') +
 
-      /* LAS 3 TABLAS DE FUNDAMENTA */
-      renderFundTable('Tabla 1 · Valuación, escala y salud financiera', 'Semáforos de referencia', t.table1) +
-      '<div class="grid grid-2" style="align-items:start">' +
-        renderFundTable('Tabla 2 · Rentabilidad', 'Eficiencia del negocio', t.table2) +
-        renderFundTable('Tabla 3 · Crecimiento y proyecciones', 'Expansión histórica y consenso', t.table3) +
-      '</div>' +
+      /* CATÁLOGO EXACTO DE 50 MÉTRICAS NORMALIZADAS EN 7 CATEGORÍAS */
+      renderMetrics50Card(d.metrics50) +
 
       /* PERFIL DE LA EMPRESA (¿QUIÉN ES?) */
       '<div class="card" style="margin-top:14px">' +
@@ -657,7 +688,53 @@
       });
     }
 
+    host.querySelectorAll('[data-m50-cat]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.m50Cat = b.getAttribute('data-m50-cat');
+        renderResumenTab(host);
+      });
+    });
+
     paintPriceSVG();
+  }
+
+  function renderMetrics50Card(m50) {
+    if (!m50 || !m50.categories || !m50.categories.length) return '';
+    var cats = m50.categories;
+    var active = state.m50Cat || 'valoracion';
+    var visibleCats = active === 'all' ? cats : cats.filter(function (c) { return c.id === active; });
+    if (!visibleCats.length) visibleCats = [cats[0]];
+
+    return '<div class="card" style="margin-bottom:16px">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">' +
+        '<div>' +
+          '<span class="concept-tag" style="margin:0">Catálogo institucional · ' + (m50.totalCount || 50) + ' métricas normalizadas en 7 categorías</span>' +
+          '<h3 style="margin:4px 0 0">Radiografía Fundamental Completa</h3>' +
+        '</div>' +
+        '<span style="font-size:0.76rem;color:var(--ink-muted)">Pasa el cursor sobre cualquier tarjeta para ver su definición</span>' +
+      '</div>' +
+      '<div class="m50-cat-bar" role="tablist" aria-label="Categorías de métricas">' +
+        cats.map(function (c) {
+          return '<button type="button" class="term-tf-btn' + (active === c.id ? ' active' : '') + '" style="border:1px solid var(--border)" role="tab" data-m50-cat="' + esc(c.id) + '">' + esc(c.title) + ' (' + esc(c.range) + ')</button>';
+        }).join('') +
+        '<button type="button" class="term-tf-btn' + (active === 'all' ? ' active' : '') + '" style="border:1px solid var(--border)" role="tab" data-m50-cat="all">Ver todas (50)</button>' +
+      '</div>' +
+      visibleCats.map(function (c) {
+        return (active === 'all' ? '<h4 style="margin:14px 0 8px;font-size:0.9rem;color:var(--ink-secondary)">' + esc(c.title) + ' (' + esc(c.range) + ')</h4>' : '') +
+          '<div class="m50-grid">' +
+            c.metrics.map(function (m) {
+              return '<div class="m50-item" title="' + esc(m.tip) + '">' +
+                '<div class="m50-top">' +
+                  '<span class="m50-lbl">' + m.id + '. ' + esc(m.name) + '</span>' +
+                  '<span class="sig sig-' + esc(m.sig.color) + '" style="font-size:0.66rem;padding:1px 6px;flex-shrink:0">' + esc(m.sig.icon) + ' ' + esc(m.sig.text) + '</span>' +
+                '</div>' +
+                '<div class="m50-val">' + esc(m.value) + '</div>' +
+                '<div class="m50-tip">' + esc(m.tip) + '</div>' +
+              '</div>';
+            }).join('') +
+          '</div>';
+      }).join('') +
+    '</div>';
   }
 
   function renderIndexStats(q) {
@@ -858,6 +935,9 @@
     var rows = getActiveFinRows();
 
     host.innerHTML =
+      /* TRÍO DE TARJETAS DE FLUJO DE CAJA TRIMESTRAL (OCF | CAPEX | FCF) */
+      '<div id="term-cf-trio" style="margin-bottom:18px"></div>' +
+
       /* CONSTRUCTOR DE GRÁFICAS ESTILO TIKR */
       '<div class="tikr-builder-card">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">' +
@@ -927,6 +1007,10 @@
     });
     host.querySelector('#tikr-export-png').addEventListener('click', exportTikrPNG);
     host.querySelector('#tikr-export-csv').addEventListener('click', exportTikrCSV);
+
+    if (global.FundamentaCharts) {
+      global.FundamentaCharts.renderCashflowTrio(host.querySelector('#term-cf-trio'), d);
+    }
 
     paintTikrChart(rows);
 
@@ -1311,88 +1395,82 @@
     a.click();
   }
 
-  /* ==================== TAB 3: RIVALES Y PARES (COMPANIO + INVESTINGPRO) ==================== */
+  /* ==================== TAB 3: COMPETIDORES (BARRAS VS. SIMILARES + TABLA + DISPERSIÓN + MODAL HASTA 7) ==================== */
+  var RIVAL_METRICS = [
+    { key: 'peTrailing', label: 'Precio-beneficio (P/E)', fmt: function (v) { return v.toFixed(1) + 'x'; } },
+    { key: 'peForward', label: 'Forward P/E', fmt: function (v) { return v.toFixed(1) + 'x'; } },
+    { key: 'evToEbitda', label: 'EV / EBITDA', fmt: function (v) { return v.toFixed(1) + 'x'; } },
+    { key: 'priceToSales', label: 'Precio / Ventas (P/S)', fmt: function (v) { return v.toFixed(1) + 'x'; } },
+    { key: 'pFcf', label: 'Precio / FCF (P/FCF)', fmt: function (v) { return v.toFixed(1) + 'x'; } },
+    { key: 'roic', label: 'ROIC / Retorno (%)', allowNeg: true, fmt: function (v) { return v.toFixed(1) + '%'; } }
+  ];
+
   function renderRivalesTab(host) {
     var d = state.data;
-    var peers = d.peers || [];
+    var flat = (d.metrics50 && d.metrics50.flat) || {};
+    var peers = state.customPeers != null ? state.customPeers : (d.peers || []);
     var selfRow = {
       symbol: d.profile.symbol,
       name: d.profile.name,
+      sector: d.profile.sector,
+      industry: d.profile.industry,
       currency: d.profile.currency,
       price: d.quote.price,
       marketCap: d.quote.marketCap,
-      peTrailing: d.metrics.peTrailing,
-      peForward: d.metrics.peForward,
-      grossMargin: d.metrics.grossMargin,
-      ebitMargin: d.metrics.ebitMargin,
-      roe: d.metrics.roe,
-      revGrowth: d.metrics.revYoY,
-      ret1y: null,
+      peTrailing: flat.peTtm != null ? flat.peTtm : d.metrics.peTrailing,
+      peForward: flat.peFwd != null ? flat.peFwd : d.metrics.peForward,
+      evToEbitda: flat.evEbitda != null ? flat.evEbitda : d.quote.evToEbitda,
+      priceToSales: flat.ps != null ? flat.ps : null,
+      pFcf: flat.pfcf != null ? flat.pfcf : null,
+      roic: flat.roic != null ? flat.roic : d.metrics.roa,
+      grossMargin: flat.grossMargin != null ? flat.grossMargin : d.metrics.grossMargin,
+      ebitMargin: flat.opMargin != null ? flat.opMargin : d.metrics.ebitMargin,
+      roe: flat.roe != null ? flat.roe : d.metrics.roe,
+      revGrowth: flat.revYoY != null ? flat.revYoY : d.metrics.revYoY,
       isSelf: true
     };
-
-    if (!peers.length) {
-      host.innerHTML = '<div class="card"><p style="margin:0">No se encontraron rivales automáticos para ' + esc(d.profile.symbol) + '. Configura <code>FINNHUB_API_KEY</code> para ampliar pares en EE. UU.</p></div>';
-      return;
-    }
-
     var all = [selfRow].concat(peers);
-
-    function avgOf(key) {
-      var vals = peers.map(function (x) { return x[key]; }).filter(function (v) { return v != null && isFinite(v); });
-      return vals.length ? vals.reduce(function (a, b) { return a + b; }, 0) / vals.length : null;
-    }
-
-    var compareMetrics = [
-      { key: 'peTrailing', label: 'P/E trailing', fmt: function (v) { return v.toFixed(1) + 'x'; } },
-      { key: 'grossMargin', label: 'Margen bruto', fmt: function (v) { return v.toFixed(1) + '%'; } },
-      { key: 'ebitMargin', label: 'Margen EBIT', fmt: function (v) { return v.toFixed(1) + '%'; } },
-      { key: 'roe', label: 'ROE', fmt: function (v) { return v.toFixed(1) + '%'; } },
-      { key: 'revGrowth', label: 'Crec. ingresos YoY', fmt: function (v) { return v.toFixed(1) + '%'; } }
-    ];
+    var activeM = RIVAL_METRICS.find(function (m) { return m.key === state.rivalMetric; }) || RIVAL_METRICS[0];
 
     host.innerHTML =
-      /* BARRA DE POSICIÓN RELATIVA ESTILO INVESTINGPRO */
       '<div class="card" style="margin-bottom:16px">' +
-        '<span class="concept-tag">Posición relativa</span>' +
-        '<h3 style="margin:4px 0 10px">' + esc(d.profile.symbol) + ' frente al promedio de sus rivales</h3>' +
-        '<div style="display:flex;gap:14px;font-size:0.78rem;margin-bottom:10px">' +
-          '<span><strong style="color:var(--sig-blue)">●</strong> ' + esc(d.profile.symbol) + '</span>' +
-          '<span><strong style="color:var(--accent)">●</strong> Promedio pares</span>' +
-        '</div>' +
-        '<div class="table-wrap"><table><thead><tr><th>Métrica</th><th>' + esc(d.profile.symbol) + '</th><th>Prom. Pares</th><th>Posición relativa</th></tr></thead><tbody>' +
-          compareMetrics.map(function (m) {
-            var sv = selfRow[m.key];
-            var av = avgOf(m.key);
-            var vals = all.map(function (x) { return x[m.key]; }).filter(function (v) { return v != null && isFinite(v); });
-            var mn = vals.length ? Math.min.apply(null, vals) : 0;
-            var mx = vals.length ? Math.max.apply(null, vals) : 1;
-            var sp = (mx - mn) || 1;
-            var pSelf = sv != null ? Math.max(4, Math.min(96, ((sv - mn) / sp) * 100)) : null;
-            var pAvg = av != null ? Math.max(4, Math.min(96, ((av - mn) / sp) * 100)) : null;
-            return '<tr>' +
-              '<td><strong>' + esc(m.label) + '</strong></td>' +
-              '<td class="td-num">' + (sv != null ? esc(m.fmt(sv)) : 'N/D') + '</td>' +
-              '<td class="td-num">' + (av != null ? esc(m.fmt(av)) : 'N/D') + '</td>' +
-              '<td><div class="peer-bar-track">' +
-                (pAvg != null ? '<span class="peer-dot peer-dot-avg" style="left:' + pAvg.toFixed(1) + '%" title="Promedio pares"></span>' : '') +
-                (pSelf != null ? '<span class="peer-dot peer-dot-self" style="left:' + pSelf.toFixed(1) + '%" title="' + esc(d.profile.symbol) + '"></span>' : '') +
-              '</div></td>' +
-            '</tr>';
-          }).join('') +
-        '</tbody></table></div>' +
-      '</div>' +
-
-      /* TABLA LADO A LADO ESTILO COMPANIO */
-      '<div class="card">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">' +
           '<div>' +
-            '<span class="concept-tag" style="margin:0">Clic en cualquier competidor para analizarlo</span>' +
-            '<h3 style="margin:4px 0 0">Tabla de competidores</h3>' +
+            '<span class="concept-tag" style="margin:0">Comparativa competitiva · hasta 7 rivales</span>' +
+            '<h3 style="margin:4px 0 0">' + esc(activeM.label) + ' de ' + esc(d.profile.symbol) + ' vs. Similares</h3>' +
           '</div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
+            '<button type="button" class="btn btn-secondary btn-sm" id="rival-edit-btn">✎ Editar empresas similares (' + peers.length + '/7)</button>' +
+            (state.rivalView === 'bar' ? (
+              '<select id="rival-metric-sel" class="input" style="width:auto;padding:6px 10px" aria-label="Seleccionar métrica de comparación">' +
+                RIVAL_METRICS.map(function (m) {
+                  return '<option value="' + m.key + '"' + (m.key === state.rivalMetric ? ' selected' : '') + '>' + esc(m.label) + '</option>';
+                }).join('') +
+              '</select>'
+            ) : '') +
+            '<div class="term-tf-group">' +
+              '<button type="button" class="term-tf-btn' + (state.rivalView === 'bar' ? ' active' : '') + '" data-rview="bar">Gráfica de barras</button>' +
+              '<button type="button" class="term-tf-btn' + (state.rivalView === 'table' ? ' active' : '') + '" data-rview="table">Tabla</button>' +
+              '<button type="button" class="term-tf-btn' + (state.rivalView === 'scatter' ? ' active' : '') + '" data-rview="scatter">Dispersión</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div id="rival-view-body"></div>' +
+      '</div>';
+
+    var vBody = host.querySelector('#rival-view-body');
+    if (!peers.length) {
+      vBody.innerHTML = '<div style="padding:18px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border);font-size:0.86rem">Sin rivales cargados todavía. Pulsa <strong>«Editar empresas similares»</strong> para elegir hasta 7 competidores del directorio (+10,450 emisoras).</div>';
+    } else if (state.rivalView === 'bar') {
+      if (global.FundamentaCharts) {
+        global.FundamentaCharts.renderPeersBarChart(vBody, selfRow, peers, activeM);
+      }
+    } else if (state.rivalView === 'table') {
+      vBody.innerHTML =
+        '<div style="display:flex;justify-content:flex-end;margin-bottom:10px">' +
           '<a class="btn btn-primary btn-sm" href="comparador.html?tickers=' + encodeURIComponent(all.map(function (x) { return x.symbol; }).slice(0, 5).join(',')) + '">Abrir en Comparador completo →</a>' +
         '</div>' +
-        '<div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Market Cap</th><th>P/E</th><th>Margen Bruto</th><th>Margen EBIT</th><th>ROE</th><th>Crec. Ing.</th></tr></thead><tbody>' +
+        '<div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Market Cap</th><th>P/E</th><th>Fwd P/E</th><th>EV/EBITDA</th><th>Margen EBIT</th><th>ROE</th><th>Crec. Ing.</th></tr></thead><tbody>' +
           all.map(function (r) {
             return '<tr style="' + (r.isSelf ? 'background:var(--brand-soft);font-weight:700' : '') + '">' +
               '<td>' + (r.isSelf
@@ -1400,14 +1478,27 @@
                 : '<button type="button" class="btn btn-ghost btn-sm" data-open-peer="' + esc(r.symbol) + '" style="padding:3px 8px">' + esc(r.symbol) + ' →</button> <span style="font-size:0.82rem">' + esc(r.name) + '</span>') + '</td>' +
               '<td class="td-num">' + fmtCompact(r.marketCap, r.currency) + '</td>' +
               '<td class="td-num">' + (r.peTrailing != null ? r.peTrailing.toFixed(1) + 'x' : 'N/D') + '</td>' +
-              '<td class="td-num">' + (r.grossMargin != null ? r.grossMargin.toFixed(1) + '%' : 'N/D') + '</td>' +
+              '<td class="td-num">' + (r.peForward != null ? r.peForward.toFixed(1) + 'x' : 'N/D') + '</td>' +
+              '<td class="td-num">' + (r.evToEbitda != null ? r.evToEbitda.toFixed(1) + 'x' : 'N/D') + '</td>' +
               '<td class="td-num">' + (r.ebitMargin != null ? r.ebitMargin.toFixed(1) + '%' : 'N/D') + '</td>' +
               '<td class="td-num">' + (r.roe != null ? r.roe.toFixed(1) + '%' : 'N/D') + '</td>' +
-              '<td class="td-num">' + (r.revGrowth != null ? r.revGrowth.toFixed(1) + '%' : 'N/D') + '</td>' +
+              '<td class="td-num">' + (r.revGrowth != null ? ((r.revGrowth >= 0 ? '+' : '') + r.revGrowth.toFixed(1) + '%') : 'N/D') + '</td>' +
             '</tr>';
           }).join('') +
-        '</tbody></table></div>' +
-      '</div>';
+        '</tbody></table></div>';
+    } else {
+      paintRivalsScatter(vBody, all);
+    }
+
+    host.querySelectorAll('[data-rview]').forEach(function (b) {
+      b.addEventListener('click', function () { state.rivalView = b.getAttribute('data-rview'); renderRivalesTab(host); });
+    });
+    var mSel = host.querySelector('#rival-metric-sel');
+    if (mSel) {
+      mSel.addEventListener('change', function () { state.rivalMetric = mSel.value; renderRivalesTab(host); });
+    }
+    var edBtn = host.querySelector('#rival-edit-btn');
+    if (edBtn) edBtn.addEventListener('click', function () { openRivalsModal(host, d, peers); });
 
     host.querySelectorAll('[data-open-peer]').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -1419,117 +1510,226 @@
     });
   }
 
-  /* ==================== TAB 4: VALUACIÓN Y ESCENARIOS (COMPANIO + FUNDAMENTA) ==================== */
-  function renderValuacionTab(host) {
-    var d = state.data;
-    var cur = d.profile.currency || 'USD';
-    var baseEps = (d.quote.epsTtm && d.quote.epsTtm > 0) ? d.quote.epsTtm : (d.quote.forwardEps && d.quote.forwardEps > 0 ? d.quote.forwardEps : 1);
-    var curPe = (d.metrics.peTrailing && d.metrics.peTrailing > 0 && d.metrics.peTrailing < 120) ? d.metrics.peTrailing : 20;
-    var baseGrowth = d.metrics.revCagr != null ? Math.max(2, Math.min(25, Math.round(d.metrics.revCagr))) : 10;
-
-    var presets = {
-      pesimista: { g: Math.max(0, baseGrowth - 5), pe: Math.max(8, Math.round(curPe * 0.75)), req: 12 },
-      base: { g: baseGrowth, pe: Math.round(curPe), req: 10 },
-      optimista: { g: Math.min(35, baseGrowth + 5), pe: Math.round(curPe * 1.15), req: 10 }
-    };
-    var pr = presets[state.valScenario] || presets.base;
-    var savedList = (global.FundamentaState.get().savedValuations || []).filter(function (v) { return v.symbol === d.profile.symbol; });
+  function paintRivalsScatter(host, all) {
+    var pts = all.filter(function (x) {
+      return x.peTrailing != null && isFinite(x.peTrailing) && x.peTrailing > 0 && x.peTrailing < 150 && x.revGrowth != null && isFinite(x.revGrowth);
+    });
+    if (pts.length < 2) {
+      host.innerHTML = '<p style="font-size:0.84rem;color:var(--ink-muted)">Se requieren al menos 2 empresas con P/E positivo y crecimiento de ingresos disponible para el gráfico de dispersión.</p>';
+      return;
+    }
+    var W = 800, H = 310, padL = 62, padR = 30, padT = 26, padB = 40;
+    var iW = W - padL - padR, iH = H - padT - padB;
+    var xs = pts.map(function (p) { return p.peTrailing; });
+    var ys = pts.map(function (p) { return p.revGrowth; });
+    var minX = Math.max(0, Math.min.apply(null, xs) * 0.8), maxX = Math.max.apply(null, xs) * 1.15;
+    var minY = Math.min.apply(null, ys) - 5, maxY = Math.max.apply(null, ys) + 6;
+    var spX = (maxX - minX) || 10, spY = (maxY - minY) || 10;
+    var xAt = function (v) { return padL + ((v - minX) / spX) * iW; };
+    var yAt = function (v) { return padT + iH - ((v - minY) / spY) * iH; };
+    var avgX = xs.reduce(function (a, b) { return a + b; }, 0) / xs.length;
+    var avgY = ys.reduce(function (a, b) { return a + b; }, 0) / ys.length;
 
     host.innerHTML =
-      '<p style="font-size:0.82rem;color:var(--ink-muted);margin:0 0 14px">Análisis de expectativas implícitas: qué crecimiento del BPA y qué múltiplo P/E a 5 años justificarían el precio actual. Resultado ilustrativo, no es una recomendación.</p>' +
+      '<div class="term-svg-host">' +
+        '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Dispersión crecimiento vs P/E">' +
+          '<line x1="' + xAt(avgX).toFixed(1) + '" y1="' + padT + '" x2="' + xAt(avgX).toFixed(1) + '" y2="' + (padT + iH) + '" stroke="currentColor" stroke-opacity="0.25" stroke-dasharray="4 4"/>' +
+          '<line x1="' + padL + '" y1="' + yAt(avgY).toFixed(1) + '" x2="' + (W - padR) + '" y2="' + yAt(avgY).toFixed(1) + '" stroke="currentColor" stroke-opacity="0.25" stroke-dasharray="4 4"/>' +
+          pts.map(function (p) {
+            var cx = xAt(p.peTrailing), cy = yAt(p.revGrowth);
+            var col = p.isSelf ? '#EAB308' : '#3B82F6';
+            return '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + (p.isSelf ? 12 : 9) + '" fill="' + col + '" fill-opacity="0.82" stroke="#FFFFFF" stroke-width="2"/>' +
+              '<text x="' + cx.toFixed(1) + '" y="' + (cy - 14).toFixed(1) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="currentColor">' + esc(p.symbol) + ' (' + p.peTrailing.toFixed(1) + 'x, ' + p.revGrowth.toFixed(1) + '%)</text>';
+          }).join('') +
+          '<text x="' + (padL + iW / 2).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">P/E trailing (x)</text>' +
+          '<text x="16" y="' + (padT + iH / 2).toFixed(1) + '" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" transform="rotate(-90 16 ' + (padT + iH / 2).toFixed(1) + ')">Crecimiento ingresos YoY (%)</text>' +
+        '</svg>' +
+      '</div>';
+  }
 
-      '<div class="grid grid-2" style="align-items:start">' +
-        '<div class="card">' +
-          '<span class="concept-tag">Simulador a 5 años</span>' +
-          '<h3 style="margin:4px 0 10px">Elige una historia y ajusta tus supuestos</h3>' +
-          '<div class="term-tf-group" style="margin-bottom:14px">' +
-            '<button type="button" class="term-tf-btn' + (state.valScenario === 'pesimista' ? ' active' : '') + '" data-vsc="pesimista">Pesimista</button>' +
-            '<button type="button" class="term-tf-btn' + (state.valScenario === 'base' ? ' active' : '') + '" data-vsc="base">Base</button>' +
-            '<button type="button" class="term-tf-btn' + (state.valScenario === 'optimista' ? ' active' : '') + '" data-vsc="optimista">Optimista</button>' +
-          '</div>' +
-          '<div style="display:grid;gap:12px">' +
-            '<div><label class="field-label" for="val-eps">BPA base actual (' + esc(cur) + ')</label><input id="val-eps" class="input num" type="number" step="0.01" value="' + baseEps.toFixed(2) + '"></div>' +
-            '<div><label class="field-label" for="val-g">Crecimiento anual esperado del BPA (%): <strong id="val-g-lbl">' + pr.g + '%</strong></label><input id="val-g" type="range" min="-10" max="40" step="1" value="' + pr.g + '" style="width:100%;accent-color:var(--brand)"></div>' +
-            '<div><label class="field-label" for="val-pe">P/E de salida en el año 5 (x): <strong id="val-pe-lbl">' + pr.pe + 'x</strong></label><input id="val-pe" type="range" min="5" max="60" step="1" value="' + pr.pe + '" style="width:100%;accent-color:var(--brand)"></div>' +
-            '<div><label class="field-label" for="val-req">Retorno anual requerido (%): <strong id="val-req-lbl">' + pr.req + '%</strong></label><input id="val-req" type="range" min="5" max="25" step="0.5" value="' + pr.req + '" style="width:100%;accent-color:var(--brand)"></div>' +
-            '<button type="button" class="btn btn-primary btn-sm" id="val-save-btn">Guardar este escenario localmente</button>' +
-          '</div>' +
+  function openRivalsModal(tabHost, d, currentPeers) {
+    var old = document.getElementById('rivals-modal');
+    if (old) old.remove();
+
+    var selected = currentPeers.map(function (p) { return p.symbol; }).slice(0, 7);
+    var catalog = currentPeers.map(function (p) {
+      return { symbol: p.symbol, name: p.name, industry: p.industry || p.sector || d.profile.sector || 'Competidor', desc: 'Competidor sugerido en ' + (p.industry || d.profile.industry || d.profile.sector || 'el mismo sector') + '.', isSuggested: true };
+    });
+
+    var modal = document.createElement('div');
+    modal.id = 'rivals-modal';
+    modal.className = 'modal-backdrop open';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.innerHTML =
+      '<div class="modal-panel" style="max-width:600px">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px">' +
+          '<h3 style="margin:0">Agregar rivales</h3>' +
+          '<button type="button" class="btn btn-ghost btn-sm" id="rv-close" aria-label="Cerrar">✕</button>' +
         '</div>' +
-        '<div class="card">' +
-          '<span class="concept-tag">Resultado bajo tus supuestos</span>' +
-          '<h3 style="margin:4px 0 12px">Lectura implícita de ' + esc(d.profile.symbol) + '</h3>' +
-          '<div id="val-output"></div>' +
-          (savedList.length ? (
-            '<div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border)">' +
-              '<h4 style="margin:0 0 8px">Tus escenarios guardados (' + savedList.length + ')</h4>' +
-              '<div style="display:grid;gap:6px">' +
-                savedList.map(function (sv, i) {
-                  return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;background:var(--bg-subtle);border-radius:8px;font-size:0.8rem">' +
-                    '<span><strong>' + esc(sv.label) + '</strong> · Crec ' + sv.g + '% · P/E ' + sv.pe + 'x → ' + fmtPrice(sv.impliedToday, cur) + ' (' + esc(sv.date) + ')</span>' +
-                    '<button type="button" class="btn btn-ghost btn-sm" data-vdel="' + esc(sv.id) + '" style="padding:2px 7px">✕</button>' +
-                  '</div>';
-                }).join('') +
-              '</div>' +
-            '</div>'
-          ) : '') +
+        '<p style="font-size:0.83rem;color:var(--ink-muted);margin:0 0 12px">Elige con quién comparas ' + esc(d.profile.symbol) + '. Hasta 7 empresas a la vez.</p>' +
+        '<input id="rv-search" class="input" type="search" placeholder="Buscar por nombre o ticker (+10,450 emisoras)..." autocomplete="off" style="margin-bottom:12px">' +
+        '<div id="rv-list" style="display:grid;gap:8px;max-height:330px;overflow-y:auto;padding-right:4px"></div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">' +
+          '<span id="rv-count" style="font-size:0.82rem;color:var(--ink-muted)"></span>' +
+          '<div style="display:flex;gap:8px">' +
+            '<button type="button" class="btn btn-ghost btn-sm" id="rv-reset">↻ Restaurar</button>' +
+            '<button type="button" class="btn btn-primary btn-sm" id="rv-done">Listo</button>' +
+          '</div>' +
         '</div>' +
       '</div>';
+    document.body.appendChild(modal);
 
-    function recalc() {
-      var eps0 = parseFloat(host.querySelector('#val-eps').value) || 0;
-      var g = parseFloat(host.querySelector('#val-g').value) || 0;
-      var pe = parseFloat(host.querySelector('#val-pe').value) || 15;
-      var req = parseFloat(host.querySelector('#val-req').value) || 10;
-      host.querySelector('#val-g-lbl').textContent = g + '%';
-      host.querySelector('#val-pe-lbl').textContent = pe + 'x';
-      host.querySelector('#val-req-lbl').textContent = req + '%';
+    var listHost = modal.querySelector('#rv-list');
+    var countEl = modal.querySelector('#rv-count');
+    var qInp = modal.querySelector('#rv-search');
 
-      var eps5 = eps0 * Math.pow(1 + g / 100, 5);
-      var futurePrice = eps5 * pe;
-      var impliedToday = futurePrice / Math.pow(1 + req / 100, 5);
-      var curPrice = d.quote.price || 1;
-      var impliedCagr = (eps0 > 0 && futurePrice > 0) ? ((Math.pow(futurePrice / curPrice, 1 / 5) - 1) * 100) : null;
-      var diffPct = ((impliedToday - curPrice) / curPrice) * 100;
+    function renderList(items) {
+      countEl.textContent = selected.length + ' de 7 rivales';
+      if (!items.length) {
+        listHost.innerHTML = '<p style="font-size:0.84rem;color:var(--ink-muted);margin:0">Sin coincidencias. Escribe otro nombre o ticker (ej. MSFT, AMD, WALMEX.MX).</p>';
+        return;
+      }
+      listHost.innerHTML = items.map(function (it) {
+        var on = selected.indexOf(it.symbol) >= 0;
+        var disabled = !on && selected.length >= 7;
+        return '<label class="rival-modal-row" style="cursor:' + (disabled ? 'not-allowed' : 'pointer') + ';opacity:' + (disabled ? '0.55' : '1') + '">' +
+          '<div style="display:flex;gap:10px;align-items:flex-start;min-width:0">' +
+            '<input type="checkbox" data-rv-chk="' + esc(it.symbol) + '"' + (on ? ' checked' : '') + (disabled ? ' disabled' : '') + ' style="margin-top:4px;accent-color:var(--sig-green)">' +
+            '<div style="min-width:0">' +
+              '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">' +
+                '<strong>' + esc(it.name) + '</strong>' +
+                '<span class="snapshot-tag" style="padding:1px 6px">' + esc(it.symbol) + '</span>' +
+                (it.isSuggested ? '<span class="sig sig-green" style="font-size:0.66rem;padding:1px 6px">Rival</span>' : '') +
+              '</div>' +
+              '<div style="font-size:0.77rem;color:var(--ink-muted);margin-top:2px">' + esc(it.industry || '') + '</div>' +
+              (it.desc ? '<div style="font-size:0.78rem;color:var(--ink-secondary);margin-top:3px">' + esc(it.desc) + '</div>' : '') +
+            '</div>' +
+          '</div>' +
+          '<a href="analizar.html?ticker=' + encodeURIComponent(it.symbol) + '" style="font-size:0.76rem;white-space:nowrap;flex-shrink:0">Ver ficha</a>' +
+        '</label>';
+      }).join('');
 
-      host.querySelector('#val-output').innerHTML =
-        '<div class="grid grid-2" style="gap:10px;margin-bottom:12px">' +
-          statBox('Precio actual', fmtPrice(curPrice, cur)) +
-          statBox('Valor implícito hoy (a ' + req + '% anual)', fmtPrice(impliedToday, cur)) +
-          statBox('BPA proyectado Año 5', fmtPrice(eps5, cur)) +
-          statBox('Precio implícito Año 5 (' + pe + 'x)', fmtPrice(futurePrice, cur)) +
-        '</div>' +
-        '<div style="padding:12px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border);font-size:0.86rem">' +
-          '<strong>CAGR implícito desde hoy:</strong> <span class="num" style="font-weight:800;color:' + (impliedCagr >= req ? 'var(--sig-green)' : 'var(--sig-amber)') + '">' + (impliedCagr != null ? impliedCagr.toFixed(1) + '%/año' : 'N/D') + '</span><br>' +
-          '<span style="color:var(--ink-secondary)">Bajo estos supuestos estrictamente ilustrativos, el valor descontado hoy está <strong>' + (diffPct >= 0 ? '+' : '') + diffPct.toFixed(1) + '%</strong> respecto al precio actual. Pregúntate: ¿es realista que el negocio sostenga un crecimiento de ' + g + '% anual durante 5 años?</span>' +
-        '</div>';
-      return { eps0: eps0, g: g, pe: pe, req: req, impliedToday: impliedToday };
+      listHost.querySelectorAll('[data-rv-chk]').forEach(function (chk) {
+        chk.addEventListener('change', function () {
+          var sym = chk.getAttribute('data-rv-chk');
+          if (chk.checked) {
+            if (selected.indexOf(sym) < 0 && selected.length < 7) selected.push(sym);
+          } else {
+            selected = selected.filter(function (x) { return x !== sym; });
+          }
+          renderList(items);
+        });
+      });
     }
 
-    ['val-eps', 'val-g', 'val-pe', 'val-req'].forEach(function (id) {
-      host.querySelector('#' + id).addEventListener('input', recalc);
-    });
-    host.querySelectorAll('[data-vsc]').forEach(function (b) {
-      b.addEventListener('click', function () { state.valScenario = b.getAttribute('data-vsc'); renderValuacionTab(host); });
-    });
-    host.querySelector('#val-save-btn').addEventListener('click', function () {
-      var res = recalc();
-      global.FundamentaState.saveValuation({
-        id: Date.now().toString(36),
-        symbol: d.profile.symbol,
-        label: state.valScenario.charAt(0).toUpperCase() + state.valScenario.slice(1),
-        g: res.g, pe: res.pe, req: res.req, impliedToday: res.impliedToday,
-        date: new Date().toISOString().slice(0, 10)
-      });
-      renderValuacionTab(host);
-    });
-    host.querySelectorAll('[data-vdel]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        global.FundamentaState.deleteValuation(b.getAttribute('data-vdel'));
-        renderValuacionTab(host);
-      });
+    renderList(catalog);
+
+    var qTimer = null;
+    qInp.addEventListener('input', function () {
+      clearTimeout(qTimer);
+      var q = qInp.value.trim();
+      if (!q) { renderList(catalog); return; }
+      qTimer = setTimeout(function () {
+        var req = global.FundamentaData
+          ? global.FundamentaData.fetchQueued('/api/search?q=' + encodeURIComponent(q), { cacheKey: 'search:' + q.toLowerCase() })
+          : global.fetch('/api/search?q=' + encodeURIComponent(q)).then(function (r) { return r.json().then(function (b) { return { ok: r.ok, body: b }; }); });
+        req.then(function (res) {
+          var items = ((res.body && res.body.results) || [])
+            .filter(function (x) { return x.symbol !== d.profile.symbol; })
+            .slice(0, 14)
+            .map(function (x) {
+              return { symbol: x.symbol, name: x.name, industry: x.market || x.exchange || '', desc: 'Disponible para comparación directa contra ' + d.profile.symbol + '.', isSuggested: false };
+            });
+          renderList(items);
+        }).catch(function () {});
+      }, 200);
     });
 
-    recalc();
+    modal.querySelector('#rv-close').addEventListener('click', function () { modal.remove(); });
+    modal.addEventListener('click', function (ev) { if (ev.target === modal) modal.remove(); });
+    modal.querySelector('#rv-reset').addEventListener('click', function () {
+      selected = (d.peers || []).map(function (p) { return p.symbol; }).slice(0, 7);
+      qInp.value = '';
+      renderList(catalog);
+    });
+    modal.querySelector('#rv-done').addEventListener('click', function () {
+      var doneBtn = modal.querySelector('#rv-done');
+      doneBtn.disabled = true;
+      doneBtn.textContent = 'Cargando…';
+      if (!selected.length) {
+        state.customPeers = [];
+        modal.remove();
+        renderRivalesTab(tabHost);
+        return;
+      }
+      // Cargar en grupos de máx 3 usando la cola de concurrencia + caché 15m
+      var chunks = [];
+      for (var i = 0; i < selected.length; i += 3) chunks.push(selected.slice(i, i + 3));
+      Promise.all(chunks.map(function (ch) {
+        var url = '/api/peers?symbols=' + encodeURIComponent(ch.join(','));
+        return global.FundamentaData
+          ? global.FundamentaData.fetchQueued(url, { cacheKey: 'peers:' + ch.join(',') })
+          : global.fetch(url).then(function (r) { return r.json().then(function (b) { return { ok: r.ok, body: b }; }); });
+      })).then(function (responses) {
+        var merged = [];
+        responses.forEach(function (r) {
+          if (r && r.ok && r.body && Array.isArray(r.body.peers)) merged = merged.concat(r.body.peers);
+        });
+        state.customPeers = merged;
+        modal.remove();
+        renderRivalesTab(tabHost);
+      }).catch(function () {
+        modal.remove();
+        renderRivalesTab(tabHost);
+      });
+    });
+  }
+
+  /* ==================== TAB 4: VALUACIÓN (P/E HISTÓRICO + S&P 500 1985 + CONO + DCF + VALOR JUSTO 5A) ==================== */
+  function renderValuacionTab(host) {
+    var d = state.data;
+    host.innerHTML =
+      '<div id="val-pe-hist-host"></div>' +
+      '<div class="card" style="margin-bottom:16px">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">' +
+          '<div>' +
+            '<span class="concept-tag" style="margin:0">Referencia histórica de mercado</span>' +
+            '<h3 style="margin:4px 0 0">Contexto S&amp;P 500 (PER desde 1985 con recesiones)</h3>' +
+          '</div>' +
+          '<button type="button" class="btn btn-secondary btn-sm" id="val-sp500-toggle">' + (state.sp500Open ? 'Ocultar contexto S&P 500 ▴' : 'Ver Contexto S&P 500 (1985–hoy) ▾') + '</button>' +
+        '</div>' +
+        '<div id="val-sp500-host" style="margin-top:14px"' + (state.sp500Open ? '' : ' hidden') + '></div>' +
+      '</div>' +
+      '<div id="val-cone-host"></div>' +
+      '<div id="val-dcf-host"></div>' +
+      '<div id="val-fv5y-host"></div>';
+
+    if (global.FundamentaCharts) {
+      global.FundamentaCharts.renderHistoricalPEChart(host.querySelector('#val-pe-hist-host'), d);
+      global.FundamentaCharts.renderPriceTargetsCone(host.querySelector('#val-cone-host'), d);
+      global.FundamentaCharts.renderDCFVisual(host.querySelector('#val-dcf-host'), d);
+      global.FundamentaCharts.renderFairValue5Y(host.querySelector('#val-fv5y-host'), d);
+      if (state.sp500Open) {
+        global.FundamentaCharts.renderSP500PEContext(host.querySelector('#val-sp500-host'));
+      }
+    }
+
+    var spBtn = host.querySelector('#val-sp500-toggle');
+    var spHost = host.querySelector('#val-sp500-host');
+    if (spBtn && spHost) {
+      spBtn.addEventListener('click', function () {
+        state.sp500Open = !state.sp500Open;
+        if (state.sp500Open) {
+          spHost.removeAttribute('hidden');
+          spBtn.textContent = 'Ocultar contexto S&P 500 ▴';
+          if (global.FundamentaCharts) global.FundamentaCharts.renderSP500PEContext(spHost);
+        } else {
+          spHost.setAttribute('hidden', '');
+          spBtn.textContent = 'Ver Contexto S&P 500 (1985–hoy) ▾';
+        }
+      });
+    }
   }
 
   /* ==================== TAB 5: REPORTES, CONSENSO Y NOTICIAS ==================== */

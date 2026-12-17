@@ -304,6 +304,8 @@ export async function fetchYahooChart(symbol, range = '1y') {
     '6mo': { range: '6mo', interval: '1d' },
     'ytd': { range: 'ytd', interval: '1d' },
     '1y': { range: '1y', interval: '1d' },
+    '2y': { range: '2y', interval: '1d' },
+    '3y': { range: '3y', interval: '1wk' },
     '5y': { range: '5y', interval: '1wk' },
     'max': { range: 'max', interval: '1mo' }
   };
@@ -389,11 +391,12 @@ export async function fetchYahooTimeseries(symbol) {
   const annualTypes = [
     'annualTotalRevenue', 'annualOperatingRevenue', 'annualCostOfRevenue', 'annualGrossProfit',
     'annualOperatingExpense', 'annualResearchAndDevelopment', 'annualSellingGeneralAndAdministration',
-    'annualOperatingIncome', 'annualInterestExpense', 'annualTaxProvision', 'annualNetIncome',
+    'annualOperatingIncome', 'annualEBITDA', 'annualInterestExpense', 'annualTaxProvision', 'annualNetIncome',
     'annualDilutedEPS', 'annualDilutedAverageShares',
     'annualCashAndCashEquivalents', 'annualCashCashEquivalentsAndShortTermInvestments',
+    'annualAccountsReceivable', 'annualInventory', 'annualAccountsPayable',
     'annualCurrentAssets', 'annualTotalAssets', 'annualCurrentLiabilities',
-    'annualTotalLiabilitiesNetMinorityInterest', 'annualTotalDebt', 'annualRetainedEarnings',
+    'annualTotalLiabilitiesNetMinorityInterest', 'annualTotalDebt', 'annualLongTermDebt', 'annualRetainedEarnings',
     'annualStockholdersEquity',
     'annualOperatingCashFlow', 'annualCapitalExpenditure', 'annualFreeCashFlow',
     'annualDepreciationAndAmortization', 'annualRepurchaseOfCapitalStock', 'annualCashDividendsPaid'
@@ -401,11 +404,12 @@ export async function fetchYahooTimeseries(symbol) {
   const quarterlyTypes = [
     'quarterlyTotalRevenue', 'quarterlyOperatingRevenue', 'quarterlyCostOfRevenue', 'quarterlyGrossProfit',
     'quarterlyOperatingExpense', 'quarterlyResearchAndDevelopment', 'quarterlySellingGeneralAndAdministration',
-    'quarterlyOperatingIncome', 'quarterlyInterestExpense', 'quarterlyTaxProvision', 'quarterlyNetIncome',
+    'quarterlyOperatingIncome', 'quarterlyEBITDA', 'quarterlyInterestExpense', 'quarterlyTaxProvision', 'quarterlyNetIncome',
     'quarterlyDilutedEPS', 'quarterlyDilutedAverageShares',
     'quarterlyCashAndCashEquivalents', 'quarterlyCashCashEquivalentsAndShortTermInvestments',
+    'quarterlyAccountsReceivable', 'quarterlyInventory', 'quarterlyAccountsPayable',
     'quarterlyCurrentAssets', 'quarterlyTotalAssets', 'quarterlyCurrentLiabilities',
-    'quarterlyTotalLiabilitiesNetMinorityInterest', 'quarterlyTotalDebt', 'quarterlyRetainedEarnings',
+    'quarterlyTotalLiabilitiesNetMinorityInterest', 'quarterlyTotalDebt', 'quarterlyLongTermDebt', 'quarterlyRetainedEarnings',
     'quarterlyStockholdersEquity',
     'quarterlyOperatingCashFlow', 'quarterlyCapitalExpenditure', 'quarterlyFreeCashFlow',
     'quarterlyDepreciationAndAmortization', 'quarterlyRepurchaseOfCapitalStock', 'quarterlyCashDividendsPaid'
@@ -429,6 +433,7 @@ export async function fetchYahooTimeseries(symbol) {
       ResearchAndDevelopment: 'rd',
       SellingGeneralAndAdministration: 'sga',
       OperatingIncome: 'operatingIncome',
+      EBITDA: 'ebitda',
       InterestExpense: 'interestExpense',
       TaxProvision: 'incomeTax',
       NetIncome: 'netIncome',
@@ -436,11 +441,15 @@ export async function fetchYahooTimeseries(symbol) {
       DilutedAverageShares: 'sharesDiluted',
       CashAndCashEquivalents: 'cash',
       CashCashEquivalentsAndShortTermInvestments: 'cashAndSt',
+      AccountsReceivable: 'accountsReceivable',
+      Inventory: 'inventory',
+      AccountsPayable: 'accountsPayable',
       CurrentAssets: 'currentAssets',
       TotalAssets: 'totalAssets',
       CurrentLiabilities: 'currentLiabilities',
       TotalLiabilitiesNetMinorityInterest: 'totalLiabilities',
       TotalDebt: 'totalDebt',
+      LongTermDebt: 'longTermDebt',
       RetainedEarnings: 'retainedEarnings',
       StockholdersEquity: 'stockholdersEquity',
       OperatingCashFlow: 'operatingCashFlow',
@@ -560,6 +569,9 @@ export async function fetchSecEdgarFinancials(symbol) {
     epsDiluted: ['EarningsPerShareDiluted'],
     sharesDiluted: ['WeightedAverageNumberOfDilutedSharesOutstanding'],
     cash: ['CashAndCashEquivalentsAtCarryingValue'],
+    accountsReceivable: ['AccountsReceivableNetCurrent', 'ReceivablesNetCurrent'],
+    inventory: ['InventoryNet'],
+    accountsPayable: ['AccountsPayableCurrent'],
     currentAssets: ['AssetsCurrent'],
     totalAssets: ['Assets'],
     currentLiabilities: ['LiabilitiesCurrent'],
@@ -717,7 +729,7 @@ export async function fetchYahooNewsFallback(symbol, companyName = '') {
 
 /* ---------------- COMPARATIVA LIGERA DE PARES ---------------- */
 export async function fetchPeerSnapshots(peerSymbols) {
-  const list = (peerSymbols || []).slice(0, 4);
+  const list = (peerSymbols || []).slice(0, 7);
   const results = await Promise.all(list.map(async (sym) => {
     const [chart, summary] = await Promise.all([
       fetchYahooChart(sym, '1y'),
@@ -728,22 +740,36 @@ export async function fetchPeerSnapshots(peerSymbols) {
     const ks = summary?.defaultKeyStatistics || {};
     const fd = summary?.financialData || {};
     const pr = summary?.price || {};
+    const ap = summary?.assetProfile || {};
     const pts = chart.points || [];
     const ret1y = pts.length >= 2 ? ((pts[pts.length - 1].close - pts[0].close) / pts[0].close) * 100 : null;
+    const mcap = pr.marketCap?.raw ?? sd.marketCap?.raw ?? null;
+    const fcf = fd.freeCashflow?.raw ?? null;
+    const pFcf = (mcap && fcf && fcf > 0) ? mcap / fcf : null;
+    const ev = ks.enterpriseValue?.raw ?? null;
+    const ebitda = fd.ebitda?.raw ?? null;
+    const evToEbitda = ks.enterpriseToEbitda?.raw ?? (ev && ebitda && ebitda > 0 ? ev / ebitda : null);
     return {
       symbol: sym,
-      name: chart.shortName || sym,
+      name: pr.shortName || pr.longName || chart.shortName || sym,
+      sector: ap.sector || '',
+      industry: ap.industry || '',
       currency: chart.currency,
-      price: chart.price,
+      price: pr.regularMarketPrice?.raw ?? chart.price,
       changePct: chart.changePct,
       ret1y: ret1y != null ? Number(ret1y.toFixed(1)) : null,
-      marketCap: pr.marketCap?.raw ?? sd.marketCap?.raw ?? null,
+      marketCap: mcap,
       peTrailing: sd.trailingPE?.raw ?? null,
       peForward: sd.forwardPE?.raw ?? ks.forwardPE?.raw ?? null,
+      evToEbitda,
+      priceToSales: sd.priceToSalesTrailing12Months?.raw ?? null,
+      pFcf,
       grossMargin: fd.grossMargins?.raw != null ? fd.grossMargins.raw * 100 : null,
       ebitMargin: fd.operatingMargins?.raw != null ? fd.operatingMargins.raw * 100 : null,
       roe: fd.returnOnEquity?.raw != null ? fd.returnOnEquity.raw * 100 : null,
-      revGrowth: fd.revenueGrowth?.raw != null ? fd.revenueGrowth.raw * 100 : null
+      roic: fd.returnOnAssets?.raw != null ? fd.returnOnAssets.raw * 100 : null,
+      revGrowth: fd.revenueGrowth?.raw != null ? fd.revenueGrowth.raw * 100 : null,
+      epsGrowth: fd.earningsGrowth?.raw != null ? fd.earningsGrowth.raw * 100 : null
     };
   }));
   return results.filter(Boolean);
