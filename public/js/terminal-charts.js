@@ -240,42 +240,105 @@
   }
 
   /* ========================================================================
-     2. GRÁFICA DE PER HISTÓRICO DEL TICKER CON BANDAS Y PRECIO IMPLÍCITO
+     2. GRÁFICA DE PER HISTÓRICO DEL TICKER CON SELECTOR TEMPORAL (3M–MÁX)
      ======================================================================== */
   function renderHistoricalPEChart(host, data) {
     if (!host || !data) return;
     var cur = data.profile.currency || 'USD';
     var sym = data.profile.symbol;
-    var hist = data.priceHistory2y || (data.chart && data.chart.points ? data.chart.points.map(function (p) { return { d: p.date, c: p.close }; }) : []);
+    var hist2y = data.priceHistory2y || (data.chart && data.chart.points ? data.chart.points.map(function (p) { return { d: p.date, c: p.close }; }) : []);
+    var histByRange = { '2y': hist2y };
     var qFin = (data.financials && data.financials.quarterly) || [];
     var aFin = (data.financials && data.financials.annual) || [];
     var epsTtmNow = data.quote && data.quote.epsTtm;
     var fwdEpsNow = data.quote && data.quote.forwardEps;
 
     var mode = (fwdEpsNow && fwdEpsNow > 0 && (!epsTtmNow || epsTtmNow <= 0)) ? 'fwd' : 'ttm';
+    var peRange = '2y'; // '3mo' | '6mo' | 'ytd' | '1y' | '2y' | '5y' | 'max'
+    var loadingRange = false;
+
+    var PE_RANGES = [
+      { id: '3mo', lbl: '3M' }, { id: '6mo', lbl: '6M' }, { id: 'ytd', lbl: 'YTD' },
+      { id: '1y', lbl: '1A' }, { id: '2y', lbl: '2A' }, { id: '5y', lbl: '5A' }, { id: 'max', lbl: 'Máx' }
+    ];
+
+    function sliceLocalRange(pts, rId) {
+      if (!pts.length || rId === '2y' || rId === '5y' || rId === 'max') return pts;
+      var lastIso = pts[pts.length - 1].d;
+      var lastMs = Date.parse(lastIso);
+      var cutoffIso = '';
+      if (rId === 'ytd') cutoffIso = lastIso.slice(0, 4) + '-01-01';
+      else {
+        var days = rId === '3mo' ? 92 : (rId === '6mo' ? 183 : 366);
+        cutoffIso = new Date(lastMs - days * 86400000).toISOString().slice(0, 10);
+      }
+      return pts.filter(function (p) { return p.d >= cutoffIso; });
+    }
+
+    function getActiveHistory() {
+      if (peRange === '5y' || peRange === 'max') return histByRange[peRange] || hist2y;
+      return sliceLocalRange(hist2y, peRange);
+    }
+
+    function fetchExtendedRange(rId) {
+      if (histByRange[rId] || global.location.protocol === 'file:') {
+        peRange = rId;
+        paint();
+        return;
+      }
+      peRange = rId;
+      loadingRange = true;
+      paint();
+      var url = '/api/chart?ticker=' + encodeURIComponent(sym) + '&range=' + encodeURIComponent(rId);
+      var req = global.FundamentaData
+        ? global.FundamentaData.fetchQueued(url, { cacheKey: 'chart:' + sym + ':' + rId })
+        : global.fetch(url).then(function (r) { return r.json().then(function (b) { return { ok: r.ok, body: b }; }); });
+      req.then(function (res) {
+        loadingRange = false;
+        if (res && res.ok && res.body && Array.isArray(res.body.points) && res.body.points.length) {
+          histByRange[rId] = res.body.points.map(function (p) { return { d: p.date, c: p.close }; });
+        }
+        paint();
+      }).catch(function () {
+        loadingRange = false;
+        paint();
+      });
+    }
 
     function buildPeSeries(selectedMode) {
+      var fwdClampedTo2y = selectedMode === 'fwd' && (peRange === '5y' || peRange === 'max');
+      var hist = fwdClampedTo2y ? hist2y : getActiveHistory();
       var activeEps = selectedMode === 'fwd' ? fwdEpsNow : epsTtmNow;
       if (activeEps == null || !isFinite(activeEps) || activeEps <= 0) {
         return { error: 'La emisora registra BPA negativo o no disponible (' + (selectedMode === 'fwd' ? 'adelantado' : 'TTM') + '). El múltiplo P/E no aplica cuando no existen utilidades positivas.' };
       }
-      // Construir tabla escalonada de EPS TTM histórico (suma móvil 4 trimestres o anual)
+      // Construir tabla escalonada combinando anuales (para 5A/Máx) y suma móvil 4 trimestres (para últimos 2-3 años)
       var epsTimeline = [];
       var qWithEps = qFin.filter(function (r) { return r.epsDiluted != null && isFinite(r.epsDiluted); });
-      var partialHistory = false;
+      var qTimeline = [];
       if (selectedMode === 'ttm' && qWithEps.length >= 4) {
         for (var i = 3; i < qWithEps.length; i++) {
           var sum4 = qWithEps[i].epsDiluted + qWithEps[i - 1].epsDiluted + qWithEps[i - 2].epsDiluted + qWithEps[i - 3].epsDiluted;
-          if (sum4 > 0) epsTimeline.push({ d: qWithEps[i].period, eps: sum4 });
+          if (sum4 > 0) qTimeline.push({ d: qWithEps[i].period, eps: sum4 });
         }
-        if (epsTimeline.length < 4) partialHistory = true;
-      } else if (selectedMode === 'ttm') {
-        partialHistory = true;
-        aFin.forEach(function (r) {
-          if (r.epsDiluted != null && r.epsDiluted > 0) epsTimeline.push({ d: r.period, eps: r.epsDiluted });
-        });
       }
-      if (selectedMode === 'fwd') partialHistory = true;
+      var earliestQ = qTimeline.length ? qTimeline[0].d : '9999-99-99';
+      var latestQ = qTimeline.length ? qTimeline[qTimeline.length - 1].d : '0000-00-00';
+      if (selectedMode === 'ttm') {
+        aFin.forEach(function (r) {
+          if (r.epsDiluted != null && r.epsDiluted > 0 && (r.period < earliestQ || r.period > latestQ)) {
+            epsTimeline.push({ d: r.period, eps: r.epsDiluted });
+          }
+        });
+        epsTimeline = epsTimeline.concat(qTimeline).sort(function (a, b) { return a.d.localeCompare(b.d); });
+      }
+      var partialHistory = selectedMode === 'fwd' || epsTimeline.length < 4;
+      // Limitar P/E TTM a fechas cubiertas por el histórico real de BPA (evitar extrapolar décadas sin datos de utilidades)
+      var earliestCoveredIso = null;
+      if (selectedMode === 'ttm' && epsTimeline.length) {
+        var firstMs = Date.parse(epsTimeline[0].d);
+        if (isFinite(firstMs)) earliestCoveredIso = new Date(firstMs - 365 * 86400000).toISOString().slice(0, 10);
+      }
 
       function epsForDate(iso) {
         if (selectedMode === 'fwd' || !epsTimeline.length) return activeEps;
@@ -290,6 +353,7 @@
       var pts = [];
       for (var j = 0; j < hist.length; j++) {
         var hp = hist[j];
+        if (earliestCoveredIso && hp.d < earliestCoveredIso) continue;
         var e = epsForDate(hp.d);
         if (!e || e <= 0) continue;
         var pe = hp.c / e;
@@ -297,38 +361,64 @@
           pts.push({ d: hp.d, price: hp.c, pe: pe, eps: e });
         }
       }
-      if (pts.length < 10) {
-        return { error: 'Insuficientes puntos históricos válidos (múltiplos extremos o negativos filtrados) para graficar el P/E histórico.' };
+      if (pts.length < 5) {
+        return { error: 'Insuficientes puntos históricos válidos (múltiplos extremos o negativos filtrados) para graficar el P/E histórico en este rango.' };
       }
-      // Alinear el último punto con el múltiplo vigente si aplica
+      // Alinear el último punto con el múltiplo vigente
       var lastP = pts[pts.length - 1];
       lastP.pe = lastP.price / activeEps;
       var pes = pts.map(function (p) { return p.pe; });
       var sorted = pes.slice().sort(function (a, b) { return a - b; });
       var avg = pes.reduce(function (a, b) { return a + b; }, 0) / pes.length;
       var p25 = percentile(sorted, 0.25);
+      var p50 = percentile(sorted, 0.5);
       var p75 = percentile(sorted, 0.75);
+      var isSkewed = avg > p75 || avg < p25;
+      var centerRef = isSkewed ? p50 : avg;
       var minPt = pts[0], maxPt = pts[0];
       pts.forEach(function (p) {
         if (p.pe < minPt.pe) minPt = p;
         if (p.pe > maxPt.pe) maxPt = p;
       });
-      return { pts: pts, avg: avg, p25: p25, p75: p75, minPt: minPt, maxPt: maxPt, activeEps: activeEps, partialHistory: partialHistory };
+      return { pts: pts, avg: avg, p50: p50, centerRef: centerRef, isSkewed: isSkewed, p25: p25, p75: p75, minPt: minPt, maxPt: maxPt, activeEps: activeEps, partialHistory: partialHistory, fwdClampedTo2y: fwdClampedTo2y };
     }
 
     function paint() {
-      var res = buildPeSeries(mode);
-      var toggleHtml =
-        '<div class="term-tf-group">' +
-          '<button type="button" class="term-tf-btn' + (mode === 'ttm' ? ' active' : '') + '" data-pemode="ttm">P/E TTM</button>' +
-          (fwdEpsNow && fwdEpsNow > 0 ? '<button type="button" class="term-tf-btn' + (mode === 'fwd' ? ' active' : '') + '" data-pemode="fwd">P/E adelantado</button>' : '') +
+      var rangeHtml =
+        '<div class="term-tf-group" role="group" aria-label="Rango temporal de P/E">' +
+          PE_RANGES.map(function (tf) {
+            return '<button type="button" class="term-tf-btn' + (peRange === tf.id ? ' active' : '') + '" data-perng="' + tf.id + '">' + tf.lbl + '</button>';
+          }).join('') +
         '</div>';
+
+      var toggleHtml =
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">' +
+          rangeHtml +
+          '<div class="term-tf-group">' +
+            '<button type="button" class="term-tf-btn' + (mode === 'ttm' ? ' active' : '') + '" data-pemode="ttm">P/E TTM</button>' +
+            (fwdEpsNow && fwdEpsNow > 0 ? '<button type="button" class="term-tf-btn' + (mode === 'fwd' ? ' active' : '') + '" data-pemode="fwd">P/E adelantado</button>' : '') +
+          '</div>' +
+        '</div>';
+
+      if (loadingRange) {
+        host.innerHTML =
+          '<div class="card" style="margin-bottom:16px">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">' +
+              '<h3 style="margin:0">P/E Histórico de ' + esc(sym) + '</h3>' + toggleHtml +
+            '</div>' +
+            '<div style="padding:26px;text-align:center;color:var(--ink-muted);font-size:0.86rem">Cargando serie histórica (' + esc(peRange.toUpperCase()) + ')…</div>' +
+          '</div>';
+        wireToggles();
+        return;
+      }
+
+      var res = buildPeSeries(mode);
 
       if (res.error) {
         host.innerHTML =
           '<div class="card" style="margin-bottom:16px">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px">' +
-              '<div><h3 style="margin:0">P/E Histórico y Bandas de Valoración</h3><p style="font-size:0.82rem;color:var(--ink-muted);margin:3px 0 0">Cada punto es el cierre del día; la línea punteada es el promedio.</p></div>' +
+              '<div><h3 style="margin:0">P/E Histórico y Bandas de Valoración</h3><p style="font-size:0.82rem;color:var(--ink-muted);margin:3px 0 0">Cada punto es el cierre del periodo; la línea punteada es el promedio.</p></div>' +
               toggleHtml +
             '</div>' +
             '<div style="padding:16px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border);font-size:0.86rem;color:var(--ink-secondary)">' + esc(res.error) + '</div>' +
@@ -352,7 +442,7 @@
 
       var poly = pts.map(function (p, i) { return xAt(i).toFixed(1) + ',' + yAt(p.pe).toFixed(1); }).join(' ');
       var area = poly + ' ' + xAt(pts.length - 1).toFixed(1) + ',' + (padT + innerH).toFixed(1) + ' ' + padL + ',' + (padT + innerH).toFixed(1);
-      var avgY = yAt(res.avg);
+      var avgY = yAt(res.centerRef);
 
       var yTicks = [0, 0.25, 0.5, 0.75, 1].map(function (f) {
         var v = minV + span * f;
@@ -366,21 +456,35 @@
       var maxX = Math.max(padL + 75, Math.min(W - padR - 75, xAt(maxI)));
       var minX = Math.max(padL + 75, Math.min(W - padR - 75, xAt(minI)));
 
-      var stepX = Math.max(1, Math.floor((pts.length - 1) / 3));
-      var xTicks = pts.map(function (p, i) {
-        if (i !== 0 && i !== pts.length - 1 && i % stepX !== 0) return '';
-        return '<text x="' + xAt(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.7">' + esc(p.d.slice(0, 7)) + '</text>';
+      var tickIdxSet = {};
+      [0, Math.round((pts.length - 1) / 3), Math.round(((pts.length - 1) * 2) / 3), pts.length - 1].forEach(function (idx) {
+        tickIdxSet[Math.max(0, Math.min(pts.length - 1, idx))] = true;
+      });
+      var xTicks = Object.keys(tickIdxSet).map(Number).sort(function (a, b) { return a - b; }).map(function (i) {
+        var anchor = i === 0 ? 'start' : (i === pts.length - 1 ? 'end' : 'middle');
+        return '<text x="' + xAt(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="' + anchor + '" font-size="10" fill="currentColor" opacity="0.7">' + esc(pts[i].d.slice(0, 7)) + '</text>';
       }).join('');
 
       var curY = yAt(curPt.pe);
       var pillY = Math.max(padT + 8, Math.min(padT + innerH - 8, curY));
+      var modeNote = mode === 'fwd'
+        ? (res.fwdClampedTo2y
+          ? ' (P/E adelantado usa BPA consenso vigente ' + fmtPrice(fwdEpsNow, cur) + ' y se acota a 2A máximo para evitar distorsión con precios antiguos.)'
+          : ' (Precio histórico ÷ BPA adelantado consenso vigente: ' + fmtPrice(fwdEpsNow, cur) + '.)')
+        : (peRange === 'max' && pts.length
+          ? ' (Serie P/E TTM disponible desde ' + pts[0].d.slice(0, 4) + ' según histórico de BPA reportado.)'
+          : (res.partialHistory ? ' (Base BPA TTM escalonada disponible.)' : ''));
+      var centerTag = res.isSkewed
+        ? ('Línea punteada: mediana ' + res.centerRef.toFixed(1) + 'x (promedio ' + res.avg.toFixed(1) + 'x con picos cíclicos)')
+        : ('Línea punteada: promedio ' + res.centerRef.toFixed(1) + 'x');
+      var centerCardTitle = res.isSkewed ? 'Mediana histórica (P50)' : 'Promedio histórico';
 
       host.innerHTML =
         '<div class="card" style="margin-bottom:16px">' +
           '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:10px">' +
             '<div>' +
               '<h3 style="margin:0">P/E Histórico de ' + esc(sym) + '</h3>' +
-              '<p style="font-size:0.82rem;color:var(--ink-muted);margin:3px 0 0">Cada punto es el cierre del día; la línea punteada es el promedio.' + (res.partialHistory ? ' (Base BPA de referencia vigente/escalonada disponible.)' : '') + '</p>' +
+              '<p style="font-size:0.82rem;color:var(--ink-muted);margin:3px 0 0">Cada punto es el cierre del periodo; la línea punteada es el promedio.' + esc(modeNote) + '</p>' +
             '</div>' +
             toggleHtml +
           '</div>' +
@@ -399,10 +503,8 @@
               '<text x="' + maxX.toFixed(1) + '" y="' + Math.max(14, yAt(res.maxPt.pe) - 8).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">Máximo ' + res.maxPt.pe.toFixed(1) + 'x · ' + esc(fmtMonthYear(res.maxPt.d)) + '</text>' +
               '<circle cx="' + xAt(minI).toFixed(1) + '" cy="' + yAt(res.minPt.pe).toFixed(1) + '" r="3.5" fill="#F8FAFC" stroke="' + strokeCol + '" stroke-width="2"/>' +
               '<text x="' + minX.toFixed(1) + '" y="' + Math.min(H - 18, yAt(res.minPt.pe) + 14).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">Mínimo ' + res.minPt.pe.toFixed(1) + 'x · ' + esc(fmtMonthYear(res.minPt.d)) + '</text>' +
-              /* Etiqueta píldora en eje Y */
               '<rect x="' + (W - padR + 4) + '" y="' + (pillY - 10).toFixed(1) + '" width="54" height="20" rx="5" fill="' + strokeCol + '"/>' +
               '<text x="' + (W - padR + 31) + '" y="' + (pillY + 4).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">' + curPt.pe.toFixed(1) + 'x</text>' +
-              /* Línea crosshair interactiva */
               '<line id="pe-crosshair" x1="0" y1="' + padT + '" x2="0" y2="' + (padT + innerH) + '" stroke="currentColor" stroke-opacity="0.35" stroke-dasharray="3 3" style="display:none"/>' +
               '<circle id="pe-dot" cx="0" cy="0" r="4.5" fill="' + strokeCol + '" stroke="#FFFFFF" stroke-width="2" style="display:none"/>' +
               xTicks +
@@ -410,18 +512,16 @@
             '<div id="pe-tooltip" class="chart-float-tip" hidden></div>' +
           '</div>' +
 
-          /* LEYENDA DE ZONAS */
           '<div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px;font-size:0.78rem">' +
             '<span class="sig sig-red">● Sobre lo habitual (&gt;' + res.p75.toFixed(1) + 'x)</span>' +
             '<span class="sig sig-amber">● Rango habitual (' + res.p25.toFixed(1) + 'x–' + res.p75.toFixed(1) + 'x)</span>' +
             '<span class="sig sig-green">● Bajo lo habitual (&lt;' + res.p25.toFixed(1) + 'x)</span>' +
-            '<span class="snapshot-tag">Línea punteada: promedio ' + res.avg.toFixed(1) + 'x</span>' +
+            '<span class="snapshot-tag">' + esc(centerTag) + '</span>' +
           '</div>' +
 
-          /* 3 TARJETAS DE PRECIO IMPLÍCITO (MÚLTIPLO × EPS ACTUAL) */
           '<div class="grid grid-3" style="gap:10px">' +
             impliedCard('Parte baja del rango (P25)', res.p25, sym, res.p25 * res.activeEps, cur) +
-            impliedCard('Promedio histórico', res.avg, sym, res.avg * res.activeEps, cur) +
+            impliedCard(centerCardTitle, res.centerRef, sym, res.centerRef * res.activeEps, cur) +
             impliedCard('Parte alta del rango (P75)', res.p75, sym, res.p75 * res.activeEps, cur) +
           '</div>' +
         '</div>';
@@ -441,6 +541,14 @@
     function wireToggles() {
       host.querySelectorAll('[data-pemode]').forEach(function (b) {
         b.addEventListener('click', function () { mode = b.getAttribute('data-pemode'); paint(); });
+      });
+      host.querySelectorAll('[data-perng]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var rId = b.getAttribute('data-perng');
+          if (rId === peRange) return;
+          if (rId === '5y' || rId === 'max') fetchExtendedRange(rId);
+          else { peRange = rId; paint(); }
+        });
       });
     }
 
@@ -714,11 +822,16 @@
     var netDebt = flat.netDebt != null ? flat.netDebt : 0;
     var isFin = Boolean(flat.isFinancial);
 
+    var defaultG = flat.expectedEpsGrowth != null && flat.expectedEpsGrowth > 0
+      ? Math.max(2, Math.min(22, Math.round(flat.expectedEpsGrowth)))
+      : Math.max(2, Math.min(20, Math.round(flat.revCagr != null ? flat.revCagr : 10)));
+
     var dcf = {
+      horizon: 10, // 10 (Estándar 2 etapas estilo Simply Wall St) | 5 (Conservador)
       fcfBase: (fcfTtm != null && fcfTtm > 0 && !isFin) ? fcfTtm : null,
-      growth: Math.max(2, Math.min(22, Math.round(flat.revCagr != null ? flat.revCagr : 10))),
-      wacc: flat.waccDefault || 9.0,
-      termG: 2.5,
+      growth: defaultG,
+      wacc: flat.waccDefault || 9.2,
+      termG: 3.0,
       editOpen: false
     };
 
@@ -729,16 +842,21 @@
       var tg = dcf.termG / 100;
       var pvSum = 0;
       var fcfN = dcf.fcfBase;
-      for (var t = 1; t <= 5; t++) {
-        fcfN = fcfN * (1 + g);
-        pvSum += fcfN / Math.pow(1 + r, t);
+      var yearly = [];
+      for (var t = 1; t <= dcf.horizon; t++) {
+        // En horizonte 10 años: años 1–5 crecen a g; años 6–10 desaceleran linealmente hacia perpetuidad tg
+        var stepG = (dcf.horizon === 10 && t > 5) ? (g - ((g - tg) * (t - 5)) / 5) : g;
+        fcfN = fcfN * (1 + stepG);
+        var pv = fcfN / Math.pow(1 + r, t);
+        pvSum += pv;
+        yearly.push({ year: t, rate: stepG * 100, fcf: fcfN, pv: pv });
       }
       var termVal = (fcfN * (1 + tg)) / (r - tg);
-      var pvTerm = termVal / Math.pow(1 + r, 5);
+      var pvTerm = termVal / Math.pow(1 + r, dcf.horizon);
       var eqVal = (pvSum + pvTerm) - (netDebt || 0);
       var perShare = eqVal / shares;
       if (!isFinite(perShare) || perShare <= 0) return null;
-      return { fairPerShare: perShare, pvSum: pvSum, pvTerm: pvTerm, eqVal: eqVal };
+      return { fairPerShare: perShare, pvSum: pvSum, pvTerm: pvTerm, eqVal: eqVal, yearly: yearly };
     }
 
     function paint() {
@@ -746,9 +864,9 @@
       var formHtml = dcf.editOpen ? (
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;padding:12px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border);margin-bottom:14px">' +
           '<div><label class="field-label" for="dcf-fcf-in">FCF base (en MM ' + esc(cur) + ')</label><input id="dcf-fcf-in" class="input num" type="number" step="10" value="' + (dcf.fcfBase ? (dcf.fcfBase / 1e6).toFixed(0) : '') + '" placeholder="Ej. 5000"></div>' +
-          '<div><label class="field-label" for="dcf-g-in">Crec. FCF 5A (%)</label><input id="dcf-g-in" class="input num" type="number" step="0.5" min="-5" max="35" value="' + dcf.growth + '"></div>' +
-          '<div><label class="field-label" for="dcf-wacc-in">Tasa descuento WACC (%)</label><input id="dcf-wacc-in" class="input num" type="number" step="0.25" min="5" max="20" value="' + dcf.wacc + '"></div>' +
-          '<div><label class="field-label" for="dcf-tg-in">Crec. perpetuo (%)</label><input id="dcf-tg-in" class="input num" type="number" step="0.25" min="0" max="4" value="' + dcf.termG + '"></div>' +
+          '<div><label class="field-label" for="dcf-g-in">Crec. Etapa 1 (Años 1–5, %)</label><input id="dcf-g-in" class="input num" type="number" step="0.5" min="-5" max="35" value="' + dcf.growth + '"></div>' +
+          '<div><label class="field-label" for="dcf-wacc-in">Tasa descuento CAPM/WACC (%)</label><input id="dcf-wacc-in" class="input num" type="number" step="0.25" min="5" max="20" value="' + dcf.wacc + '"></div>' +
+          '<div><label class="field-label" for="dcf-tg-in">Crec. perpetuo (%)</label><input id="dcf-tg-in" class="input num" type="number" step="0.25" min="0" max="4.5" value="' + dcf.termG + '"></div>' +
         '</div>'
       ) : '';
 
@@ -765,10 +883,11 @@
         var diffPct = ((fair - curPrice) / fair) * 100; // >0 = infravalorada
         var isUnder = diffPct > 20;
         var isOver = diffPct < -20;
-        var statusTxt = isUnder ? (diffPct.toFixed(1) + '% Infravalorada') : (isOver ? (Math.abs(diffPct).toFixed(1) + '% Sobrevalorada') : 'En rango adecuado (±20%)');
+        var statusTxt = diffPct > 0
+          ? (diffPct.toFixed(1) + '% Infravalorada')
+          : (Math.abs(diffPct).toFixed(1) + '% Sobrevalorada');
         var statusCol = isUnder ? 'var(--sig-green)' : (isOver ? 'var(--sig-red)' : 'var(--sig-amber)');
 
-        // Escala visual: 0 .. 1.45 * fair -> 0.8*fair = 55%, fair = 69%, 1.2*fair = 83%
         var maxScale = Math.max(fair * 1.45, curPrice * 1.15);
         var pctOf = function (v) { return Math.max(4, Math.min(98, (v / maxScale) * 100)); };
         var pPrice = pctOf(curPrice);
@@ -803,7 +922,17 @@
               '<span style="color:var(--sig-amber)">Adecuado (±20%)</span>' +
               '<span style="color:var(--sig-red)">20% Sobrevalorada</span>' +
             '</div>' +
-            '<div style="font-size:0.76rem;color:var(--ink-muted);margin-top:10px">Supuestos DCF (2 etapas): FCF base ' + esc(fmtCompact(dcf.fcfBase, cur)) + ' · Crec. 5A ' + dcf.growth + '% · WACC ' + dcf.wacc + '% · Perpetuidad ' + dcf.termG + '%. Estimación cuantitativa ilustrativa.</div>' +
+            '<div style="font-size:0.76rem;color:var(--ink-muted);margin-top:10px">Supuestos DCF (' + dcf.horizon + ' años): FCF base ' + esc(fmtCompact(dcf.fcfBase, cur)) + ' · Crec. Años 1–5: ' + dcf.growth + '%' + (dcf.horizon === 10 ? ' (desacelera años 6–10 a ' + dcf.termG + '%)' : '') + ' · Descuento CAPM: ' + dcf.wacc + '% · Perpetuidad: ' + dcf.termG + '%.</div>' +
+            '<details style="margin-top:10px;border-top:1px solid var(--border);padding-top:8px;font-size:0.8rem;color:var(--ink-secondary)">' +
+              '<summary style="cursor:pointer;font-weight:700;color:var(--ink)">Ver desglose del cálculo DCF (VP flujos, valor terminal y caja neta)</summary>' +
+              '<div class="grid grid-4" style="gap:8px;margin-top:8px">' +
+                '<div class="fv-kpi"><div class="fv-kpi-lbl">VP Flujos (Años 1–' + dcf.horizon + ')</div><div class="fv-kpi-val num" style="font-size:1rem">' + esc(fmtCompact(res.pvSum, cur)) + '</div></div>' +
+                '<div class="fv-kpi"><div class="fv-kpi-lbl">VP Valor Terminal</div><div class="fv-kpi-val num" style="font-size:1rem">' + esc(fmtCompact(res.pvTerm, cur)) + '</div></div>' +
+                '<div class="fv-kpi"><div class="fv-kpi-lbl">' + ((netDebt || 0) <= 0 ? '+ Caja Neta' : '− Deuda Neta') + '</div><div class="fv-kpi-val num" style="font-size:1rem">' + esc(fmtCompact(-(netDebt || 0), cur)) + '</div></div>' +
+                '<div class="fv-kpi"><div class="fv-kpi-lbl">Valor Equidad ÷ Acciones</div><div class="fv-kpi-val num" style="font-size:1rem">' + esc(fmtPrice(fair, cur)) + '</div></div>' +
+              '</div>' +
+              '<p style="margin:8px 0 0;font-size:0.75rem;color:var(--ink-muted)">Nota metodológica: Fundamenta parte del FCF TTM reportado (sin estimaciones propietarias de pago). Plataformas como Simply Wall St usan proyecciones consensuadas de analistas para los años 1–3 y tasa de perpetuidad ligada al bono del Tesoro a 10 años; puedes ajustar el FCF base o la tasa en "Editar supuestos DCF" para probar escenarios.</p>' +
+            '</details>' +
           '</div>';
       }
 
@@ -811,15 +940,28 @@
         '<div class="card" style="margin-bottom:16px">' +
           '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:10px">' +
             '<div>' +
-              '<span class="concept-tag">Modelo de Flujo de Caja Descontado (DCF 2 etapas)</span>' +
+              '<span class="concept-tag">Modelo de Flujo de Caja Descontado (DCF 2 etapas · ' + dcf.horizon + ' años)</span>' +
               '<h3 style="margin:4px 0 2px">Precio de la acción vs. Valor del flujo de caja futuro</h3>' +
               '<p style="font-size:0.82rem;color:var(--ink-muted);margin:0">Estimación del valor intrínseco de ' + esc(sym) + ' descontando sus flujos de caja libres proyectados.</p>' +
             '</div>' +
-            '<button type="button" class="btn btn-secondary btn-sm" id="dcf-edit-btn">' + (dcf.editOpen ? 'Ocultar supuestos' : 'Editar supuestos DCF') + '</button>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
+              '<div class="term-tf-group" aria-label="Horizonte DCF">' +
+                '<button type="button" class="term-tf-btn' + (dcf.horizon === 10 ? ' active' : '') + '" data-dcf-h="10">10 años (estándar)</button>' +
+                '<button type="button" class="term-tf-btn' + (dcf.horizon === 5 ? ' active' : '') + '" data-dcf-h="5">5 años (conservador)</button>' +
+              '</div>' +
+              '<button type="button" class="btn btn-secondary btn-sm" id="dcf-edit-btn">' + (dcf.editOpen ? 'Ocultar supuestos' : 'Editar supuestos DCF') + '</button>' +
+            '</div>' +
           '</div>' +
           formHtml + bodyHtml +
         '</div>';
 
+      host.querySelectorAll('[data-dcf-h]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          dcf.horizon = parseInt(b.getAttribute('data-dcf-h'), 10) || 10;
+          dcf.termG = dcf.horizon === 10 ? 3.0 : 2.5;
+          paint();
+        });
+      });
       var editBtn = host.querySelector('#dcf-edit-btn');
       if (editBtn) editBtn.addEventListener('click', function () { dcf.editOpen = !dcf.editOpen; paint(); });
       var actBtn = host.querySelector('#dcf-activate-manual');
@@ -836,7 +978,7 @@
           if (isFinite(vFcf) && vFcf > 0) dcf.fcfBase = vFcf * 1e6;
           if (isFinite(vG)) dcf.growth = Math.max(-5, Math.min(35, vG));
           if (isFinite(vW)) dcf.wacc = Math.max(5, Math.min(20, vW));
-          if (isFinite(vT)) dcf.termG = Math.max(0, Math.min(4, vT));
+          if (isFinite(vT)) dcf.termG = Math.max(0, Math.min(4.5, vT));
           paint();
         });
       });

@@ -438,9 +438,11 @@ export function build50Metrics({
   // Mapa plano de valores normalizados clave para otros módulos (DCF, Rivales, 13F señales)
   const flat = {};
   categories.forEach((cat) => cat.metrics.forEach((m) => { flat[m.key] = m.raw; }));
-  flat.waccDefault = beta != null && Number.isFinite(beta)
-    ? Number(Math.max(6.5, Math.min(14.5, 4.2 + Math.max(0.4, Math.min(2.2, beta)) * 4.8)).toFixed(2))
-    : 9.0;
+  // CAPM institucional (ajuste Blume sobre Beta acotada [0.8, 1.9], Rf 3.8%, ERP 4.6%)
+  const clampedBeta = beta != null && Number.isFinite(beta) ? Math.max(0.8, Math.min(1.9, beta)) : 1.0;
+  const blumeBeta = 0.67 * clampedBeta + 0.33;
+  flat.waccDefault = Number(Math.max(7.0, Math.min(11.8, 3.8 + blumeBeta * 4.6)).toFixed(2));
+  flat.blumeBeta = Number(blumeBeta.toFixed(2));
   flat.isFinancial = isFin;
   flat.piotroskiDetail = piotroski;
   flat.cccDetail = ccc;
