@@ -467,6 +467,33 @@ export function build50Metrics({
     gBlend = gRevFwd ?? gEpsFwd ?? revCagr ?? 8;
   }
   flat.dcfGrowth1 = Number(Math.max(2, Math.min(18, gBlend)).toFixed(1));
+  // Detección adaptativa de ciclo intensivo de CapEx (ej. IA / centros de datos en AMZN, GOOGL, META, MSFT, TSM):
+  // Si el negocio operativo es altamente rentable (NOPAT > 0, OCF > 75% NOPAT) pero el CapEx de expansión (>1.3x D&A)
+  // deprime temporalmente el FCF GAAP debajo de 65% de NOPAT, estimamos Owner Earnings (OCF - CapEx Mant., tope 85% NOPAT).
+  const nopat = (ebit != null && ebit > 0) ? (ebit * (1 - taxRate)) : (netIncome != null && netIncome > 0 ? netIncome : null);
+  const daAbs = da != null ? Math.abs(da) : null;
+  const capexToDa = (capexAbs != null && daAbs != null && daAbs > 0) ? (capexAbs / daAbs) : null;
+  const isCapexCycle = Boolean(
+    !isFin &&
+    nopat != null && nopat > 0 &&
+    ocf != null && ocf > nopat * 0.75 &&
+    (fcf == null || fcf <= 0 || fcf < nopat * 0.65) &&
+    (capexToDa == null || capexToDa > 1.30)
+  );
+  const maintCapex = (daAbs != null && daAbs > 0)
+    ? Math.max(daAbs, (capexAbs || 0) * 0.45)
+    : ((capexAbs || 0) * 0.50);
+  const ownerEarnings = (ocf != null && ocf > maintCapex) ? (ocf - maintCapex) : null;
+  const dcfFcfBase = (isCapexCycle && ownerEarnings != null)
+    ? Math.max(fcf != null && fcf > 0 ? fcf : 0, Math.min(ownerEarnings, nopat * 0.85))
+    : fcf;
+
+  flat.dcfFcfBase = dcfFcfBase;
+  flat.dcfIsCapexCycle = isCapexCycle;
+  flat.dcfCapexToDa = capexToDa != null ? Number(capexToDa.toFixed(2)) : null;
+  flat.nopat = nopat;
+  flat.capexAbs = capexAbs;
+  flat.daAbs = daAbs;
   flat.finCurrency = finCurrency || currency;
   flat.finToQuoteFx = Number(fx.toFixed(6));
   flat.isFinancial = isFin;

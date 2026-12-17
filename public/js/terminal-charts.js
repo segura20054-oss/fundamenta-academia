@@ -818,7 +818,10 @@
     var flat = (data.metrics50 && data.metrics50.flat) || {};
     var curPrice = data.quote && data.quote.price;
     var shares = data.quote && data.quote.shares;
-    var fcfTtm = flat.fcf != null ? flat.fcf : (data.metrics && data.metrics.fcf);
+    var fcfGaap = flat.fcf != null ? flat.fcf : (data.metrics && data.metrics.fcf);
+    var fcfNorm = flat.dcfFcfBase != null ? flat.dcfFcfBase : fcfGaap;
+    var isCapexCycle = Boolean(flat.dcfIsCapexCycle && fcfNorm != null && fcfNorm > 0);
+    var capexToDa = flat.dcfCapexToDa;
     var netDebt = flat.netDebt != null ? flat.netDebt : 0;
     var isFin = Boolean(flat.isFinancial);
 
@@ -829,7 +832,7 @@
         : Math.max(2, Math.min(18, Number((flat.revCagr != null ? flat.revCagr : 8).toFixed(1)))));
     var defaultWacc = flat.waccDefault || (cur === 'MXN' ? 13.0 : 8.5);
     var defaultTermG = flat.dcfTermG || (cur === 'MXN' ? 4.5 : 3.5);
-    var defaultFcf = (fcfTtm != null && fcfTtm > 0 && !isFin) ? fcfTtm : null;
+    var defaultFcf = (!isFin && fcfNorm != null && fcfNorm > 0) ? fcfNorm : null;
     var swsBeta = flat.swsBeta != null ? flat.swsBeta : 1.0;
     var swsRf = flat.swsRf != null ? flat.swsRf : (cur === 'MXN' ? 8.5 : 3.8);
     var swsErp = flat.swsErp != null ? flat.swsErp : (cur === 'MXN' ? 4.5 : 4.3);
@@ -838,6 +841,8 @@
     var dcf = {
       horizon: 10, // 10 (FCFE 2 etapas estilo Simply Wall St) | 5 (Conservador)
       fcfBase: defaultFcf,
+      useNormalized: isCapexCycle,
+      manualEdited: false,
       growth: defaultG,
       wacc: defaultWacc,
       termG: defaultTermG,
@@ -845,7 +850,9 @@
     };
 
     function computeDCF() {
-      if (!dcf.fcfBase || dcf.fcfBase <= 0 || !shares || shares <= 0 || dcf.wacc <= dcf.termG + 0.5) return null;
+      if (isFin && !dcf.manualEdited) return { errorReason: 'financial' };
+      if (!dcf.fcfBase || dcf.fcfBase <= 0 || !shares || shares <= 0) return { errorReason: 'negFcf' };
+      if (dcf.wacc <= dcf.termG + 0.5) return { errorReason: 'waccLow' };
       var r = dcf.wacc / 100;
       var g = dcf.growth / 100;
       var tg = dcf.termG / 100;
@@ -864,15 +871,34 @@
       }
       var termVal = (fcfN * (1 + tg)) / (r - tg);
       var pvTerm = termVal / Math.pow(1 + r, dcf.horizon);
-      // 10A usa FCFE puro descontado a Costo de Capital CAPM (sin restar deuda); 5A conserva ajuste de caja/deuda neta
+      // 10A usa FCFE puro descontado a Costo de Capital CAPM; 5A conserva ajuste de caja/deuda neta
       var eqVal = dcf.horizon === 10 ? (pvSum + pvTerm) : ((pvSum + pvTerm) - (netDebt || 0));
       var perShare = eqVal / shares;
-      if (!isFinite(perShare) || perShare <= 0) return null;
+      if (!isFinite(perShare) || perShare <= 0) {
+        return { errorReason: dcf.horizon === 5 ? 'highDebt' : 'negFcf' };
+      }
       return { fairPerShare: perShare, pvSum: pvSum, pvTerm: pvTerm, eqVal: eqVal, yearly: yearly };
     }
 
     function paint() {
       var res = computeDCF();
+      var capexNoticeHtml = '';
+      if (isCapexCycle && !dcf.manualEdited) {
+        var gaapLbl = (fcfGaap != null && isFinite(fcfGaap)) ? fmtCompact(fcfGaap, cur) : 'N/D';
+        var canToggleGaap = (fcfGaap != null && fcfGaap > 0);
+        capexNoticeHtml =
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:9px 12px;border-radius:9px;background:var(--bg-subtle);border:1px solid var(--border);margin-bottom:12px;font-size:0.78rem;color:var(--ink-secondary)">' +
+            '<span><strong style="color:var(--ink)">Ciclo expansivo de CapEx' + (capexToDa ? ' (' + capexToDa + '× D&A)' : '') + ':</strong> ' +
+              (dcf.useNormalized
+                ? 'El FCF GAAP (' + esc(gaapLbl) + ') está temporalmente deprimido por inversión en crecimiento; se aplica <strong>Flujo Normalizado (Owner Earnings: ' + esc(fmtCompact(fcfNorm, cur)) + ')</strong>.'
+                : 'Mostrando <strong>FCF GAAP crudo (' + esc(gaapLbl) + ')</strong> sin ajustar por CapEx de crecimiento (Owner Earnings estimado: ' + esc(fmtCompact(fcfNorm, cur)) + ').') +
+            '</span>' +
+            (canToggleGaap
+              ? '<button type="button" class="btn btn-ghost btn-sm" id="dcf-toggle-norm" style="font-size:0.74rem;padding:4px 9px">' + (dcf.useNormalized ? 'Comparar con FCF GAAP crudo' : 'Usar Flujo Normalizado') + '</button>'
+              : '') +
+          '</div>';
+      }
+
       var formHtml = dcf.editOpen ? (
         '<div style="padding:12px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border);margin-bottom:14px">' +
           '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">' +
@@ -888,12 +914,26 @@
       ) : '';
 
       var bodyHtml = '';
-      if (!res) {
+      if (!res || res.errorReason) {
+        var reason = res ? res.errorReason : 'negFcf';
+        var errTitle = reason === 'financial' ? 'Sector financiero (bancos / aseguradoras):'
+          : (reason === 'highDebt' ? 'Deuda neta superior al flujo a 5 años:'
+            : (reason === 'waccLow' ? 'Tasa de descuento demasiado baja:' : 'FCF negativo o no disponible:'));
+        var errMsg = reason === 'financial'
+          ? 'Los bancos y servicios financieros no se valúan con DCF tradicional de flujo libre. Ingresa un flujo normalizado manualmente si deseas simular un escenario.'
+          : (reason === 'highDebt'
+            ? 'Bajo el escenario conservador de 5 años, la deuda neta supera el valor presente descontado. Usa el horizonte estándar de 10 años o ajusta los supuestos.'
+            : (reason === 'waccLow'
+              ? 'La tasa de descuento CAPM debe superar el crecimiento perpetuo en al menos 0.5 puntos porcentuales.'
+              : 'Esta emisora registra Flujo de Caja Libre TTM negativo o no disponible. Ingresa un FCF normalizado manualmente para activar el modelo DCF ilustrativo.'));
         bodyHtml =
           '<div style="padding:16px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border);font-size:0.86rem">' +
-            '<strong>FCF negativo o sector financiero:</strong> ' +
-            '<span style="color:var(--ink-secondary)">' + (isFin ? 'Los bancos y servicios financieros no se valúan con DCF tradicional de flujo libre. ' : 'Esta emisora registra Flujo de Caja Libre TTM negativo o no disponible. ') + 'Ingresa un FCF normalizado manualmente para activar el modelo DCF ilustrativo.</span>' +
-            '<div style="margin-top:10px"><button type="button" class="btn btn-secondary btn-sm" id="dcf-activate-manual">Ingresar FCF normalizado</button></div>' +
+            '<strong>' + esc(errTitle) + '</strong> ' +
+            '<span style="color:var(--ink-secondary)">' + esc(errMsg) + '</span>' +
+            '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">' +
+              '<button type="button" class="btn btn-secondary btn-sm" id="dcf-activate-manual">' + (reason === 'highDebt' ? 'Editar supuestos DCF' : 'Ingresar FCF normalizado') + '</button>' +
+              (reason === 'highDebt' ? '<button type="button" class="btn btn-ghost btn-sm" id="dcf-switch-10y">Volver a 10 años (estándar)</button>' : '') +
+            '</div>' +
           '</div>';
       } else {
         var fair = res.fairPerShare;
@@ -909,14 +949,24 @@
         var pctOf = function (v) { return Math.max(4, Math.min(98, (v / maxScale) * 100)); };
         var pPrice = pctOf(curPrice);
         var pFair = pctOf(fair);
+        var pPriceBar = Math.max(15, pPrice);
+        var pFairBar = Math.max(15, pFair);
         var zUnder = pctOf(fair * 0.8);
         var zFairHi = pctOf(fair * 1.2);
-        var brLeft = Math.min(pPrice, pFair);
-        var brWidth = Math.max(2, Math.abs(pFair - pPrice));
+        var brLeft = Math.min(pPriceBar, pFairBar);
+        var brWidth = Math.max(2, Math.abs(pFairBar - pPriceBar));
 
         var thirdKpi = dcf.horizon === 10
           ? '<div class="fv-kpi"><div class="fv-kpi-lbl">Costo Capital CAPM (Ke)</div><div class="fv-kpi-val num" style="font-size:1rem">' + dcf.wacc + '%</div></div>'
           : '<div class="fv-kpi"><div class="fv-kpi-lbl">' + ((netDebt || 0) <= 0 ? '+ Caja Neta' : '− Deuda Neta') + '</div><div class="fv-kpi-val num" style="font-size:1rem">' + esc(fmtCompact(-(netDebt || 0), cur)) + '</div></div>';
+
+        var baseKindLabel = (dcf.useNormalized && isCapexCycle && !dcf.manualEdited)
+          ? 'Owner Earnings normalizado '
+          : (dcf.manualEdited ? 'FCF manual ' : 'FCF GAAP base ');
+
+        var extremeNote = Math.abs(diffPct) > 200
+          ? '<div style="font-size:0.75rem;color:var(--ink-muted);margin-top:6px">Nota: Cuando una emisora cotiza a múltiplos muy elevados sobre su generación de caja actual (p. ej. expectativas de nuevos negocios), el DCF tradicional refleja una brecha amplia respecto al precio de mercado.</div>'
+          : '';
 
         bodyHtml =
           '<div class="dcf-stage">' +
@@ -930,10 +980,10 @@
               '<div class="dcf-z-amber" style="width:' + Math.max(6, zFairHi - zUnder).toFixed(1) + '%"></div>' +
               '<div class="dcf-z-red" style="flex:1"></div>' +
               '<div class="dcf-bars-overlay">' +
-                '<div class="dcf-bar-item" style="width:' + pPrice.toFixed(1) + '%;background:#0F172A;border-right:3px solid #FBBF24">' +
+                '<div class="dcf-bar-item" style="width:' + pPriceBar.toFixed(1) + '%;min-width:118px;background:#0F172A;border-right:3px solid #FBBF24">' +
                   '<div class="dcf-bar-txt"><span>Precio actual</span><strong class="num">' + esc(fmtPrice(curPrice, cur)) + '</strong></div>' +
                 '</div>' +
-                '<div class="dcf-bar-item" style="width:' + pFair.toFixed(1) + '%;background:rgba(15,23,42,0.78);border-right:3px solid #FFFFFF">' +
+                '<div class="dcf-bar-item" style="width:' + pFairBar.toFixed(1) + '%;min-width:118px;background:rgba(15,23,42,0.78);border-right:3px solid #FFFFFF">' +
                   '<div class="dcf-bar-txt"><span>Valor del flujo de caja</span><strong class="num">' + esc(fmtPrice(fair, cur)) + '</strong></div>' +
                 '</div>' +
               '</div>' +
@@ -943,7 +993,8 @@
               '<span style="color:var(--sig-amber)">Adecuado (±20%)</span>' +
               '<span style="color:var(--sig-red)">20% Sobrevalorada</span>' +
             '</div>' +
-            '<div style="font-size:0.76rem;color:var(--ink-muted);margin-top:10px">Supuestos FCFE (' + dcf.horizon + ' años): FCF GAAP base ' + esc(fmtCompact(dcf.fcfBase, cur)) + (fxConverted ? ' (convertido de ' + esc(flat.finCurrency) + ' a ' + esc(cur) + ')' : '') + ' · Crec. Año 1: ' + dcf.growth + '%' + (dcf.horizon === 10 ? ' → desacelera a ' + dcf.termG + '% en Año 10' : '') + ' · CAPM (Ke): ' + dcf.wacc + '% · Perpetuidad: ' + dcf.termG + '%.</div>' +
+            '<div style="font-size:0.76rem;color:var(--ink-muted);margin-top:10px">Supuestos FCFE (' + dcf.horizon + ' años): ' + esc(baseKindLabel) + esc(fmtCompact(dcf.fcfBase, cur)) + (fxConverted ? ' (convertido de ' + esc(flat.finCurrency) + ' a ' + esc(cur) + ')' : '') + ' · Crec. Año 1: ' + dcf.growth + '%' + (dcf.horizon === 10 ? ' → desacelera a ' + dcf.termG + '% en Año 10' : '') + ' · CAPM (Ke): ' + dcf.wacc + '% · Perpetuidad: ' + dcf.termG + '%.</div>' +
+            extremeNote +
             '<details style="margin-top:10px;border-top:1px solid var(--border);padding-top:8px;font-size:0.8rem;color:var(--ink-secondary)">' +
               '<summary style="cursor:pointer;font-weight:700;color:var(--ink)">Ver desglose del cálculo DCF (VP flujos, valor terminal y CAPM)</summary>' +
               '<div class="grid grid-4" style="gap:8px;margin-top:8px">' +
@@ -952,7 +1003,7 @@
                 thirdKpi +
                 '<div class="fv-kpi"><div class="fv-kpi-lbl">Valor Equidad ÷ Acciones</div><div class="fv-kpi-val num" style="font-size:1rem">' + esc(fmtPrice(fair, cur)) + '</div></div>' +
               '</div>' +
-              '<p style="margin:8px 0 0;font-size:0.75rem;color:var(--ink-muted)">Metodología FCFE 2 Etapas (alineada a Simply Wall St): parte del FCF GAAP real LTM (OCF − CapEx), proyecta 10 años desacelerando suavemente desde el crecimiento consenso hasta la tasa perpetua (' + dcf.termG + '%, promedio 5A del bono a 10 años), y descuenta al Costo de Capital CAPM = Rf (' + swsRf + '%) + β acotada (' + swsBeta + ') × ERP (' + swsErp + '%). Estimación cuantitativa ilustrativa, editable en "Editar supuestos DCF".</p>' +
+              '<p style="margin:8px 0 0;font-size:0.75rem;color:var(--ink-muted)">Metodología FCFE 2 Etapas (alineada a Simply Wall St): parte del FCF GAAP real LTM (o de <em>Owner Earnings</em> = OCF − CapEx de mantenimiento, acotado al 85% del NOPAT, cuando una empresa rentable atraviesa un ciclo extraordinario de inversión en CapEx &gt; 1.3× D&A), proyecta 10 años desacelerando suavemente hasta la tasa perpetua (' + dcf.termG + '%) y descuenta al Costo de Capital CAPM = Rf (' + swsRf + '%) + β acotada (' + swsBeta + ') × ERP (' + swsErp + '%). Estimación cuantitativa ilustrativa, editable en "Editar supuestos DCF".</p>' +
             '</details>' +
           '</div>';
       }
@@ -973,7 +1024,7 @@
               '<button type="button" class="btn btn-secondary btn-sm" id="dcf-edit-btn">' + (dcf.editOpen ? 'Ocultar supuestos' : 'Editar supuestos DCF') + '</button>' +
             '</div>' +
           '</div>' +
-          formHtml + bodyHtml +
+          capexNoticeHtml + formHtml + bodyHtml +
         '</div>';
 
       host.querySelectorAll('[data-dcf-h]').forEach(function (b) {
@@ -987,9 +1038,19 @@
       if (editBtn) editBtn.addEventListener('click', function () { dcf.editOpen = !dcf.editOpen; paint(); });
       var actBtn = host.querySelector('#dcf-activate-manual');
       if (actBtn) actBtn.addEventListener('click', function () { dcf.editOpen = true; paint(); });
+      var sw10Btn = host.querySelector('#dcf-switch-10y');
+      if (sw10Btn) sw10Btn.addEventListener('click', function () { dcf.horizon = 10; dcf.termG = defaultTermG; paint(); });
+      var togNormBtn = host.querySelector('#dcf-toggle-norm');
+      if (togNormBtn) togNormBtn.addEventListener('click', function () {
+        dcf.useNormalized = !dcf.useNormalized;
+        dcf.fcfBase = dcf.useNormalized ? fcfNorm : fcfGaap;
+        paint();
+      });
       var rstBtn = host.querySelector('#dcf-reset-btn');
       if (rstBtn) rstBtn.addEventListener('click', function () {
         dcf.horizon = 10;
+        dcf.useNormalized = isCapexCycle;
+        dcf.manualEdited = false;
         dcf.fcfBase = defaultFcf;
         dcf.growth = defaultG;
         dcf.wacc = defaultWacc;
@@ -1005,7 +1066,7 @@
           var vG = parseFloat(host.querySelector('#dcf-g-in').value);
           var vW = parseFloat(host.querySelector('#dcf-wacc-in').value);
           var vT = parseFloat(host.querySelector('#dcf-tg-in').value);
-          if (isFinite(vFcf) && vFcf > 0) dcf.fcfBase = vFcf * 1e6;
+          if (isFinite(vFcf) && vFcf > 0) { dcf.fcfBase = vFcf * 1e6; dcf.manualEdited = true; }
           if (isFinite(vG)) dcf.growth = Math.max(-5, Math.min(35, vG));
           if (isFinite(vW)) dcf.wacc = Math.max(5, Math.min(20, vW));
           if (isFinite(vT)) dcf.termG = Math.max(0, Math.min(5.5, vT));
