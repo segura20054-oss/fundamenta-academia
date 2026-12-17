@@ -637,6 +637,9 @@
   gap: 6px;
   margin-bottom: 14px;
 }
+.m50-table .sig {
+  white-space: nowrap;
+}
 .m50-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));

@@ -705,34 +705,57 @@
     var visibleCats = active === 'all' ? cats : cats.filter(function (c) { return c.id === active; });
     if (!visibleCats.length) visibleCats = [cats[0]];
 
+    function buildCatTable(c, idxNum) {
+      return '<div style="' + (active === 'all' ? 'margin-top:16px' : '') + '">' +
+        (active === 'all'
+          ? '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">' +
+              '<h4 style="margin:0;font-size:0.96rem">Tabla ' + idxNum + ' · ' + esc(c.title) + '</h4>' +
+              '<span class="snapshot-tag">Métricas ' + esc(c.range) + '</span>' +
+            '</div>'
+          : '') +
+        '<div class="table-wrap">' +
+          '<table class="m50-table">' +
+            '<thead><tr>' +
+              '<th style="width:42px">#</th>' +
+              '<th style="min-width:190px">Métrica</th>' +
+              '<th style="text-align:right;min-width:110px">Valor</th>' +
+              '<th style="min-width:130px">Semáforo</th>' +
+              '<th>Lectura y explicación</th>' +
+            '</tr></thead>' +
+            '<tbody>' +
+              c.metrics.map(function (m) {
+                return '<tr title="' + esc(m.tip) + '">' +
+                  '<td class="num" style="color:var(--ink-muted);font-size:0.78rem">' + m.id + '</td>' +
+                  '<td><strong>' + esc(m.name) + '</strong></td>' +
+                  '<td class="td-num">' + esc(m.value) + '</td>' +
+                  '<td><span class="sig sig-' + esc(m.sig.color) + '">' + esc(m.sig.icon) + ' ' + esc(m.sig.text) + '</span></td>' +
+                  '<td style="font-size:0.83rem;color:var(--ink-secondary)">' + esc(m.tip) + '</td>' +
+                '</tr>';
+              }).join('') +
+            '</tbody>' +
+          '</table>' +
+        '</div>' +
+      '</div>';
+    }
+
     return '<div class="card" style="margin-bottom:16px">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">' +
         '<div>' +
-          '<span class="concept-tag" style="margin:0">Catálogo institucional · ' + (m50.totalCount || 50) + ' métricas normalizadas en 7 categorías</span>' +
+          '<span class="concept-tag" style="margin:0">Catálogo institucional · ' + (m50.totalCount || 50) + ' métricas normalizadas en 7 tablas</span>' +
           '<h3 style="margin:4px 0 0">Radiografía Fundamental Completa</h3>' +
         '</div>' +
-        '<span style="font-size:0.76rem;color:var(--ink-muted)">Pasa el cursor sobre cualquier tarjeta para ver su definición</span>' +
+        '<span style="font-size:0.76rem;color:var(--ink-muted)">Selecciona una categoría o visualiza las 7 tablas completas</span>' +
       '</div>' +
       '<div class="m50-cat-bar" role="tablist" aria-label="Categorías de métricas">' +
         cats.map(function (c) {
-          return '<button type="button" class="term-tf-btn' + (active === c.id ? ' active' : '') + '" style="border:1px solid var(--border)" role="tab" data-m50-cat="' + esc(c.id) + '">' + esc(c.title) + ' (' + esc(c.range) + ')</button>';
+          var isOn = active === c.id;
+          return '<button type="button" class="term-tf-btn' + (isOn ? ' active' : '') + '" style="border:1px solid var(--border)" role="tab" aria-selected="' + (isOn ? 'true' : 'false') + '" data-m50-cat="' + esc(c.id) + '">' + esc(c.title) + ' (' + esc(c.range) + ')</button>';
         }).join('') +
-        '<button type="button" class="term-tf-btn' + (active === 'all' ? ' active' : '') + '" style="border:1px solid var(--border)" role="tab" data-m50-cat="all">Ver todas (50)</button>' +
+        '<button type="button" class="term-tf-btn' + (active === 'all' ? ' active' : '') + '" style="border:1px solid var(--border)" role="tab" aria-selected="' + (active === 'all' ? 'true' : 'false') + '" data-m50-cat="all">Ver todas las tablas (50)</button>' +
       '</div>' +
       visibleCats.map(function (c) {
-        return (active === 'all' ? '<h4 style="margin:14px 0 8px;font-size:0.9rem;color:var(--ink-secondary)">' + esc(c.title) + ' (' + esc(c.range) + ')</h4>' : '') +
-          '<div class="m50-grid">' +
-            c.metrics.map(function (m) {
-              return '<div class="m50-item" title="' + esc(m.tip) + '">' +
-                '<div class="m50-top">' +
-                  '<span class="m50-lbl">' + m.id + '. ' + esc(m.name) + '</span>' +
-                  '<span class="sig sig-' + esc(m.sig.color) + '" style="font-size:0.66rem;padding:1px 6px;flex-shrink:0">' + esc(m.sig.icon) + ' ' + esc(m.sig.text) + '</span>' +
-                '</div>' +
-                '<div class="m50-val">' + esc(m.value) + '</div>' +
-                '<div class="m50-tip">' + esc(m.tip) + '</div>' +
-              '</div>';
-            }).join('') +
-          '</div>';
+        var realIdx = cats.indexOf(c) + 1;
+        return buildCatTable(c, realIdx);
       }).join('') +
     '</div>';
   }
