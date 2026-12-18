@@ -30,27 +30,52 @@ import { build50Metrics } from './lib/metrics50.mjs';
 function mergeSeries(primary, secondary) {
   if (!primary?.length) return secondary || [];
   if (!secondary?.length) return primary;
-  const secByYm = {};
-  for (const r of secondary) secByYm[r.period.slice(0, 7)] = r;
-  const seenYm = new Set();
+  const usedSecIdx = new Set();
+  const parseMs = (iso) => Date.parse(iso || '');
+  const MAX_DIFF_MS = 20 * 86400000; // Tolera calendarios fiscales 52/53 semanas (ej. 2026-09-03 vs 2026-08-31)
+
   const mergedList = primary.map((p) => {
-    const ym = p.period.slice(0, 7);
-    seenYm.add(ym);
-    const match = secByYm[ym];
-    if (!match) return p;
-    const merged = { ...match, ...p };
-    // Conservar campos que primary no tuvo pero secondary sí
-    for (const [k, v] of Object.entries(match)) {
-      if (merged[k] == null && v != null) merged[k] = v;
+    const pMs = parseMs(p.period);
+    let bestIdx = -1;
+    let bestDiff = Infinity;
+    for (let i = 0; i < secondary.length; i++) {
+      if (usedSecIdx.has(i)) continue;
+      const sMs = parseMs(secondary[i].period);
+      if (!Number.isFinite(pMs) || !Number.isFinite(sMs)) continue;
+      const diff = Math.abs(pMs - sMs);
+      if (diff <= MAX_DIFF_MS && diff < bestDiff) {
+        bestDiff = diff;
+        bestIdx = i;
+      }
     }
-    return enrichFinancialRow(merged);
-  });
-  // Incorporar periodos más recientes de secondary ausentes en primary (ej. Q4 implícito del 10-K)
-  const lastPrimaryYm = primary[primary.length - 1].period.slice(0, 7);
-  for (const s of secondary) {
-    const ym = s.period.slice(0, 7);
-    if (!seenYm.has(ym) && ym > lastPrimaryYm) {
-      mergedList.push(enrichFinancialRow({ ...s }));
+    if (bestIdx < 0) return p;
+    usedSecIdx.add(bestIdx);
+    const match = secondary[bestIdx];
+    const merged = { ...match, ...p };
+      // Conservar campos que primary no tuvo pero secondary sí
+      for (const [k, v] of Object.entries(match)) {
+        if (merged[k] == null && v != null) merged[k] = v;
+      }
+      if (merged.epsDiluted == null && merged.netIncome != null && merged.sharesDiluted > 0) {
+        merged.epsDiluted = merged.netIncome / merged.sharesDiluted;
+      }
+      return enrichFinancialRow(merged);
+    });
+
+  // Incorporar periodos con datos reales de secondary ausentes en primary (ej. Q4 implícito del 10-K)
+  const firstPrimaryMs = parseMs(primary[0].period);
+  for (let i = 0; i < secondary.length; i++) {
+    if (usedSecIdx.has(i)) continue;
+    const s = secondary[i];
+    const sMs = parseMs(s.period);
+    if (Number.isFinite(sMs) && Number.isFinite(firstPrimaryMs) && sMs >= firstPrimaryMs - MAX_DIFF_MS) {
+      if (s.revenue != null || s.netIncome != null || s.freeCashFlow != null) {
+        const copy = { ...s };
+        if (copy.epsDiluted == null && copy.netIncome != null && copy.sharesDiluted > 0) {
+          copy.epsDiluted = copy.netIncome / copy.sharesDiluted;
+        }
+        mergedList.push(enrichFinancialRow(copy));
+      }
     }
   }
   return mergedList.sort((a, b) => a.period.localeCompare(b.period));
@@ -124,6 +149,20 @@ export default async (req) => {
   const quarterly = secData?.quarterly?.length >= 4
     ? mergeSeries(secData.quarterly, yTs.quarterly)
     : (yTs.quarterly?.length ? yTs.quarterly : (secData?.quarterly || []));
+  // Completar BPA diluido (EPS) en trimestres Q4 donde 10-Q no reporta acciones ponderadas aisladas
+  const fallbackShares = summary?.defaultKeyStatistics?.sharesOutstanding?.raw
+    ?? annual.slice().reverse().find((a) => a.sharesDiluted > 0)?.sharesDiluted
+    ?? null;
+  for (let i = 0; i < quarterly.length; i++) {
+    const q = quarterly[i];
+    if (q.epsDiluted == null && q.netIncome != null) {
+      const sh = q.sharesDiluted
+        ?? quarterly[i - 1]?.sharesDiluted
+        ?? quarterly[i + 1]?.sharesDiluted
+        ?? fallbackShares;
+      if (sh && sh > 0) q.epsDiluted = q.netIncome / sh;
+    }
+  }
   const ltm = buildLtmRow(quarterly);
 
   const latestAnnual = annual.length ? annual[annual.length - 1] : null;

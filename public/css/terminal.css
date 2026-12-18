@@ -347,12 +347,26 @@
   font-weight: 700;
   border-top: 1px solid var(--border-strong);
 }
+.tikr-table thead th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  background: var(--table-head-bg, #0F172A);
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
+}
 .tikr-table tbody tr td:first-child {
   position: sticky;
   left: 0;
-  background: inherit;
-  min-width: 200px;
+  background: var(--bg-elevated);
+  border-right: 1px solid var(--border);
+  min-width: 195px;
   z-index: 2;
+}
+.tikr-table tbody tr.is-plotted td:first-child {
+  background: #EFF6FF;
+}
+[data-theme="dark"] .tikr-table tbody tr.is-plotted td:first-child {
+  background: #17243D;
 }
 .tikr-check {
   display: inline-flex;
@@ -371,6 +385,37 @@
   background: var(--sig-blue);
   color: #fff;
 }
+.tikr-col-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 5px;
+  white-space: nowrap;
+  transition: background 0.12s var(--ease), opacity 0.12s var(--ease);
+}
+.tikr-col-btn:hover { background: rgba(255, 255, 255, 0.14); }
+.tikr-col-btn .tikr-check {
+  margin-right: 0;
+  width: 15px;
+  height: 15px;
+  font-size: 0.66rem;
+  border-color: rgba(255, 255, 255, 0.45);
+  color: transparent;
+}
+.tikr-col-btn.is-on .tikr-check {
+  border-color: var(--sig-blue);
+  background: var(--sig-blue);
+  color: #fff;
+}
+.tikr-col-btn:not(.is-on) { opacity: 0.55; }
+.tikr-table td.is-col-off { opacity: 0.42; }
 .td-neg { color: var(--sig-red) !important; }
 
 /* InvestingPro-style Peer Position Bar */

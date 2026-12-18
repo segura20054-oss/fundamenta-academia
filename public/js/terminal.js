@@ -69,6 +69,7 @@
     finSubTab: 'is', // 'is' | 'bs' | 'cf' | 'ratios' | 'sankey'
     finFreq: 'annual', // 'annual' | 'quarterly' | 'ltm'
     finUnit: 'MM', // 'K' | 'MM' | 'B'
+    excludedPeriods: {}, // { annual: { '2020-09-03': true }, quarterly: { ... } }
     showLabels: true,
     plottedSeries: [
       { key: 'revenue', label: 'Ingresos totales', type: 'bar', color: SERIES_COLORS[0] },
@@ -126,13 +127,23 @@
   function getActiveFinRows() {
     if (!state.data || !state.data.financials) return [];
     var f = state.data.financials;
-    if (state.finFreq === 'quarterly') return (f.quarterly || []).slice(-8);
+    if (state.finFreq === 'quarterly') {
+      var qAll = (f.quarterly || []).filter(function (r) {
+        return r.revenue != null || r.netIncome != null || r.operatingCashFlow != null;
+      });
+      return (qAll.length ? qAll : (f.quarterly || [])).slice(-10);
+    }
     if (state.finFreq === 'ltm') {
-      var arr = (f.annual || []).slice(-6);
+      var arr = (f.annual || []).slice(-7);
       if (f.ltm) arr = arr.concat([f.ltm]);
       return arr;
     }
-    return (f.annual || []).slice(-7);
+    return (f.annual || []).slice(-8);
+  }
+
+  function getSelectedFinRows(rows) {
+    var ex = state.excludedPeriods[state.finFreq] || {};
+    return rows.filter(function (r) { return !ex[r.period]; });
   }
 
   function updateUrlTicker(sym) {
@@ -377,7 +388,10 @@
     state.ticker = String(ticker || 'AAPL').trim().toUpperCase();
     state.range = range || state.range || '1y';
     state.measure = null;
-    if (!forceFresh) state.customPeers = null;
+    if (!forceFresh) {
+      state.customPeers = null;
+      state.excludedPeriods = {};
+    }
     updateUrlTicker(state.ticker);
     highlightActiveChip();
 
@@ -1005,6 +1019,12 @@
     var d = state.data;
     var cur = d.profile.currency || 'USD';
     var rows = getActiveFinRows();
+    var chartRows = getSelectedFinRows(rows);
+    var totalCnt = rows.length;
+    var selCnt = chartRows.length;
+    var isLast4 = totalCnt > 4 && selCnt === 4 && rows.slice(-4).every(function (r) { return !(state.excludedPeriods[state.finFreq] || {})[r.period]; });
+    var isLast6 = totalCnt > 6 && selCnt === 6 && rows.slice(-6).every(function (r) { return !(state.excludedPeriods[state.finFreq] || {})[r.period]; });
+    var isAll = totalCnt > 0 && selCnt === totalCnt;
 
     host.innerHTML =
       /* TRÍO DE TARJETAS DE FLUJO DE CAJA TRIMESTRAL (OCF | CAPEX | FCF) */
@@ -1014,7 +1034,7 @@
       '<div class="tikr-builder-card">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">' +
           '<div>' +
-            '<span class="concept-tag" style="margin:0">Gráfica interactiva · clic en cualquier fila (máx. 6 series)</span>' +
+            '<span class="concept-tag" style="margin:0">Gráfica interactiva · clic en filas (métricas) y columnas (reportes)</span>' +
             '<h3 style="margin:4px 0 0">' + esc(d.profile.symbol) + ' — ' + esc(d.profile.name) + '</h3>' +
           '</div>' +
           '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
@@ -1028,7 +1048,7 @@
         '<div id="tikr-chart-kpis" style="display:flex;flex-wrap:wrap;gap:12px;font-size:0.8rem;margin-bottom:8px;color:var(--ink-secondary)"></div>' +
         '<div class="term-svg-host" id="tikr-chart-svg"></div>' +
 
-        /* CONTROLES TIKR: PERIODO Y UNIDADES */
+        /* CONTROLES TIKR: PERIODO, REPORTES EN GRÁFICA Y UNIDADES */
         '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">' +
           '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
             '<span style="font-size:0.78rem;font-weight:700;color:var(--ink-muted)">Periodo:</span>' +
@@ -1038,6 +1058,16 @@
               '<button type="button" class="term-tf-btn' + (state.finFreq === 'ltm' ? ' active' : '') + '" data-ffreq="ltm">Anual + LTM</button>' +
             '</div>' +
           '</div>' +
+          (totalCnt > 1 ? (
+            '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
+              '<span style="font-size:0.78rem;font-weight:700;color:var(--ink-muted)">Reportes (' + selCnt + '/' + totalCnt + '):</span>' +
+              '<div class="term-tf-group" role="group" aria-label="Seleccionar cantidad de reportes en gráfica">' +
+                (totalCnt > 4 ? '<button type="button" class="term-tf-btn' + (isLast4 ? ' active' : '') + '" data-fkeep="4">Últ. 4</button>' : '') +
+                (totalCnt > 6 ? '<button type="button" class="term-tf-btn' + (isLast6 ? ' active' : '') + '" data-fkeep="6">Últ. 6</button>' : '') +
+                '<button type="button" class="term-tf-btn' + (isAll ? ' active' : '') + '" data-fkeep="all">Todos</button>' +
+              '</div>' +
+            '</div>'
+          ) : '') +
           '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
             '<span style="font-size:0.78rem;font-weight:700;color:var(--ink-muted)">Unidades (' + esc(cur) + '):</span>' +
             '<div class="term-tf-group">' +
@@ -1063,6 +1093,18 @@
     host.querySelectorAll('[data-ffreq]').forEach(function (b) {
       b.addEventListener('click', function () { state.finFreq = b.getAttribute('data-ffreq'); renderFinanzasTab(host); });
     });
+    host.querySelectorAll('[data-fkeep]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var keep = b.getAttribute('data-fkeep');
+        var nextEx = {};
+        if (keep !== 'all') {
+          var n = parseInt(keep, 10) || 4;
+          rows.slice(0, Math.max(0, rows.length - n)).forEach(function (r) { nextEx[r.period] = true; });
+        }
+        state.excludedPeriods[state.finFreq] = nextEx;
+        renderFinanzasTab(host);
+      });
+    });
     host.querySelectorAll('[data-funit]').forEach(function (b) {
       b.addEventListener('click', function () { state.finUnit = b.getAttribute('data-funit'); renderFinanzasTab(host); });
     });
@@ -1084,14 +1126,14 @@
       global.FundamentaCharts.renderCashflowTrio(host.querySelector('#term-cf-trio'), d);
     }
 
-    paintTikrChart(rows);
+    paintTikrChart(chartRows, totalCnt);
 
     var subBody = host.querySelector('#fin-sub-body');
     if (state.finSubTab === 'sankey') renderSankeyAndSegments(subBody);
     else renderClickableFinTable(subBody, rows, FIN_TABLES[state.finSubTab] || FIN_TABLES.is);
   }
 
-  function paintTikrChart(rows) {
+  function paintTikrChart(rows, totalAvailable) {
     var pillsHost = document.getElementById('tikr-pills');
     var kpiHost = document.getElementById('tikr-chart-kpis');
     var svgHost = document.getElementById('tikr-chart-svg');
@@ -1129,7 +1171,20 @@
     });
 
     if (!rows.length) {
-      svgHost.innerHTML = '<p style="font-size:0.86rem;color:var(--ink-muted)">No hay periodos financieros disponibles en esta frecuencia.</p>';
+      kpiHost.innerHTML = '';
+      svgHost.innerHTML = totalAvailable > 0
+        ? '<div style="padding:24px;text-align:center;color:var(--ink-muted);font-size:0.86rem;border:1px dashed var(--border);border-radius:10px">' +
+            '<div>Ningún reporte seleccionado · Marca al menos una fecha con <strong>✓</strong> en la cabecera de la tabla.</div>' +
+            '<div style="margin-top:10px"><button type="button" class="btn btn-secondary btn-sm" id="tikr-restore-all-btn">Restaurar todos los reportes</button></div>' +
+          '</div>'
+        : '<p style="font-size:0.86rem;color:var(--ink-muted)">No hay periodos financieros disponibles en esta frecuencia.</p>';
+      var restAll = svgHost.querySelector('#tikr-restore-all-btn');
+      if (restAll) {
+        restAll.addEventListener('click', function () {
+          state.excludedPeriods[state.finFreq] = {};
+          renderFinanzasTab(document.getElementById('term-tab-body'));
+        });
+      }
       return;
     }
 
@@ -1206,7 +1261,7 @@
         var by = val >= 0 ? yAt(val) : zeroY;
         var bh = Math.max(2, Math.abs(yAt(val) - zeroY));
         barsSvg += '<rect x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="3" fill="' + s.color + '" opacity="0.92"/>';
-        if (state.showLabels && barSeries.length <= 4) {
+        if (state.showLabels && barSeries.length <= 4 && barW >= 20) {
           var txt = (s.isPct ? val.toFixed(1) + '%' : val.toLocaleString('en-US', { maximumFractionDigits: Math.abs(val) >= 100 ? 0 : 1 }));
           var ly = val >= 0 ? (by - 4) : (by + bh + 11);
           barsSvg += '<text x="' + (bx + barW / 2).toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" opacity="0.88">' + txt + '</text>';
@@ -1254,17 +1309,28 @@
     }
     var plottedKeys = {};
     state.plottedSeries.forEach(function (s) { plottedKeys[s.key] = s.color; });
+    var exMap = state.excludedPeriods[state.finFreq] || {};
 
     host.innerHTML =
       '<div class="table-wrap"><table class="tikr-table"><thead><tr><th>Métrica (clic para graficar)</th>' +
-        rows.map(function (r) { return '<th style="text-align:right">' + esc(r.period === 'LTM' ? 'LTM' : r.period) + '</th>'; }).join('') +
+        rows.map(function (r) {
+          var colOn = !exMap[r.period];
+          var lbl = r.period === 'LTM' ? 'LTM' : r.period;
+          return '<th style="text-align:right">' +
+            '<button type="button" class="tikr-col-btn' + (colOn ? ' is-on' : '') + '" data-fperiod="' + esc(r.period) + '" aria-pressed="' + (colOn ? 'true' : 'false') + '" aria-label="' + (colOn ? 'Excluir reporte ' + esc(lbl) + ' de la gráfica' : 'Incluir reporte ' + esc(lbl) + ' en la gráfica') + '" title="' + (colOn ? 'Quitar ' + esc(lbl) + ' de la gráfica' : 'Incluir ' + esc(lbl) + ' en la gráfica') + '">' +
+              '<span class="tikr-check" aria-hidden="true">' + (colOn ? '✓' : '') + '</span>' +
+              '<span>' + esc(lbl) + '</span>' +
+            '</button>' +
+          '</th>';
+        }).join('') +
       '</tr></thead><tbody>' +
         schema.map(function (meta) {
           var isOn = Boolean(plottedKeys[meta.key]);
           var cells = rows.map(function (r) {
             var v = r[meta.key];
             var negCls = (v != null && v < 0) ? ' td-neg' : '';
-            return '<td class="td-num' + negCls + '">' + esc(fmtFinCell(v, meta, state.finUnit)) + '</td>';
+            var offCls = exMap[r.period] ? ' is-col-off' : '';
+            return '<td class="td-num' + negCls + offCls + '">' + esc(fmtFinCell(v, meta, state.finUnit)) + '</td>';
           }).join('');
           return '<tr data-fkey="' + esc(meta.key) + '" class="' + (isOn ? 'is-plotted ' : '') + (meta.isSubtotal ? 'is-subtotal' : '') + '">' +
             '<td><span class="tikr-check">' + (isOn ? '✓' : '') + '</span>' + esc(meta.label) + '</td>' +
@@ -1272,7 +1338,18 @@
           '</tr>';
         }).join('') +
       '</tbody></table></div>' +
-      '<p style="font-size:0.78rem;color:var(--ink-muted);margin:8px 0 0">Nota contable: EE. UU. reporta en US-GAAP y la BMV en IFRS. En IFRS, otros ingresos operativos pueden hacer que SG&amp;A bruto supere al OpEx neto.</p>';
+      '<p style="font-size:0.78rem;color:var(--ink-muted);margin:8px 0 0">Consejo: haz clic en el cuadro <strong>✓</strong> junto a cada fecha en la cabecera para incluir o excluir ese reporte de la gráfica. EE. UU. reporta en US-GAAP y la BMV en IFRS.</p>';
+
+    host.querySelectorAll('[data-fperiod]').forEach(function (btn) {
+      btn.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        var per = btn.getAttribute('data-fperiod');
+        if (!state.excludedPeriods[state.finFreq]) state.excludedPeriods[state.finFreq] = {};
+        if (state.excludedPeriods[state.finFreq][per]) delete state.excludedPeriods[state.finFreq][per];
+        else state.excludedPeriods[state.finFreq][per] = true;
+        renderFinanzasTab(document.getElementById('term-tab-body'));
+      });
+    });
 
     host.querySelectorAll('tr[data-fkey]').forEach(function (tr) {
       tr.addEventListener('click', function () {
