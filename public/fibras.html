@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FIBRAs México — Fibrómetro Consolidado (16 Emisoras) · Fundamenta</title>
-  <meta name="description" content="Fibrómetro Consolidado de las 16 FIBRAs mexicanas en BMV/BIVA: precios CBFI y P/VL en vivo, métricas 3T26 (NOI, FFO, Ocupación, LTV), desglose fiscal RF vs RC con retención ISR 30%, calculadora de rentas netas y 3 gráficas sincronizadas.">
+  <title>FIBRAs y FIBRAs E México — Fibrómetro Consolidado (23 Emisoras) · Fundamenta</title>
+  <meta name="description" content="Fibrómetro Consolidado de las 23 FIBRAs y FIBRAs E mexicanas en BMV/BIVA: precios CBFI, NAV, descuento/premio y desempeño semanal/YTD en vivo contra IPC, Índice FIBRAs, Dólar y CETES 28d; métricas 3T26, retención ISR 30%, calculadora de meta pasiva y comparador cara a cara.">
   <link rel="stylesheet" href="css/design-system.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/terminal.css">
@@ -18,16 +18,16 @@
     <section class="fib-hero" aria-label="Resumen del Fibrómetro Consolidado">
       <div class="fib-hero-top">
         <div class="fib-hero-copy">
-          <span class="eyebrow" style="margin-bottom:6px;color:#93C5FD">SECTOR INMOBILIARIO BMV / BIVA · CORTE 3T26 + COTIZACIONES EN VIVO</span>
-          <h1 style="margin:0 0 6px;color:#F8FAFC">Fibrómetro Consolidado de Indicadores y Distribuciones</h1>
-          <p style="margin:0;font-size:0.9rem;color:#CBD5E1;max-width:740px">
-            Análisis fundamental y fiscal editable de las 16 FIBRAs activas en México: precios CBFI y descuento sobre valor en libros (P/VL) en vivo, métricas 3T26 (Ingresos, NOI, FFO, Ocupación, LTV), retención automática de ISR (30% sobre Resultado Fiscal) y simulador de rentas netas.
+          <span class="eyebrow" style="margin-bottom:6px;color:#93C5FD">BMV / BIVA · FIBRAs INMOBILIARIAS Y FIBRAs E · CORTE 3T26 + EN VIVO</span>
+          <h1 style="margin:0 0 6px;color:#F8FAFC">Fibrómetro Consolidado de Indicadores, NAV y Distribuciones</h1>
+          <p style="margin:0;font-size:0.9rem;color:#CBD5E1;max-width:760px">
+            Análisis fundamental, fiscal y de desempeño de las 23 FIBRAs y FIBRAs E activas en México: precios CBFI, NAV por título (% descuento/premio), rendimiento semanal y YTD frente a IPC, Índice FIBRAs, Dólar y CETES 28d, retención automática de ISR (30% sobre RF), simulador de meta pasiva y comparador cara a cara.
           </p>
         </div>
         <div class="fib-meta-grid">
           <div class="fib-meta-card">
             <span class="fib-meta-lbl">Universo</span>
-            <strong id="fib-meta-count">16 Fibras Activas</strong>
+            <strong id="fib-meta-count">23 FIBRAs y FIBRAs E</strong>
           </div>
           <div class="fib-meta-card">
             <span class="fib-meta-lbl">Régimen Fiscal</span>
@@ -38,8 +38,8 @@
             <strong>3T26 (M MXN y $/CBFI)</strong>
           </div>
           <div class="fib-meta-card">
-            <span class="fib-meta-lbl">Proyección</span>
-            <strong>Yield Trim. × 4</strong>
+            <span class="fib-meta-lbl">Benchmarks</span>
+            <strong>IPC · FIBRA IDX · USD · CETES</strong>
           </div>
         </div>
       </div>
@@ -50,10 +50,10 @@
             <button type="button" class="term-tf-btn active" id="fib-mode-live" aria-pressed="true">Precios en vivo (BMV)</button>
             <button type="button" class="term-tf-btn" id="fib-mode-base" aria-pressed="false">Precios corte 3T26</button>
           </div>
-          <button type="button" class="btn btn-sm fib-hero-btn" id="fib-refresh-btn" title="Actualizar precios y P/VL en vivo desde Yahoo Finance">↻ Actualizar precios</button>
+          <button type="button" class="btn btn-sm fib-hero-btn" id="fib-refresh-btn" title="Actualizar precios, YTD y benchmarks en vivo desde Yahoo Finance">↻ Actualizar precios</button>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
-          <label class="fib-switch" title="Excluye pagos extraordinarios (ej. FIBRAUP18 164.75%) de promedios y escalas para evitar distorsión">
+          <label class="fib-switch" title="Excluye pagos extraordinarios (ej. FIBRAUP18 164.75%) de promedios, rankings y escalas para evitar distorsión">
             <input type="checkbox" id="fib-excl-extra" checked>
             <span>Excluir extraordinarios (FIBRAUP18)</span>
           </label>
@@ -66,7 +66,7 @@
     <div id="fib-app" aria-live="polite">
       <div class="term-loading">
         <span class="eyebrow" style="justify-content:center">Cargando Fibrómetro Consolidado…</span>
-        <h3 style="margin:6px 0">Inicializando las 16 FIBRAs mexicanas</h3>
+        <h3 style="margin:6px 0">Inicializando las 23 FIBRAs y FIBRAs E mexicanas</h3>
       </div>
     </div>
   </main>

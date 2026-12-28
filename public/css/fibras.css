@@ -446,3 +446,211 @@
   line-height: 1.65;
   overflow-x: auto;
 }
+
+/* ---------------- V2: BARRA MACRO & BENCHMARKS ---------------- */
+.fib-macro-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+@media (max-width: 960px) { .fib-macro-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .fib-macro-grid { grid-template-columns: 1fr; } }
+
+.fib-macro-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: var(--shadow-sm);
+}
+.fib-macro-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.fib-macro-lbl {
+  font-size: 0.69rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+.fib-macro-val {
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.fib-macro-sub {
+  font-size: 0.72rem;
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.fib-cetes-in {
+  width: 68px;
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-subtle);
+  color: var(--sig-blue);
+  text-align: right;
+}
+
+/* Rank Badges & NAV Discount/Premium */
+.fib-rank-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  font-weight: 800;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-strong);
+  color: var(--ink-secondary);
+}
+.fib-rank-top {
+  background: var(--sig-green-bg);
+  border-color: var(--sig-green-border);
+  color: var(--sig-green);
+}
+.fib-fe-tag {
+  display: inline-block;
+  font-size: 0.6rem;
+  font-weight: 800;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(14, 165, 233, 0.14);
+  color: #0284C7;
+  border: 1px solid rgba(14, 165, 233, 0.32);
+  margin-left: 3px;
+  vertical-align: middle;
+}
+[data-theme="dark"] .fib-fe-tag {
+  color: #38BDF8;
+}
+
+/* ---------------- V2: DESEMPEÑO SEMANAL & YTD ---------------- */
+.fib-perf-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-sm);
+}
+.fib-perf-layout {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 960px) { .fib-perf-layout { grid-template-columns: 1fr; } }
+
+.fib-perf-mini-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+.fib-perf-mini-tbl th,
+.fib-perf-mini-tbl td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.fib-perf-mini-tbl th {
+  font-size: 0.69rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  text-align: right;
+}
+.fib-perf-mini-tbl th:first-child,
+.fib-perf-mini-tbl td:first-child { text-align: left; }
+@media (max-width: 520px) {
+  .fib-perf-mini-tbl { font-size: 0.72rem; }
+  .fib-perf-mini-tbl th, .fib-perf-mini-tbl td { padding: 5px 5px; }
+}
+.fib-perf-bench-row td {
+  background: var(--bg-subtle);
+  font-weight: 800;
+}
+
+/* ---------------- V2: META PASIVA (TOP 5 CAPITAL NECESARIO) ---------------- */
+.fib-goal-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+@media (max-width: 960px) { .fib-goal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .fib-goal-grid { grid-template-columns: 1fr; } }
+.fib-goal-mini {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 11px;
+  cursor: pointer;
+  transition: border-color 0.14s var(--ease);
+}
+.fib-goal-mini:hover { border-color: var(--sig-blue); }
+.fib-goal-mini.active {
+  border-color: var(--sig-green);
+  background: var(--sig-green-bg);
+}
+
+/* ---------------- V2: COMPARADOR CARA A CARA ---------------- */
+.fib-cmp-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  margin: 18px 0;
+  box-shadow: var(--shadow-sm);
+}
+.fib-cmp-pickers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+@media (max-width: 820px) { .fib-cmp-pickers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 460px) { .fib-cmp-pickers { grid-template-columns: 1fr; } }
+.fib-cmp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.81rem;
+}
+.fib-cmp-table th, .fib-cmp-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  white-space: nowrap;
+}
+.fib-cmp-table th:first-child, .fib-cmp-table td:first-child {
+  text-align: left;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+.fib-cmp-best {
+  color: var(--sig-green);
+  font-weight: 800;
+  background: var(--sig-green-bg);
+  border-radius: 5px;
+}

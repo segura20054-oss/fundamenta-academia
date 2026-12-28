@@ -71,8 +71,8 @@ for (const f of jsonFiles) {
     if (path.basename(f) === 'fibras-base.json') {
       const list = parsed.fibras || [];
       const bad = list.filter((x) => !x.ticker || !Array.isArray(x.segmentos_filtro) || x.rf_cbfi < 0 || x.rc_cbfi < 0);
-      if (list.length < 16 || bad.length > 0) fail(`${rel}: estructura inválida (${list.length} filas, ${bad.length} inválidas)`);
-      else ok(`${rel} (${list.length} FIBRAs válidas)`);
+      if (list.length < 23 || bad.length > 0) fail(`${rel}: estructura inválida (${list.length} filas, ${bad.length} inválidas)`);
+      else ok(`${rel} (${list.length} FIBRAs y FIBRAs E válidas)`);
     } else {
       ok(`${rel} (JSON válido)`);
     }
@@ -137,8 +137,9 @@ if (baseUrl) {
     return true;
   });
 
-  await checkJson('GET /api/fibras (16 FIBRAs BMV)', '/api/fibras', (d) => {
-    if ((d.loadedCount || 0) < 14) return `solo ${d.loadedCount} precios cargados`;
+  await checkJson('GET /api/fibras (23 FIBRAs BMV + Benchmarks)', '/api/fibras', (d) => {
+    if ((d.loadedCount || 0) < 20) return `solo ${d.loadedCount} precios cargados`;
+    if (!d.benchmarks?.ipc?.price || !d.benchmarks?.usdMxn?.price) return 'faltan benchmarks IPC/USD';
     return true;
   });
 
