@@ -12,13 +12,17 @@
   <div id="site-header-mount"></div>
 
   <main id="main-content" class="container section" style="padding-top:22px">
-    <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+    <section class="page-hero-band" aria-label="Encabezado Comparador Multi-Empresa">
       <div>
-        <h1 style="margin:0 0 4px">Comparador de Empresas</h1>
-        <p style="margin:0;font-size:0.9rem;color:var(--ink-muted)">Contrasta hasta 5 emisoras en paralelo con ranking cuantitativo, desempeño relativo Base 100 y análisis de dispersión.</p>
+        <span class="eyebrow">Benchmarking Cuantitativo · Hasta 5 Emisoras</span>
+        <h1>Comparador Multi-Empresa</h1>
+        <p>Contrasta acciones de EE. UU., BMV y FIBRAs en paralelo con ranking automático (1°/2°/3°), curvas Base 100 y diagrama de dispersión.</p>
       </div>
-      <div id="cmp-meta" class="snapshot-tag">Hasta 5 emisoras</div>
-    </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <a class="btn btn-sm" href="fibras.html" style="background:rgba(16,185,129,0.18);color:#A7F3D0;border:1px solid rgba(52,211,153,0.4);font-weight:700">Comparador FIBRAs →</a>
+        <div id="cmp-meta" class="snapshot-tag">Hasta 5 emisoras</div>
+      </div>
+    </section>
 
     <!-- BARRA DE SELECCIÓN DE EMPRESAS + PRESETS -->
     <div class="card" style="padding:14px 16px;margin-bottom:16px">
@@ -41,6 +45,7 @@
         <button type="button" class="term-chip bmv" data-cmp-preset="WALMEX.MX,FEMSAUBD.MX,AC.MX,BIMBOA.MX">BMV Consumo</button>
         <button type="button" class="term-chip bmv" data-cmp-preset="GAPB.MX,ASURB.MX,OMAB.MX">BMV Aeropuertos</button>
         <button type="button" class="term-chip bmv" data-cmp-preset="GFNORTEO.MX,GFINBURO.MX,BBAJIOO.MX,NU">Banca MX vs. NU</button>
+        <button type="button" class="term-chip bmv" data-cmp-preset="FUNO11.MX,FMTY14.MX,FIBRAPL14.MX,FCFE18.MX">FIBRAs Líderes</button>
       </div>
     </div>
 

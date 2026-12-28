@@ -13,16 +13,34 @@
   <div id="site-header-mount"></div>
 
   <main id="main-content" class="container section" style="padding-top:26px">
-    <!-- CABECERA DEL HUB DE ACADEMIA -->
-    <section class="acad-hero-card">
+    <!-- CABECERA INSTITUCIONAL DEL HUB DE ACADEMIA -->
+    <section class="page-hero-band" aria-label="Encabezado Academia de Análisis Fundamental">
       <div style="flex:1 1 380px;min-width:0">
         <span class="eyebrow">Programa Formativo · 4 Niveles + Certificación</span>
-        <h1 style="margin:4px 0 8px">Academia de Análisis Fundamental</h1>
-        <p style="margin:0;font-size:0.95rem;color:var(--ink-secondary);max-width:64ch">
-          Domina la lectura de estados financieros, detecta distorsiones contables, aplica umbrales objetivos y construye criterio propio antes de operar en el mercado real.
+        <h1>Academia de Análisis Fundamental</h1>
+        <p>
+          Domina la lectura de estados financieros, detecta distorsiones contables, aplica umbrales objetivos y aplica cada herramienta directamente en el mercado real.
         </p>
       </div>
-      <div class="acad-progress-panel" id="acad-progress-box"></div>
+      <div class="acad-progress-panel" id="acad-progress-box" style="background:rgba(255,255,255,0.08);border-color:rgba(148,163,184,0.28);color:#F8FAFC"></div>
+    </section>
+
+    <!-- PUENTE DIRECTO: APLICA LO APRENDIDO EN EL MERCADO REAL -->
+    <section class="section-tight" style="padding-top:4px;padding-bottom:12px">
+      <div class="grid grid-3" style="gap:10px">
+        <a class="home-pulse-row" href="analizar.html">
+          <div><strong style="font-size:0.84rem">Practica en el Terminal</strong><div style="font-size:0.74rem;color:var(--ink-muted)">50 métricas, DCF y PER histórico en vivo</div></div>
+          <span style="font-size:0.78rem;font-weight:700;color:var(--sig-blue)">Abrir →</span>
+        </a>
+        <a class="home-pulse-row" href="fibras.html">
+          <div><strong style="font-size:0.84rem">Practica con 23 FIBRAs MX</strong><div style="font-size:0.74rem;color:var(--ink-muted)">NAV, ISR 30% (RF vs. RC) y Meta Pasiva</div></div>
+          <span style="font-size:0.78rem;font-weight:700;color:var(--sig-green)">Abrir →</span>
+        </a>
+        <a class="home-pulse-row" href="smart-money.html">
+          <div><strong style="font-size:0.84rem">Analiza Portafolios 13F</strong><div style="font-size:0.74rem;color:var(--ink-muted)">Top 10 superinversores oficiales SEC</div></div>
+          <span style="font-size:0.78rem;font-weight:700;color:var(--sig-blue)">Abrir →</span>
+        </a>
+      </div>
     </section>
 
     <!-- 4 NIVELES DEL PROGRAMA -->
@@ -130,9 +148,9 @@
         if (progBox) {
           progBox.innerHTML =
             '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center">' +
-              '<div><div class="num" style="font-size:1.25rem;font-weight:800">' + passedCount + ' / 4</div><div style="font-size:0.72rem;color:var(--ink-muted)">Niveles aprobados</div></div>' +
-              '<div><div class="num" style="font-size:1.25rem;font-weight:800">' + (st.xp || 0) + '</div><div style="font-size:0.72rem;color:var(--ink-muted)">Puntos XP</div></div>' +
-              '<div><div class="num" style="font-size:1.25rem;font-weight:800">' + (st.finalExam && st.finalExam.passed ? (st.finalExam.bestScore + '%') : 'Pend.') + '</div><div style="font-size:0.72rem;color:var(--ink-muted)">Examen Final</div></div>' +
+              '<div><div class="num" style="font-size:1.25rem;font-weight:800;color:#FFFFFF">' + passedCount + ' / 4</div><div style="font-size:0.72rem;color:#CBD5E1">Niveles aprobados</div></div>' +
+              '<div><div class="num" style="font-size:1.25rem;font-weight:800;color:#38BDF8">' + (st.xp || 0) + '</div><div style="font-size:0.72rem;color:#CBD5E1">Puntos XP</div></div>' +
+              '<div><div class="num" style="font-size:1.25rem;font-weight:800;color:#34D399">' + (st.finalExam && st.finalExam.passed ? (st.finalExam.bestScore + '%') : 'Pend.') + '</div><div style="font-size:0.72rem;color:#CBD5E1">Examen Final</div></div>' +
             '</div>';
         }
 

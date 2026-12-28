@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Fundamenta · Análisis de Renta Variable y Academia Financiera</title>
-  <meta name="description" content="Plataforma profesional de análisis fundamental en vivo (+10,450 acciones de EE. UU., BMV México e índices globales), mapas de mercado, comparador y Academia estructurada.">
+  <title>Fundamenta · Terminal de Renta Variable, FIBRAs México, 13F y Academia</title>
+  <meta name="description" content="Plataforma profesional de análisis fundamental en vivo: +10,450 acciones (EE. UU. y BMV), 50 métricas + DCF 2 Etapas, Fibrómetro de 23 FIBRAs/FIBRAs E, Mapas completos, 13F Smart Money y Academia estructurada.">
   <link rel="stylesheet" href="css/design-system.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/terminal.css">
@@ -12,151 +12,228 @@
 <body data-page="inicio">
   <div id="site-header-mount"></div>
 
-  <!-- CINTA DE MERCADOS GLOBALES EN VIVO -->
-  <div class="market-strip" aria-label="Cotizaciones de índices principales">
+  <!-- CINTA DE MERCADOS GLOBALES Y MÉXICO EN VIVO -->
+  <div class="market-strip" aria-label="Cotizaciones de índices principales, dólar y FIBRAs">
     <div class="container market-strip-inner" id="home-market-strip">
-      <span style="color:var(--ink-muted);font-family:var(--font-mono)">Cargando índices globales…</span>
+      <span style="color:var(--ink-muted);font-family:var(--font-mono)">Cargando índices globales, Dólar y FIBRAs…</span>
     </div>
   </div>
 
   <main id="main-content">
-    <!-- HERO INSTITUCIONAL 50% ANÁLISIS / 50% ACADEMIA -->
-    <section class="container" style="padding:38px 20px 26px">
-      <div class="card" style="padding:clamp(22px, 3.5vw, 36px);background:linear-gradient(135deg, #0F172A 0%, #172554 100%);color:#F8FAFC;border:1px solid #1E3A8A">
-        <div class="grid grid-2" style="align-items:center;gap:28px">
+    <!-- HERO EJECUTIVO DE COMANDO (80% MERCADO) -->
+    <section class="container" style="padding:26px 20px 22px">
+      <div class="card" style="padding:clamp(20px, 3vw, 32px);background:linear-gradient(135deg, #0B1426 0%, #132240 58%, #0F2942 100%);color:#F8FAFC;border:1px solid rgba(59, 130, 246, 0.32)">
+        <div class="grid grid-2" style="align-items:center;gap:24px">
           <div>
-            <span style="font-family:var(--font-mono);font-size:0.75rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#60A5FA">Terminal de Mercado + Academia Financiera</span>
-            <h1 style="color:#FFFFFF;margin:8px 0 12px">Analiza cualquier empresa con datos reales y criterio fundamental.</h1>
-            <p style="color:#CBD5E1;font-size:0.98rem;margin:0 0 18px;max-width:58ch">
-              Accede en tiempo real a estados financieros interactivos, mapas completos del S&amp;P 500, Nasdaq 100, BMV México e índices internacionales, junto con un programa estructurado de formación analítica.
+            <span style="font-family:var(--font-mono);font-size:0.74rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#60A5FA">Centro de Comando · EE. UU., BMV México y 23 FIBRAs</span>
+            <h1 style="color:#FFFFFF;margin:6px 0 10px">Analiza acciones, FIBRAs y portafolios 13F con datos reales.</h1>
+            <p style="color:#CBD5E1;font-size:0.95rem;margin:0 0 16px;max-width:58ch">
+              50 métricas fundamentales, valuación DCF y PER histórico, Fibrómetro fiscal (ISR 30% RF vs. RC), mapas completos de índices y seguimiento oficial SEC EDGAR en un solo lugar.
             </p>
 
             <!-- BUSCADOR DIRECTO EN PORTADA -->
-            <form id="home-hero-search" style="display:flex;gap:8px;max-width:520px;margin-bottom:16px;position:relative">
+            <form id="home-hero-search" style="display:flex;gap:8px;max-width:540px;margin-bottom:10px;position:relative">
               <div class="term-search-wrap" style="flex:1">
-                <input id="home-search-input" class="input" type="search" autocomplete="off" placeholder="Buscar entre +10,450 acciones (ej. AAPL, NVDA, WALMEX.MX, FUNO11.MX)..." style="background:#FFFFFF;color:#0F172A;border:none;padding:11px 14px" aria-label="Buscar empresa para analizar">
+                <input id="home-search-input" class="input" type="search" autocomplete="off" placeholder="Buscar entre +10,450 emisoras (ej. AAPL, MU, AMZN, FUNO11.MX, FCFE18.MX)..." style="background:#FFFFFF;color:#0F172A;border:none;padding:11px 14px" aria-label="Buscar empresa para analizar">
                 <div id="home-search-dd" class="term-dropdown" role="listbox" style="color:var(--ink)"></div>
               </div>
               <button type="submit" class="btn" style="background:#2563EB;color:#FFFFFF;border:none;padding:0 18px;font-weight:700">Analizar</button>
             </form>
 
-            <div style="display:flex;flex-wrap:wrap;gap:10px">
-              <a class="btn" href="analizar.html" style="background:#FFFFFF;color:#0F172A;font-weight:700">Abrir Terminal →</a>
-              <a class="btn" href="mapa.html" style="background:rgba(255,255,255,0.12);color:#FFFFFF;border:1px solid rgba(255,255,255,0.24)">Mapa de Mercado</a>
-              <a class="btn" href="academia.html" style="background:rgba(255,255,255,0.12);color:#FFFFFF;border:1px solid rgba(255,255,255,0.24)">Entrar a la Academia →</a>
+            <!-- CHIPS DE ACCESO RÁPIDO -->
+            <div class="home-quick-chips" aria-label="Accesos rápidos de emisoras">
+              <span style="font-size:0.72rem;color:#94A3B8;font-weight:700">Rápido:</span>
+              <a class="home-chip" href="analizar.html?ticker=NVDA">NVDA</a>
+              <a class="home-chip" href="analizar.html?ticker=AAPL">AAPL</a>
+              <a class="home-chip" href="analizar.html?ticker=MU">MU</a>
+              <a class="home-chip" href="analizar.html?ticker=AMZN">AMZN</a>
+              <a class="home-chip" href="analizar.html?ticker=FUNO11.MX">FUNO11.MX</a>
+              <a class="home-chip" href="analizar.html?ticker=FCFE18.MX">FCFE18.MX</a>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:9px">
+              <a class="btn" href="analizar.html" style="background:#FFFFFF;color:#0F172A;font-weight:800">Abrir Terminal →</a>
+              <a class="btn" href="fibras.html" style="background:rgba(16,185,129,0.18);color:#A7F3D0;border:1px solid rgba(52,211,153,0.42);font-weight:700">Fibrómetro 23 FIBRAs</a>
+              <a class="btn" href="mapa.html" style="background:rgba(255,255,255,0.10);color:#FFFFFF;border:1px solid rgba(255,255,255,0.22)">Mapa de Calor</a>
             </div>
           </div>
 
-          <!-- RESUMEN EJECUTIVO DE COBERTURA -->
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-            <a href="analizar.html" style="text-decoration:none;padding:16px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#FFFFFF">
-              <div class="num" style="font-size:1.55rem;font-weight:800;color:#38BDF8">+10,450</div>
-              <div style="font-size:0.84rem;font-weight:700;margin-top:2px">Emisoras Disponibles</div>
-              <div style="font-size:0.76rem;color:#94A3B8;margin-top:3px">Directorio completo EE. UU. (NYSE/NASDAQ), 107 BMV México y ADRs.</div>
+          <!-- COBERTURA REAL ACTUALIZADA (4 TARJETAS) -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px">
+            <a href="analizar.html" style="text-decoration:none;padding:15px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#FFFFFF">
+              <div class="num" style="font-size:1.5rem;font-weight:800;color:#38BDF8">+10,450</div>
+              <div style="font-size:0.84rem;font-weight:700;margin-top:2px">Emisoras en Vivo</div>
+              <div style="font-size:0.75rem;color:#94A3B8;margin-top:3px">NYSE/NASDAQ, 107 BMV México y ADRs con 50 métricas + DCF.</div>
             </a>
-            <a href="mapa.html" style="text-decoration:none;padding:16px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#FFFFFF">
-              <div class="num" style="font-size:1.55rem;font-weight:800;color:#34D399">Índices 100%</div>
+            <a href="fibras.html" style="text-decoration:none;padding:15px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#FFFFFF">
+              <div class="num" style="font-size:1.5rem;font-weight:800;color:#34D399">23 FIBRAs</div>
+              <div style="font-size:0.84rem;font-weight:700;margin-top:2px">Fibrómetro México</div>
+              <div style="font-size:0.75rem;color:#94A3B8;margin-top:3px">FIBRAs y FIBRAs E: NAV, ISR 30%, YTD vs. CETES y Meta Pasiva.</div>
+            </a>
+            <a href="mapa.html" style="text-decoration:none;padding:15px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#FFFFFF">
+              <div class="num" style="font-size:1.5rem;font-weight:800;color:#FBBF24">100% Índices</div>
               <div style="font-size:0.84rem;font-weight:700;margin-top:2px">Mapas Completos</div>
-              <div style="font-size:0.76rem;color:#94A3B8;margin-top:3px">503 S&amp;P 500, 101 Nasdaq 100, 107 BMV y 25 índices mundiales.</div>
+              <div style="font-size:0.75rem;color:#94A3B8;margin-top:3px">503 S&amp;P 500, 101 Nasdaq 100, 107 BMV y 25 índices globales.</div>
             </a>
-            <a href="comparador.html" style="text-decoration:none;padding:16px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#FFFFFF">
-              <div class="num" style="font-size:1.55rem;font-weight:800;color:#FBBF24">4 Módulos</div>
-              <div style="font-size:0.84rem;font-weight:700;margin-top:2px">Suite de Inversión</div>
-              <div style="font-size:0.76rem;color:#94A3B8;margin-top:3px">Terminal, Mapa Sectorial, Watchlist/Calendario y Comparador.</div>
-            </a>
-            <a href="academia.html" style="text-decoration:none;padding:16px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#FFFFFF">
-              <div class="num" style="font-size:1.55rem;font-weight:800;color:#C084FC">4 Niveles</div>
-              <div style="font-size:0.84rem;font-weight:700;margin-top:2px">Academia Certificada</div>
-              <div style="font-size:0.76rem;color:#94A3B8;margin-top:3px">Contabilidad, radiografía, semáforos, casos reales y examen final.</div>
+            <a href="smart-money.html" style="text-decoration:none;padding:15px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#FFFFFF">
+              <div class="num" style="font-size:1.5rem;font-weight:800;color:#C084FC">Top 10 · 13F</div>
+              <div style="font-size:0.84rem;font-weight:700;margin-top:2px">Smart Money SEC</div>
+              <div style="font-size:0.75rem;color:#94A3B8;margin-top:3px">Berkshire, Pershing Square, Scion, Duquesne y más (SH/CALL/PUT).</div>
             </a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ARQUITECTURA 50% / 50%: SUITE DE ANÁLISIS EN VIVO VS. ACADEMIA DE INVERSIÓN -->
-    <section class="container" style="padding-bottom:36px">
-      <div class="grid grid-2" style="align-items:stretch;gap:20px">
-        <!-- 50% IZQUIERDA: SUITE DE ANÁLISIS PROFESIONAL -->
-        <div class="card" style="display:flex;flex-direction:column;justify-content:space-between">
-          <div>
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
-              <span class="eyebrow" style="margin:0">Pilar I · Investigación de Mercado</span>
-              <span class="sig sig-blue">Datos en Vivo</span>
-            </div>
-            <h2 style="margin-bottom:8px">Suite de Análisis de Inversión</h2>
-            <p style="font-size:0.9rem;margin-bottom:16px">Herramientas cuantitativas y visuales para examinar estados financieros, valuaciones, sectores y portafolios de seguimiento.</p>
-
-            <div style="display:grid;gap:10px">
-              <a href="analizar.html" class="card card-interactive" style="padding:13px 15px;text-decoration:none;color:inherit">
-                <div style="display:flex;justify-content:space-between;align-items:center">
-                  <strong>1. Terminal Financiero</strong>
-                  <span style="font-size:0.8rem;font-weight:700;color:var(--sig-blue)">Abrir →</span>
-                </div>
-                <p style="font-size:0.83rem;margin:4px 0 0">Estados financieros graficables al clic, Sankey de resultados, segmentos por producto/región, múltiplos y escenarios a 5 años.</p>
-              </a>
-              <a href="mapa.html" class="card card-interactive" style="padding:13px 15px;text-decoration:none;color:inherit">
-                <div style="display:flex;justify-content:space-between;align-items:center">
-                  <strong>2. Mapa de Calor Completo</strong>
-                  <span style="font-size:0.8rem;font-weight:700;color:var(--sig-blue)">Abrir →</span>
-                </div>
-                <p style="font-size:0.83rem;margin:4px 0 0">S&amp;P 500 completo (503), Nasdaq 100 completo (101), Dow 30, BMV México (107) y 25 índices bursátiles por país con zoom sectorial.</p>
-              </a>
-              <a href="watchlist.html" class="card card-interactive" style="padding:13px 15px;text-decoration:none;color:inherit">
-                <div style="display:flex;justify-content:space-between;align-items:center">
-                  <strong>3. Watchlist y Calendario</strong>
-                  <span style="font-size:0.8rem;font-weight:700;color:var(--sig-blue)">Abrir →</span>
-                </div>
-                <p style="font-size:0.83rem;margin:4px 0 0">Listas personalizadas multi-mercado, vistas de riesgo y rentabilidad, próximos reportes trimestrales y agenda macro.</p>
-              </a>
-              <a href="comparador.html" class="card card-interactive" style="padding:13px 15px;text-decoration:none;color:inherit">
-                <div style="display:flex;justify-content:space-between;align-items:center">
-                  <strong>4. Comparador Multi-Empresa</strong>
-                  <span style="font-size:0.8rem;font-weight:700;color:var(--sig-blue)">Abrir →</span>
-                </div>
-                <p style="font-size:0.83rem;margin:4px 0 0">Compara hasta 5 acciones lado a lado con ranking automático (1°/2°/3°), curvas Base 100 y diagrama de dispersión.</p>
-              </a>
-              <a href="smart-money.html" class="card card-interactive" style="padding:13px 15px;text-decoration:none;color:inherit">
-                <div style="display:flex;justify-content:space-between;align-items:center">
-                  <strong>5. 13F — Smart Money (Top 10 Fondos)</strong>
-                  <span style="font-size:0.8rem;font-weight:700;color:var(--sig-blue)">Abrir →</span>
-                </div>
-                <p style="font-size:0.83rem;margin:4px 0 0">Portafolios oficiales SEC 13F-HR de Berkshire, Pershing Square, Scion, Appaloosa, Duquesne y más, con radar de compras y salidas.</p>
-              </a>
-            </div>
-          </div>
-          <div style="margin-top:16px">
-            <a class="btn btn-primary" href="analizar.html" style="width:100%;justify-content:center">Ir al Terminal Financiero →</a>
-          </div>
+    <!-- SUITE DE ANÁLISIS COMPLETA (6 MÓDULOS · GRID 3x2) -->
+    <section class="container" style="padding-bottom:26px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+        <div>
+          <span class="eyebrow" style="margin-bottom:4px">Plataforma de Mercado · Datos en Vivo</span>
+          <h2 style="margin:0">Suite Completa de Análisis (6 Módulos)</h2>
         </div>
+        <span style="font-size:0.82rem;color:var(--ink-muted)">Atajo global: pulsa <kbd style="font-family:var(--font-mono);padding:2px 6px;border-radius:4px;border:1px solid var(--border-strong);background:var(--bg-elevated)">Ctrl+K</kbd> en cualquier página</span>
+      </div>
 
-        <!-- 50% DERECHA: ACADEMIA DE ANÁLISIS FUNDAMENTAL -->
-        <div class="card" style="display:flex;flex-direction:column;justify-content:space-between">
+      <div class="grid grid-3" style="gap:14px">
+        <a href="analizar.html" class="card card-interactive home-suite-card">
           <div>
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
-              <span class="eyebrow" style="margin:0">Pilar II · Formación Estructurada</span>
-              <span class="sig sig-green" id="home-acad-badge">4 Niveles</span>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <strong>1. Terminal Financiero</strong>
+              <span class="sig sig-blue" style="font-size:0.68rem">50 Métricas</span>
             </div>
-            <h2 style="margin-bottom:8px">Academia de Análisis Fundamental</h2>
-            <p style="font-size:0.9rem;margin-bottom:16px">Currículo progresivo para construir criterio propio: desde leer un balance hasta detectar distorsiones contables y valuar ciclos.</p>
+            <p>Estados financieros graficables, selector de trimestres, modelo DCF FCFE (Owner Earnings), PER histórico + S&amp;P 500 desde 1985 y módulo de Rivales.</p>
+          </div>
+          <div class="home-suite-foot"><span>EE. UU. + BMV México</span><span>Abrir Terminal →</span></div>
+        </a>
 
-            <div style="display:grid;gap:10px" id="home-levels-preview"></div>
+        <a href="fibras.html" class="card card-interactive home-suite-card">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <strong>2. Fibrómetro México</strong>
+              <span class="sig sig-green" style="font-size:0.68rem">23 Emisoras</span>
+            </div>
+            <p>Las 23 FIBRAs y FIBRAs E (FCFE18, FMX23, FUNO11, FMTY14, EDUCA18…): NAV y % descuento, ISR 30% RF vs. RC, YTD vs. benchmarks, Meta Pasiva y comparador.</p>
           </div>
-          <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
-            <a class="btn btn-primary" href="academia.html" style="flex:1;justify-content:center">Abrir Hub de la Academia →</a>
-            <a class="btn btn-secondary" href="examen-final.html">Certificación</a>
+          <div class="home-suite-foot"><span>BMV / BIVA · 3T26 + Vivo</span><span>Abrir Fibrómetro →</span></div>
+        </a>
+
+        <a href="mapa.html" class="card card-interactive home-suite-card">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <strong>3. Mapa de Calor Completo</strong>
+              <span class="sig sig-amber" style="font-size:0.68rem">Índices 100%</span>
+            </div>
+            <p>Treemap sectorial interactivo con S&amp;P 500 completo (503), Nasdaq 100 (101), Dow 30, BMV México (107) y 25 índices país con zoom y periodos 1D–1A.</p>
           </div>
-        </div>
+          <div class="home-suite-foot"><span>Amplitud en Tiempo Real</span><span>Abrir Mapa →</span></div>
+        </a>
+
+        <a href="smart-money.html" class="card card-interactive home-suite-card">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <strong>4. 13F — Smart Money</strong>
+              <span class="sig sig-blue" style="font-size:0.68rem">SEC EDGAR</span>
+            </div>
+            <p>Portafolios oficiales Form 13F-HR de los 10 superinversores más influyentes, compras nuevas, salidas, separación SH/CALL/PUT y tesis de inversión.</p>
+          </div>
+          <div class="home-suite-foot"><span>Top 10 Fondos Globales</span><span>Abrir Radar 13F →</span></div>
+        </a>
+
+        <a href="watchlist.html" class="card card-interactive home-suite-card">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <strong>5. Watchlist y Calendario</strong>
+              <span class="sig sig-neutral" style="font-size:0.68rem">Multi-Lista</span>
+            </div>
+            <p>Listas personalizadas EE. UU. y BMV con vistas de valuación, rentabilidad y semáforos, más calendario de reportes trimestrales y agenda Fed/Banxico.</p>
+          </div>
+          <div class="home-suite-foot"><span>Seguimiento + Export CSV</span><span>Abrir Watchlist →</span></div>
+        </a>
+
+        <a href="comparador.html" class="card card-interactive home-suite-card">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <strong>6. Comparador Multi-Empresa</strong>
+              <span class="sig sig-neutral" style="font-size:0.68rem">Hasta 5</span>
+            </div>
+            <p>Contrasta hasta 5 empresas o FIBRAs lado a lado con ranking automático (1°/2°/3°), curvas de desempeño relativo Base 100 y diagrama de dispersión.</p>
+          </div>
+          <div class="home-suite-foot"><span>Big Tech, Semis y BMV</span><span>Abrir Comparador →</span></div>
+        </a>
       </div>
     </section>
 
-    <!-- CALCULADORA DE INTERÉS COMPUESTO (INVESTOR.GOV) + RENTA VARIABLE HISTÓRICA -->
-    <section class="section section-border" id="calculadoras-inicio">
+    <!-- PULSO RÁPIDO EN PORTADA: TU WATCHLIST + RADAR FIBRAS MÉXICO -->
+    <section class="container" style="padding-bottom:32px">
+      <div class="grid grid-2" style="gap:16px;align-items:stretch">
+        <article class="card" style="display:flex;flex-direction:column;justify-content:space-between">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+              <div>
+                <span class="concept-tag" style="margin:0">Seguimiento Personal</span>
+                <h3 style="margin:4px 0 0">Tu Watchlist Rápida</h3>
+              </div>
+              <a href="watchlist.html" style="font-size:0.8rem;font-weight:700">Administrar →</a>
+            </div>
+            <div id="home-wl-pulse" style="display:grid;gap:7px"></div>
+          </div>
+        </article>
+
+        <article class="card" style="display:flex;flex-direction:column;justify-content:space-between">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+              <div>
+                <span class="concept-tag" style="margin:0">BMV / BIVA · Post-ISR (30% RF)</span>
+                <h3 style="margin:4px 0 0">Top 4 FIBRAs por Yield Neto</h3>
+              </div>
+              <a href="fibras.html" style="font-size:0.8rem;font-weight:700">Ver las 23 →</a>
+            </div>
+            <div id="home-fibras-pulse" style="display:grid;gap:7px">
+              <div style="font-size:0.82rem;color:var(--ink-muted)">Cargando pulso de FIBRAs México…</div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SIMULADORES PATRIMONIALES -->
+    <section class="section-tight section-border" id="calculadoras-inicio">
       <div class="container">
-        <span class="eyebrow">Simuladores Patrimoniales</span>
-        <h2>Calculadora de Interés Compuesto y Rendimiento Histórico</h2>
-        <p class="lead" style="font-size:0.96rem">Proyecta capitalización compuesta con varianza de tasas (convención exacta de Investor.gov) o simula el desempeño histórico real frente al CAGR en renta variable.</p>
-        <div class="card" id="home-invest-calc" style="margin-top:16px"></div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+          <div>
+            <span class="eyebrow" style="margin-bottom:4px">Simuladores Patrimoniales</span>
+            <h2 style="margin:0">Interés Compuesto (Investor.gov) y Renta Variable Histórica</h2>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a class="btn btn-secondary btn-sm" href="fibras.html">Simulador Meta Pasiva (FIBRAs) →</a>
+            <a class="btn btn-ghost btn-sm" href="analizar.html">Valor Justo 5 Años (Terminal) →</a>
+          </div>
+        </div>
+        <div class="card" id="home-invest-calc"></div>
+      </div>
+    </section>
+
+    <!-- FRANJA COMPACTA DE ACADEMIA (~20% DE PESO VISUAL) -->
+    <section class="section-tight section-border">
+      <div class="container">
+        <div class="card" style="padding:20px 22px;display:grid;gap:14px">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <span class="eyebrow" style="margin:0">Formación Complementaria · Academia Fundamenta</span>
+                <span class="sig sig-green" id="home-acad-badge" style="font-size:0.72rem">4 Niveles</span>
+              </div>
+              <h2 style="margin:4px 0 4px;font-size:1.3rem">Domina el análisis fundamental paso a paso</h2>
+              <p style="margin:0;font-size:0.88rem;color:var(--ink-secondary);max-width:68ch">4 niveles progresivos, radiografía contable, 6 casos auditados, glosario SEC EDGAR y examen final certificable.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <a class="btn btn-primary btn-sm" href="academia.html">Entrar a la Academia →</a>
+              <a class="btn btn-secondary btn-sm" href="examen-final.html">Examen Final</a>
+            </div>
+          </div>
+          <div class="grid grid-4" style="gap:10px" id="home-levels-preview"></div>
+        </div>
       </div>
     </section>
   </main>
@@ -173,52 +250,135 @@
       try { FundamentaInvestCalc.init('home-invest-calc'); } catch (e) { if (window.console) console.error('Calculadora:', e); }
 
       var LEVELS = [
-        { n: 1, title: 'Nivel 1 · Entender el negocio', desc: 'Los 3 estados financieros, capitalización vs. precio, 6 categorías y los 4 pasos de análisis inicial.', href: 'unidad-1.html' },
-        { n: 2, title: 'Nivel 2 · Radiografía de resultados', desc: 'Lectura limpia del EBIT, partidas no recurrentes, flujo de caja libre y análisis de guía.', href: 'unidad-2.html' },
-        { n: 3, title: 'Nivel 3 · Tablero y semáforos', desc: 'Umbrales cuantitativos, Altman Z-Score, ROE vs. recompras y detección de artefactos.', href: 'unidad-3.html' },
-        { n: 4, title: 'Nivel 4 · Valuación, ciclos y juicio', desc: 'Trampas de pico de ciclo, sesgos psicológicos, escenarios y proyecto integrador.', href: 'unidad-4.html' }
+        { n: 1, title: 'Nivel 1 · El negocio', href: 'unidad-1.html' },
+        { n: 2, title: 'Nivel 2 · Resultados', href: 'unidad-2.html' },
+        { n: 3, title: 'Nivel 3 · Semáforos', href: 'unidad-3.html' },
+        { n: 4, title: 'Nivel 4 · Valuación', href: 'unidad-4.html' }
       ];
 
-      function paintLevels(st) {
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function paintStateDriven(st) {
+        // Franja compacta de Academia
         var host = document.getElementById('home-levels-preview');
         var bdg = document.getElementById('home-acad-badge');
-        if (!host) return;
         var passed = [1, 2, 3, 4].filter(function (n) { return st.unitExams[n] && st.unitExams[n].passed; }).length;
-        if (bdg) bdg.textContent = passed + ' / 4 Niveles aprobados';
-        host.innerHTML = LEVELS.map(function (lv) {
-          var unlocked = FundamentaState.canAccessUnit(lv.n);
-          var ex = st.unitExams[lv.n] || {};
-          var tag = ex.passed ? '<span class="sig sig-green" style="font-size:0.7rem">✔ ' + ex.bestScore + '%</span>'
-            : (unlocked ? '<span class="sig sig-blue" style="font-size:0.7rem">Disponible</span>' : '<span class="sig sig-neutral" style="font-size:0.7rem">🔒 Nivel ' + (lv.n - 1) + '</span>');
-          return '<a href="' + lv.href + '" class="card card-interactive" style="padding:13px 15px;text-decoration:none;color:inherit">' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">' +
-              '<strong>' + lv.title + '</strong>' + tag +
+        if (bdg) bdg.textContent = passed + ' / 4 Niveles · ' + (st.xp || 0) + ' XP';
+        if (host) {
+          host.innerHTML = LEVELS.map(function (lv) {
+            var unlocked = FundamentaState.canAccessUnit(lv.n);
+            var ex = st.unitExams[lv.n] || {};
+            var tag = ex.passed ? '<span class="sig sig-green" style="font-size:0.68rem">✔ ' + ex.bestScore + '%</span>'
+              : (unlocked ? '<span class="sig sig-blue" style="font-size:0.68rem">Abierto</span>' : '<span class="sig sig-neutral" style="font-size:0.68rem">🔒 N' + (lv.n - 1) + '</span>');
+            return '<a href="' + lv.href + '" class="home-pulse-row">' +
+              '<strong style="font-size:0.82rem">' + lv.title + '</strong>' + tag +
+            '</a>';
+          }).join('');
+        }
+
+        // Widget Watchlist Rápida
+        var wlHost = document.getElementById('home-wl-pulse');
+        if (wlHost) {
+          var wl = (st.watchlist && st.watchlist.length) ? st.watchlist.slice(0, 4) : ['AAPL', 'NVDA', 'MU', 'FUNO11.MX'];
+          var isDefault = !(st.watchlist && st.watchlist.length);
+          wlHost.innerHTML = wl.map(function (sym) {
+            var isMx = sym.indexOf('.MX') > 0;
+            return '<a class="home-pulse-row" href="analizar.html?ticker=' + encodeURIComponent(sym) + '">' +
+              '<div style="display:flex;align-items:center;gap:8px">' +
+                '<strong class="num" style="font-family:var(--font-mono);color:var(--sig-blue)">' + esc(sym) + '</strong>' +
+                '<span class="sig ' + (isMx ? 'sig-green' : 'sig-blue') + '" style="font-size:0.66rem">' + (isMx ? 'BMV' : 'EE. UU.') + '</span>' +
+              '</div>' +
+              '<span style="font-size:0.78rem;font-weight:700;color:var(--ink-secondary)">Abrir Terminal →</span>' +
+            '</a>';
+          }).join('') + (isDefault ? '<div style="font-size:0.74rem;color:var(--ink-muted);margin-top:2px">Sugerencias iniciales · guarda tus favoritas con ★ en Terminal o FIBRAs.</div>' : '');
+        }
+      }
+
+      paintStateDriven(FundamentaState.get());
+      window.addEventListener('fundamenta:statechange', function (ev) { paintStateDriven(ev.detail); });
+
+      // Widget Top 4 FIBRAs por Yield Neto + Benchmarks (Dólar & ETF FIBRAs para la cinta)
+      function paintFibrasPulse(baseList, liveQuotes) {
+        var host = document.getElementById('home-fibras-pulse');
+        if (!host || !baseList || !baseList.length) return;
+        var ranked = baseList.filter(function (r) { return !r.es_extraordinario; }).map(function (r) {
+          var lq = (liveQuotes && liveQuotes[r.ticker]) || {};
+          var price = (lq.price != null && lq.price > 0) ? lq.price : r.precio_cbfi;
+          var rf = Number(r.rf_cbfi) || 0, rc = Number(r.rc_cbfi) || 0;
+          var distNeta = (rf + rc) - (rf * 0.30);
+          var yNeto = price > 0 ? ((distNeta / price) * (r.frecuencia_anual || 4) * 100) : 0;
+          var nav = r.nav_cbfi || lq.bookValue || null;
+          var disc = (nav && price > 0) ? ((price - nav) / nav) * 100 : null;
+          return { ticker: r.ticker, nombre: r.nombre, price: price, yNeto: yNeto, disc: disc };
+        }).sort(function (a, b) { return b.yNeto - a.yNeto; }).slice(0, 4);
+
+        host.innerHTML = ranked.map(function (f, i) {
+          var discTxt = f.disc != null
+            ? ('<span class="sig ' + (f.disc <= 0 ? 'sig-green' : 'sig-amber') + '" style="font-size:0.66rem">NAV ' + (f.disc >= 0 ? '+' : '−') + Math.abs(f.disc).toFixed(0) + '%</span>')
+            : '';
+          return '<a class="home-pulse-row" href="fibras.html">' +
+            '<div style="display:flex;align-items:center;gap:8px;min-width:0">' +
+              '<span style="font-family:var(--font-mono);font-size:0.72rem;font-weight:800;color:var(--sig-green)">#' + (i + 1) + '</span>' +
+              '<strong style="font-family:var(--font-mono);font-size:0.84rem">' + esc(f.ticker) + '</strong>' +
+              '<span style="font-size:0.76rem;color:var(--ink-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(f.nombre) + '</span>' +
             '</div>' +
-            '<p style="font-size:0.83rem;margin:4px 0 0">' + lv.desc + '</p>' +
+            '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0">' +
+              discTxt +
+              '<span class="num" style="font-family:var(--font-mono);font-weight:800;font-size:0.84rem;color:var(--sig-green)">' + f.yNeto.toFixed(2) + '% neto</span>' +
+            '</div>' +
           '</a>';
         }).join('');
       }
-      paintLevels(FundamentaState.get());
-      window.addEventListener('fundamenta:statechange', function (ev) { paintLevels(ev.detail); });
 
-      // Cinta de índices en vivo
+      var baseFibrasCache = [];
+      fetch('data/fibras-base.json').then(function (r) { return r.json(); }).then(function (j) {
+        baseFibrasCache = (j && j.fibras) || [];
+        paintFibrasPulse(baseFibrasCache, null);
+      }).catch(function () {});
+
+      // Cinta de índices globales + Dólar + Índice FIBRAs en vivo
       if (window.location.protocol !== 'file:') {
-        fetch('/api/heatmap?index=indices&tf=1d').then(function (r) { return r.json(); }).then(function (d) {
+        Promise.all([
+          fetch('/api/heatmap?index=indices&tf=1d').then(function (r) { return r.json(); }).catch(function () { return null; }),
+          fetch('/api/fibras?tickers=FCFE18,FHIPO14,FVIA16,FIHO12,FINN13,FUNO11').then(function (r) { return r.json(); }).catch(function () { return null; })
+        ]).then(function (res) {
+          var hm = res[0], fib = res[1];
+          if (fib && fib.quotes && baseFibrasCache.length) paintFibrasPulse(baseFibrasCache, fib.quotes);
           var strip = document.getElementById('home-market-strip');
-          if (!strip || !d || !d.items || !d.items.length) return;
-          var pick = ['^GSPC', '^NDX', '^DJI', '^MXX', '^BVSP', '^STOXX50E', '^FTSE', '^N225', '^HSI'];
-          var map = {};
-          d.items.forEach(function (it) { map[it.symbol] = it; });
-          var list = pick.map(function (s) { return map[s]; }).filter(Boolean);
-          strip.innerHTML = list.map(function (it) {
-            var up = it.changePct >= 0;
-            return '<a class="mstrip-item" href="analizar.html?ticker=' + encodeURIComponent(it.symbol) + '">' +
-              '<strong>' + it.name.replace(/\s*\(.*?\)/, '') + '</strong>' +
-              '<span class="num">' + Number(it.price).toLocaleString('en-US', { maximumFractionDigits: 1 }) + '</span>' +
-              '<span class="num" style="font-weight:700;color:' + (up ? 'var(--sig-green)' : 'var(--sig-red)') + '">' + (up ? '+' : '') + it.changePct.toFixed(2) + '%</span>' +
-            '</a>';
-          }).join('');
-        }).catch(function () {});
+          if (!strip) return;
+          var chips = [];
+          if (hm && hm.items && hm.items.length) {
+            var pick = ['^GSPC', '^NDX', '^DJI', '^MXX'];
+            var map = {};
+            hm.items.forEach(function (it) { map[it.symbol] = it; });
+            pick.map(function (s) { return map[s]; }).filter(Boolean).forEach(function (it) {
+              var up = it.changePct >= 0;
+              var shortName = it.name.replace(/\s*\(.*?\)/, '').replace('Dow Jones 30', 'Dow 30').replace('S&P/BMV IPC', 'IPC MX');
+              chips.push('<a class="mstrip-item" href="analizar.html?ticker=' + encodeURIComponent(it.symbol) + '">' +
+                '<strong>' + esc(shortName) + '</strong>' +
+                '<span class="num">' + Number(it.price).toLocaleString('en-US', { maximumFractionDigits: 1 }) + '</span>' +
+                '<span class="num" style="font-weight:700;color:' + (up ? 'var(--sig-green)' : 'var(--sig-red)') + '">' + (up ? '+' : '') + it.changePct.toFixed(2) + '%</span>' +
+              '</a>');
+            });
+          }
+          if (fib && fib.benchmarks) {
+            var usd = fib.benchmarks.usdMxn;
+            var fidx = fib.benchmarks.fibraIdx;
+            if (usd && usd.price != null) {
+              var uUp = (usd.changePct || 0) >= 0;
+              chips.push('<a class="mstrip-item" href="fibras.html"><strong>USD/MXN</strong><span class="num">$' + usd.price.toFixed(2) + '</span>' +
+                (usd.ytdPct != null ? '<span class="num" style="font-weight:700;color:' + (uUp ? 'var(--sig-green)' : 'var(--sig-red)') + '">YTD ' + (usd.ytdPct >= 0 ? '+' : '') + usd.ytdPct.toFixed(1) + '%</span>' : '') + '</a>');
+            }
+            if (fidx && fidx.price != null) {
+              var fUp = (fidx.changePct || 0) >= 0;
+              chips.push('<a class="mstrip-item" href="fibras.html"><strong>FIBRAs IDX</strong><span class="num">$' + fidx.price.toFixed(2) + '</span>' +
+                (fidx.changePct != null ? '<span class="num" style="font-weight:700;color:' + (fUp ? 'var(--sig-green)' : 'var(--sig-red)') + '">' + (fUp ? '+' : '') + fidx.changePct.toFixed(2) + '%</span>' : '') + '</a>');
+            }
+          }
+          if (chips.length) strip.innerHTML = chips.join('');
+        });
       }
 
       // Buscador con autocomplete en portada
@@ -237,8 +397,8 @@
               if (!items.length) { dd.classList.remove('open'); return; }
               dd.innerHTML = items.slice(0, 10).map(function (it) {
                 return '<a class="term-dd-item" href="analizar.html?ticker=' + encodeURIComponent(it.symbol) + '" style="text-decoration:none">' +
-                  '<div style="display:flex;gap:8px;align-items:center;min-width:0"><span class="term-dd-sym">' + it.symbol + '</span><span class="term-dd-name">' + it.name + '</span></div>' +
-                  '<span class="sig ' + (it.market === 'BMV México' ? 'sig-green' : 'sig-blue') + '" style="font-size:0.66rem">' + (it.market || '') + '</span>' +
+                  '<div style="display:flex;gap:8px;align-items:center;min-width:0"><span class="term-dd-sym">' + esc(it.symbol) + '</span><span class="term-dd-name">' + esc(it.name) + '</span></div>' +
+                  '<span class="sig ' + (it.market === 'BMV México' ? 'sig-green' : 'sig-blue') + '" style="font-size:0.66rem">' + esc(it.market || '') + '</span>' +
                 '</a>';
               }).join('');
               dd.classList.add('open');

@@ -1,21 +1,27 @@
 /* ==========================================================================
-   FUNDAMENTA 2.0 · Shell Institucional (50% Suite de Análisis / 50% Academia)
-   - Barra global limpia de 6 secciones + Buscador Universal Ctrl+K en vivo
-   - Sub-barra exclusiva para Academia (Niveles, Recursos, XP y Modo Profesor)
+   FUNDAMENTA 3.0 · Shell Institucional (80% Plataforma de Mercado · 20% Academia)
+   - Opción A: Inicio · Terminal · FIBRAs · Mapa · Herramientas ▾ | Academia
+   - Buscador Global Ctrl+K con atajos de plataforma + +10,450 emisoras en vivo
+   - Sub-barra compacta de Academia (Niveles 1–4, Examen Final y Recursos ▾)
    ========================================================================== */
 (function (global) {
   'use strict';
 
-  var MAIN_NAV = [
+  var MARKET_LINKS = [
     { href: 'index.html', label: 'Inicio', id: 'inicio' },
     { href: 'analizar.html', label: 'Terminal', id: 'terminal' },
-    { href: 'mapa.html', label: 'Mapa', id: 'mapa' },
-    { href: 'watchlist.html', label: 'Watchlist', id: 'watchlist' },
-    { href: 'comparador.html', label: 'Comparador', id: 'comparador' },
-    { href: 'smart-money.html', label: '13F Smart Money', id: 'smartmoney' },
     { href: 'fibras.html', label: 'FIBRAs', id: 'fibras' },
-    { href: 'academia.html', label: 'Academia', id: 'academia', isAcademyRoot: true }
+    { href: 'mapa.html', label: 'Mapa', id: 'mapa' }
   ];
+
+  var TOOLS_MENU = [
+    { href: 'watchlist.html', label: 'Watchlist y Calendario', desc: 'Listas multi-mercado, reportes trimestrales y agenda Fed/Banxico', id: 'watchlist' },
+    { href: 'smart-money.html', label: '13F — Smart Money', desc: 'Portafolios oficiales SEC EDGAR de los 10 grandes fondos', id: 'smartmoney' },
+    { href: 'comparador.html', label: 'Comparador Multi-Empresa', desc: 'Hasta 5 acciones en paralelo, Base 100 y dispersión', id: 'comparador' },
+    { href: 'index.html#calculadoras-inicio', label: 'Simulador Interés Compuesto', desc: 'Convención Investor.gov + histórico real de renta variable', id: 'calculadoras' }
+  ];
+
+  var TOOLS_IDS = { watchlist: true, smartmoney: true, comparador: true };
 
   var ACADEMY_PAGES = {
     academia: true, u1: true, u2: true, u3: true, u4: true,
@@ -23,19 +29,35 @@
     noticias: true, videos: true, glosario: true, examen: true
   };
 
-  var ACADEMY_SUBNAV = [
+  var ACADEMY_PRIMARY = [
     { href: 'academia.html', label: 'Resumen', id: 'academia' },
     { href: 'unidad-1.html', label: 'Nivel 1', id: 'u1', unit: 1 },
     { href: 'unidad-2.html', label: 'Nivel 2', id: 'u2', unit: 2 },
     { href: 'unidad-3.html', label: 'Nivel 3', id: 'u3', unit: 3 },
     { href: 'unidad-4.html', label: 'Nivel 4', id: 'u4', unit: 4 },
-    { href: 'radiografia.html', label: 'Radiografía', id: 'radiografia' },
-    { href: 'laboratorio.html', label: 'Casos', id: 'laboratorio' },
-    { href: 'atlas.html', label: 'Atlas', id: 'atlas' },
-    { href: 'noticias.html', label: 'Noticias', id: 'noticias' },
-    { href: 'videos.html', label: 'Videos', id: 'videos' },
-    { href: 'glosario.html', label: 'Glosario', id: 'glosario' },
     { href: 'examen-final.html', label: 'Examen Final', id: 'examen' }
+  ];
+
+  var ACADEMY_RESOURCES = [
+    { href: 'radiografia.html', label: 'Radiografía Contable', desc: 'Inspección línea por línea de estados de resultados', id: 'radiografia' },
+    { href: 'laboratorio.html', label: 'Casos Documentados', desc: '6 empresas auditadas con semáforos y matices', id: 'laboratorio' },
+    { href: 'atlas.html', label: 'Atlas Sectorial', desc: 'Modelos de negocio y métricas por industria', id: 'atlas' },
+    { href: 'noticias.html', label: 'Noticias y Ejercicios', desc: 'Separar ruido mediático de impacto fundamental', id: 'noticias' },
+    { href: 'videos.html', label: 'Videoteca Curada', desc: 'Clases seleccionadas de valuación y contabilidad', id: 'videos' },
+    { href: 'glosario.html', label: 'Glosario SEC EDGAR', desc: 'Diccionario bilingüe 10-K, 10-Q, GAAP, FCF, SBC', id: 'glosario' }
+  ];
+
+  var ACADEMY_RES_IDS = { radiografia: true, laboratorio: true, atlas: true, noticias: true, videos: true, glosario: true };
+
+  var QUICK_PAGES = [
+    { title: 'Terminal Financiero (50 Métricas + DCF)', sub: 'Estados financieros, PER histórico, S&P 500 y Rivales', href: 'analizar.html', tag: 'Mercado', kw: 'terminal analizar acciones dcf pe valuacion estados' },
+    { title: 'Fibrómetro México (23 FIBRAs y FIBRAs E)', sub: 'NAV, Desc./Premio, ISR 30%, YTD vs Benchmarks y Meta Pasiva', href: 'fibras.html', tag: 'México', kw: 'fibras fibra e fcfe funo nav cetes rentas pasivas isr' },
+    { title: 'Mapa de Calor Completo', sub: 'S&P 500 (503), Nasdaq 100 (101), BMV (107) y 25 índices', href: 'mapa.html', tag: 'Mercado', kw: 'mapa heatmap calor sectores sp500 nasdaq bmv' },
+    { title: '13F — Smart Money (Top 10 Fondos)', sub: 'Berkshire, Pershing Square, Scion, Duquesne y más (SEC)', href: 'smart-money.html', tag: '13F SEC', kw: '13f smart money buffett ackman burry fondos sec' },
+    { title: 'Watchlist y Calendario de Resultados', sub: 'Listas multi-mercado y agenda Fed / Banxico', href: 'watchlist.html', tag: 'Seguimiento', kw: 'watchlist listas calendario resultados earnings fed banxico' },
+    { title: 'Comparador Multi-Empresa', sub: 'Hasta 5 emisoras lado a lado, Base 100 y dispersión', href: 'comparador.html', tag: 'Herramienta', kw: 'comparador comparar rivales base 100 dispersion' },
+    { title: 'Simulador de Interés Compuesto', sub: 'Convención Investor.gov + renta variable histórica', href: 'index.html#calculadoras-inicio', tag: 'Simulador', kw: 'calculadora interes compuesto simulador investor' },
+    { title: 'Academia de Análisis Fundamental', sub: '4 niveles progresivos, laboratorios y certificación', href: 'academia.html', tag: 'Academia', kw: 'academia curso niveles examen certificado glosario' }
   ];
 
   var BRAND_SVG =
@@ -111,6 +133,8 @@
   function buildHeader() {
     var pageId = currentPageId();
     var inAcad = isAcademyContext();
+    var inTools = Boolean(TOOLS_IDS[pageId]);
+    var inAcadRes = Boolean(ACADEMY_RES_IDS[pageId]);
     var st = global.FundamentaState.get();
 
     var skip = document.createElement('a');
@@ -129,33 +153,54 @@
         '</a>' +
         '<nav aria-label="Navegación principal">' +
           '<ul class="nav-links">' +
-            MAIN_NAV.map(function (item) {
-              var isCurrent = item.id === pageId || (item.isAcademyRoot && inAcad);
-              var active = isCurrent ? ' aria-current="page"' : '';
+            MARKET_LINKS.map(function (item) {
+              var active = item.id === pageId ? ' aria-current="page"' : '';
               return '<li><a href="' + item.href + '"' + active + '>' + item.label + '</a></li>';
             }).join('') +
+            '<li class="nav-dd" data-nav-dd="tools">' +
+              '<button type="button" class="nav-dd-btn' + (inTools ? ' active' : '') + '" aria-expanded="false" aria-haspopup="true">Herramientas ▾</button>' +
+              '<div class="nav-dd-menu" role="menu">' +
+                TOOLS_MENU.map(function (t) {
+                  var active = t.id === pageId ? ' aria-current="page"' : '';
+                  return '<a class="nav-dd-item" role="menuitem" href="' + t.href + '"' + active + '><strong>' + t.label + '</strong><span>' + t.desc + '</span></a>';
+                }).join('') +
+              '</div>' +
+            '</li>' +
+            '<li aria-hidden="true"><div class="nav-divider"></div></li>' +
+            '<li><a class="nav-acad-pill" href="academia.html"' + (inAcad ? ' aria-current="page"' : '') + '>Academia</a></li>' +
           '</ul>' +
         '</nav>' +
         '<div class="nav-controls">' +
-          '<button type="button" class="cmdk-trigger-btn hide-sm" data-action="open-cmdk" title="Buscar acciones o índices (Ctrl+K)">' +
-            '<span>🔍 Buscar acción o índice…</span><kbd>Ctrl+K</kbd>' +
+          '<button type="button" class="cmdk-trigger-btn hide-sm" data-action="open-cmdk" title="Buscar acciones, FIBRAs o secciones (Ctrl+K)">' +
+            '<span>🔍 Buscar…</span><kbd>Ctrl+K</kbd>' +
           '</button>' +
           '<button type="button" class="ctrl-btn hide-sm" data-action="toggle-theme" aria-pressed="' + (st.theme === 'dark' ? 'true' : 'false') + '">' + (st.theme === 'dark' ? '☀ Claro' : '☾ Oscuro') + '</button>' +
           '<button type="button" class="menu-toggle" id="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-drawer">Menú ☰</button>' +
         '</div>' +
       '</div>' +
 
-      /* MENÚ MÓVIL LIMPIO (SOLO LAS 6 SECCIONES PRINCIPALES, SIN SATURAR CON EL CURSO) */
+      /* MENÚ MÓVIL AGRUPADO: 80% PLATAFORMA DE MERCADO / 20% ACADEMIA */
       '<div class="mobile-drawer" id="mobile-drawer">' +
+        '<div class="mobile-drawer-lbl">Plataforma de Mercado</div>' +
         '<ul>' +
-          MAIN_NAV.map(function (item) {
-            var isCurrent = item.id === pageId || (item.isAcademyRoot && inAcad);
-            var active = isCurrent ? ' aria-current="page"' : '';
+          MARKET_LINKS.map(function (item) {
+            var active = item.id === pageId ? ' aria-current="page"' : '';
             return '<li><a href="' + item.href + '"' + active + '>' + item.label + '</a></li>';
           }).join('') +
+          TOOLS_MENU.map(function (t) {
+            var active = t.id === pageId ? ' aria-current="page"' : '';
+            return '<li><a href="' + t.href + '"' + active + '>' + t.label.replace(' Multi-Empresa', '').replace('Simulador ', '') + '</a></li>';
+          }).join('') +
+        '</ul>' +
+        '<div class="mobile-drawer-lbl">Academia de Inversión</div>' +
+        '<ul>' +
+          '<li><a href="academia.html"' + (pageId === 'academia' ? ' aria-current="page"' : '') + '>Hub Academia</a></li>' +
+          '<li><a href="unidad-1.html"' + (pageId === 'u1' ? ' aria-current="page"' : '') + '>Niveles 1–4</a></li>' +
+          '<li><a href="examen-final.html"' + (pageId === 'examen' ? ' aria-current="page"' : '') + '>Examen Final</a></li>' +
+          '<li><a href="glosario.html"' + (pageId === 'glosario' ? ' aria-current="page"' : '') + '>Glosario y Casos</a></li>' +
         '</ul>' +
         '<div class="mobile-controls">' +
-          '<button type="button" class="ctrl-btn" data-action="open-cmdk">🔍 Buscar acción (+10,450)</button>' +
+          '<button type="button" class="ctrl-btn" data-action="open-cmdk">🔍 Buscar (+10,450)</button>' +
           '<button type="button" class="ctrl-btn" data-action="toggle-theme" aria-pressed="' + (st.theme === 'dark' ? 'true' : 'false') + '">' + (st.theme === 'dark' ? '☀ Claro' : '☾ Oscuro') + '</button>' +
           (inAcad ? (
             '<button type="button" class="ctrl-btn" data-action="toggle-auditor" aria-pressed="' + (st.auditorMode ? 'true' : 'false') + '">Modo auditor</button>' +
@@ -164,19 +209,28 @@
         '</div>' +
       '</div>' +
 
-      /* SUB-BARRA EXCLUSIVA CUANDO ESTÁS DENTRO DEL APARTADO ACADEMIA */
+      /* SUB-BARRA COMPACTA DE ACADEMIA (SIN DESBORDE HORIZONTAL) */
       (inAcad ? (
         '<div class="academy-subbar">' +
           '<div class="container academy-subbar-inner">' +
-            '<nav aria-label="Navegación de Academia" class="academy-subnav-scroll">' +
+            '<nav aria-label="Navegación de Academia" class="academy-subnav-wrap">' +
               '<ul class="academy-subnav-list">' +
-                ACADEMY_SUBNAV.map(function (sub) {
+                ACADEMY_PRIMARY.map(function (sub) {
                   var active = sub.id === pageId ? ' aria-current="page"' : '';
                   var lockIcon = (sub.unit && sub.unit > st.unlockedLevel && !st.freeExploreMode) ? ' 🔒' : '';
                   var unitAttrs = sub.unit ? ' data-nav-unit="' + sub.unit + '" data-nav-label="' + sub.label + '"' : '';
                   return '<li><a href="' + sub.href + '"' + active + unitAttrs + '>' + sub.label + lockIcon + '</a></li>';
                 }).join('') +
               '</ul>' +
+              '<div class="nav-dd" data-nav-dd="acad-res">' +
+                '<button type="button" class="nav-dd-btn' + (inAcadRes ? ' active' : '') + '" aria-expanded="false" aria-haspopup="true">Recursos ▾</button>' +
+                '<div class="nav-dd-menu" role="menu">' +
+                  ACADEMY_RESOURCES.map(function (res) {
+                    var active = res.id === pageId ? ' aria-current="page"' : '';
+                    return '<a class="nav-dd-item" role="menuitem" href="' + res.href + '"' + active + '><strong>' + res.label + '</strong><span>' + res.desc + '</span></a>';
+                  }).join('') +
+                '</div>' +
+              '</div>' +
             '</nav>' +
             '<div class="academy-subbar-ctrls hide-sm">' +
               '<span class="xp-pill" data-bind="xp-pill">Nivel ' + st.unlockedLevel + ' · ' + st.xp + ' XP</span>' +
@@ -199,6 +253,34 @@
         menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
       });
     }
+
+    // Dropdowns accesibles (clic + cerrar al clic fuera / Escape)
+    var closeAllDropdowns = function () {
+      header.querySelectorAll('.nav-dd.open').forEach(function (dd) {
+        dd.classList.remove('open');
+        var b = dd.querySelector('.nav-dd-btn');
+        if (b) b.setAttribute('aria-expanded', 'false');
+      });
+    };
+    header.querySelectorAll('.nav-dd').forEach(function (dd) {
+      var btn = dd.querySelector('.nav-dd-btn');
+      if (!btn) return;
+      btn.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        var wasOpen = dd.classList.contains('open');
+        closeAllDropdowns();
+        if (!wasOpen) {
+          dd.classList.add('open');
+          btn.setAttribute('aria-expanded', 'true');
+        }
+      });
+    });
+    document.addEventListener('click', function (ev) {
+      if (!ev.target.closest('.nav-dd')) closeAllDropdowns();
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape') closeAllDropdowns();
+    });
   }
 
   function buildModalsAndBars() {
@@ -253,7 +335,7 @@
       '</div>';
     document.body.appendChild(modal);
 
-    /* BUSCADOR GLOBAL CTRL+K CON AUTOCOMPLETE EN VIVO (+10,450 EMISORAS) */
+    /* BUSCADOR GLOBAL CTRL+K: ATAJOS DE PLATAFORMA + +10,450 EMISORAS EN VIVO */
     var cmdk = document.createElement('div');
     cmdk.className = 'modal-backdrop';
     cmdk.id = 'cmdk-modal';
@@ -263,11 +345,11 @@
     cmdk.innerHTML =
       '<div class="modal-panel cmdk-panel">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">' +
-          '<h3 id="cmdk-title" style="margin:0;font-size:1.05rem">Buscar acción o índice (+10,450 EE. UU., BMV y Mundo)</h3>' +
+          '<h3 id="cmdk-title" style="margin:0;font-size:1.02rem">Comando Rápido · Acciones (+10,450), FIBRAs y Módulos</h3>' +
           '<button type="button" class="btn btn-ghost btn-sm" id="cmdk-close" aria-label="Cerrar">✕</button>' +
         '</div>' +
         '<form id="cmdk-form" style="display:flex;gap:8px">' +
-          '<input id="cmdk-input" class="input" type="search" autocomplete="off" placeholder="Escribe ticker o nombre (ej. AAPL, COST, FUNO11.MX, ALSEA.MX, ^MXX)...">' +
+          '<input id="cmdk-input" class="input" type="search" autocomplete="off" placeholder="Escribe ticker o módulo (ej. AAPL, FCFE18.MX, fibras, 13f, mapa)...">' +
           '<button type="submit" class="btn btn-primary btn-sm">Abrir</button>' +
         '</form>' +
         '<div id="cmdk-results" class="cmdk-results"></div>' +
@@ -283,16 +365,16 @@
         '<div class="footer-grid">' +
           '<div>' +
             '<div class="brand-link" style="margin-bottom:8px">' + BRAND_SVG + '<span>Fundamenta</span></div>' +
-            '<p style="font-size:0.85rem;max-width:44ch;margin:0">Plataforma de análisis fundamental de renta variable (EE. UU., BMV México e índices internacionales) y formación financiera estructurada.</p>' +
+            '<p style="font-size:0.85rem;max-width:44ch;margin:0">Plataforma profesional de análisis fundamental (EE. UU., BMV México, 23 FIBRAs y FIBRAs E, portafolios SEC 13F) y Academia financiera estructurada.</p>' +
           '</div>' +
           '<div>' +
-            '<h4>Suite de Análisis</h4>' +
+            '<h4>Plataforma de Mercado</h4>' +
             '<ul class="footer-links">' +
-              '<li><a href="analizar.html">Terminal Financiero (+10,450 acciones)</a></li>' +
+              '<li><a href="analizar.html">Terminal Financiero (+10,450 acciones · 50 métricas · DCF)</a></li>' +
+              '<li><a href="fibras.html">Fibrómetro México (23 FIBRAs y FIBRAs E · NAV · ISR 30%)</a></li>' +
               '<li><a href="mapa.html">Mapa de Mercado (S&amp;P 500, Nasdaq 100, BMV, Mundo)</a></li>' +
-              '<li><a href="watchlist.html">Watchlist y Calendario de Resultados</a></li>' +
-              '<li><a href="comparador.html">Comparador Multi-Empresa</a></li>' +
-              '<li><a href="smart-money.html">13F — Smart Money (Top 10 Fondos)</a></li>' +
+              '<li><a href="smart-money.html">13F — Smart Money (Top 10 Fondos SEC EDGAR)</a></li>' +
+              '<li><a href="watchlist.html">Watchlist y Calendario</a> · <a href="comparador.html">Comparador</a></li>' +
             '</ul>' +
           '</div>' +
           '<div>' +
@@ -306,7 +388,7 @@
           '</div>' +
         '</div>' +
         '<div class="footer-disclaimer">' +
-          'Información de mercado y estados financieros provista con fines estrictamente analíticos e informativos. Fundamenta no ofrece asesoría personalizada ni recomendaciones de compra o venta.' +
+          'Información de mercado, métricas financieras y cálculos fiscales provistos con fines estrictamente analíticos y educativos. Fundamenta no ofrece asesoría financiera personalizada ni recomendaciones de compra o venta.' +
         '</div>' +
       '</div>';
 
@@ -341,28 +423,48 @@
     var cmdkResults = document.getElementById('cmdk-results');
     var cmdkTimer = null;
 
-    function renderCmdkList(items) {
+    function filterQuickPages(q) {
+      var low = String(q || '').trim().toLowerCase();
+      if (!low) return QUICK_PAGES.slice(0, 4);
+      return QUICK_PAGES.filter(function (p) {
+        return (p.title + ' ' + p.sub + ' ' + p.kw).toLowerCase().indexOf(low) >= 0;
+      }).slice(0, 4);
+    }
+
+    function renderCmdkList(q, items) {
       if (!cmdkResults) return;
-      if (!items || !items.length) {
-        cmdkResults.innerHTML = '<div style="padding:12px;font-size:0.83rem;color:var(--ink-muted)">Sin coincidencias directas. Presiona Enter para consultar el ticker exacto en el Terminal.</div>';
-        return;
+      var pages = filterQuickPages(q);
+      var html = '';
+      if (pages.length) {
+        html += '<div class="cmdk-section-lbl">Módulos y Atajos</div>' + pages.map(function (p) {
+          return '<a class="term-dd-item" href="' + p.href + '" style="text-decoration:none">' +
+            '<div style="min-width:0"><strong style="font-size:0.84rem;color:var(--ink)">' + esc(p.title) + '</strong><div style="font-size:0.73rem;color:var(--ink-muted)">' + esc(p.sub) + '</div></div>' +
+            '<span class="sig sig-neutral" style="font-size:0.66rem">' + esc(p.tag) + '</span>' +
+          '</a>';
+        }).join('');
       }
-      cmdkResults.innerHTML = items.slice(0, 12).map(function (it) {
-        var cls = it.market === 'BMV México' ? 'sig-green' : 'sig-blue';
-        return '<a class="term-dd-item" href="analizar.html?ticker=' + encodeURIComponent(it.symbol) + '" style="text-decoration:none">' +
-          '<div style="min-width:0;display:flex;gap:10px;align-items:center">' +
-            '<span class="term-dd-sym">' + esc(it.symbol) + '</span>' +
-            '<span class="term-dd-name">' + esc(it.name) + '</span>' +
-          '</div>' +
-          '<span class="sig ' + cls + '" style="font-size:0.68rem">' + esc(it.market || it.exchange) + '</span>' +
-        '</a>';
-      }).join('');
+      if (items && items.length) {
+        html += '<div class="cmdk-section-lbl">Emisoras en Vivo (+10,450)</div>' + items.slice(0, 10).map(function (it) {
+          var cls = it.market === 'BMV México' ? 'sig-green' : 'sig-blue';
+          return '<a class="term-dd-item" href="analizar.html?ticker=' + encodeURIComponent(it.symbol) + '" style="text-decoration:none">' +
+            '<div style="min-width:0;display:flex;gap:10px;align-items:center">' +
+              '<span class="term-dd-sym">' + esc(it.symbol) + '</span>' +
+              '<span class="term-dd-name">' + esc(it.name) + '</span>' +
+            '</div>' +
+            '<span class="sig ' + cls + '" style="font-size:0.68rem">' + esc(it.market || it.exchange) + '</span>' +
+          '</a>';
+        }).join('');
+      } else if (!pages.length) {
+        html = '<div style="padding:12px;font-size:0.83rem;color:var(--ink-muted)">Sin coincidencias directas. Presiona Enter para consultar el ticker exacto en el Terminal.</div>';
+      }
+      cmdkResults.innerHTML = html;
     }
 
     function queryCmdk(q) {
+      renderCmdkList(q, []);
       if (global.location.protocol === 'file:') return;
       global.fetch('/api/search?q=' + encodeURIComponent(q)).then(function (r) { return r.json(); }).then(function (d) {
-        renderCmdkList(d.results || []);
+        renderCmdkList(q, d.results || []);
       }).catch(function () {});
     }
 
@@ -382,6 +484,7 @@
       cmdkInput.addEventListener('input', function () {
         clearTimeout(cmdkTimer);
         var v = cmdkInput.value.trim();
+        renderCmdkList(v, []);
         cmdkTimer = setTimeout(function () { queryCmdk(v); }, 160);
       });
     }
@@ -430,8 +533,14 @@
     if (cmdkForm) {
       cmdkForm.addEventListener('submit', function (ev) {
         ev.preventDefault();
-        var v = (cmdkInput && cmdkInput.value || '').trim().toUpperCase();
-        if (v) global.location.href = 'analizar.html?ticker=' + encodeURIComponent(v);
+        var v = (cmdkInput && cmdkInput.value || '').trim();
+        if (!v) return;
+        var pageMatch = filterQuickPages(v);
+        if (pageMatch.length && v.length >= 4 && !/^[A-Z0-9.\-^]{1,10}$/.test(v.toUpperCase())) {
+          global.location.href = pageMatch[0].href;
+          return;
+        }
+        global.location.href = 'analizar.html?ticker=' + encodeURIComponent(v.toUpperCase());
       });
     }
 
