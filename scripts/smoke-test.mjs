@@ -143,6 +143,14 @@ if (baseUrl) {
     return true;
   });
 
+  await checkJson('GET /api/heatmap?index=dow30&tf=1y (escala % 1A)', '/api/heatmap?index=dow30&tf=1y', (d) => {
+    const items = d.items || [];
+    if (items.length < 25) return `solo ${items.length} emisoras`;
+    const crazy = items.find((x) => Math.abs(x.changePct) > 400);
+    if (crazy) return `porcentaje fuera de escala: ${crazy.symbol} ${crazy.changePct}%`;
+    return true;
+  });
+
   await checkJson('GET /api/sec-13f (Top 10 fondos)', '/api/sec-13f', (d) => {
     if ((d.funds || []).length < 10) return 'menos de 10 fondos 13F';
     return true;

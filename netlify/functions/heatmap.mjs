@@ -59,6 +59,8 @@ async function fetchSparkBatch(symbols, cfg) {
       let base = valid[0];
       if (cfg.mode === 'last2') {
         base = valid.length >= 2 ? valid[valid.length - 2] : (entry.meta?.previousClose ?? entry.meta?.chartPreviousClose ?? last);
+      } else if (cfg.range === 'ytd' && entry.meta?.chartPreviousClose > 0) {
+        base = entry.meta.chartPreviousClose;
       }
       const chgPct = base > 0 ? ((last - base) / base) * 100 : 0;
       out[entry.sym.toUpperCase()] = {
@@ -89,9 +91,10 @@ export default async (req) => {
     const v7List = await fetchYahooBatchQuotes(allSyms);
     for (const q of v7List) {
       if (!q?.symbol || q.regularMarketPrice == null) continue;
+      // Yahoo v7 devuelve regularMarketChangePercent y fiftyTwoWeekChangePercent YA en puntos porcentuales (ej. 26.27 = +26.27%)
       const rawPct = tfKey === '1d'
         ? q.regularMarketChangePercent
-        : (q.fiftyTwoWeekChangePercent != null ? q.fiftyTwoWeekChangePercent * 100 : null);
+        : (q.fiftyTwoWeekChangePercent != null ? q.fiftyTwoWeekChangePercent : null);
       if (rawPct == null && tfKey === '1y') continue;
       const liveCapUsdB = q.marketCap
         ? (q.currency === 'MXN' ? q.marketCap / 19e9 : q.marketCap / 1e9)
