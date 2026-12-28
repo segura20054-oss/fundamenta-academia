@@ -13,6 +13,7 @@
     { href: 'watchlist.html', label: 'Watchlist', id: 'watchlist' },
     { href: 'comparador.html', label: 'Comparador', id: 'comparador' },
     { href: 'smart-money.html', label: '13F Smart Money', id: 'smartmoney' },
+    { href: 'fibras.html', label: 'FIBRAs', id: 'fibras' },
     { href: 'academia.html', label: 'Academia', id: 'academia', isAcademyRoot: true }
   ];
 

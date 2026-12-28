@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FIBRAs México — Fibrómetro Consolidado (16 Emisoras) · Fundamenta</title>
+  <meta name="description" content="Fibrómetro Consolidado de las 16 FIBRAs mexicanas en BMV/BIVA: precios CBFI y P/VL en vivo, métricas 3T26 (NOI, FFO, Ocupación, LTV), desglose fiscal RF vs RC con retención ISR 30%, calculadora de rentas netas y 3 gráficas sincronizadas.">
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/terminal.css">
+  <link rel="stylesheet" href="css/fibras.css">
+</head>
+<body data-page="fibras">
+  <div id="site-header-mount"></div>
+
+  <main id="main-content" class="container section" style="padding-top:20px">
+    <!-- HERO INSTITUCIONAL -->
+    <section class="fib-hero" aria-label="Resumen del Fibrómetro Consolidado">
+      <div class="fib-hero-top">
+        <div class="fib-hero-copy">
+          <span class="eyebrow" style="margin-bottom:6px;color:#93C5FD">SECTOR INMOBILIARIO BMV / BIVA · CORTE 3T26 + COTIZACIONES EN VIVO</span>
+          <h1 style="margin:0 0 6px;color:#F8FAFC">Fibrómetro Consolidado de Indicadores y Distribuciones</h1>
+          <p style="margin:0;font-size:0.9rem;color:#CBD5E1;max-width:740px">
+            Análisis fundamental y fiscal editable de las 16 FIBRAs activas en México: precios CBFI y descuento sobre valor en libros (P/VL) en vivo, métricas 3T26 (Ingresos, NOI, FFO, Ocupación, LTV), retención automática de ISR (30% sobre Resultado Fiscal) y simulador de rentas netas.
+          </p>
+        </div>
+        <div class="fib-meta-grid">
+          <div class="fib-meta-card">
+            <span class="fib-meta-lbl">Universo</span>
+            <strong id="fib-meta-count">16 Fibras Activas</strong>
+          </div>
+          <div class="fib-meta-card">
+            <span class="fib-meta-lbl">Régimen Fiscal</span>
+            <strong>30% sobre RF · 0% RC</strong>
+          </div>
+          <div class="fib-meta-card">
+            <span class="fib-meta-lbl">Periodo Base</span>
+            <strong>3T26 (M MXN y $/CBFI)</strong>
+          </div>
+          <div class="fib-meta-card">
+            <span class="fib-meta-lbl">Proyección</span>
+            <strong>Yield Trim. × 4</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="fib-mode-bar">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+          <div class="term-tf-group fib-dark-tf" role="group" aria-label="Fuente de precios CBFI">
+            <button type="button" class="term-tf-btn active" id="fib-mode-live" aria-pressed="true">Precios en vivo (BMV)</button>
+            <button type="button" class="term-tf-btn" id="fib-mode-base" aria-pressed="false">Precios corte 3T26</button>
+          </div>
+          <button type="button" class="btn btn-sm fib-hero-btn" id="fib-refresh-btn" title="Actualizar precios y P/VL en vivo desde Yahoo Finance">↻ Actualizar precios</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+          <label class="fib-switch" title="Excluye pagos extraordinarios (ej. FIBRAUP18 164.75%) de promedios y escalas para evitar distorsión">
+            <input type="checkbox" id="fib-excl-extra" checked>
+            <span>Excluir extraordinarios (FIBRAUP18)</span>
+          </label>
+          <span id="fib-live-status" class="fib-live-pill">Sincronizando precios BMV…</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTENEDOR PRINCIPAL RENDERIZADO POR fibras.js -->
+    <div id="fib-app" aria-live="polite">
+      <div class="term-loading">
+        <span class="eyebrow" style="justify-content:center">Cargando Fibrómetro Consolidado…</span>
+        <h3 style="margin:6px 0">Inicializando las 16 FIBRAs mexicanas</h3>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="js/state.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/data-normalizer.js"></script>
+  <script src="js/fibras.js"></script>
+</body>
+</html>
