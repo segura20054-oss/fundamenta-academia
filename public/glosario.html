@@ -10,10 +10,18 @@
 <body data-page="glosario">
   <div id="site-header-mount"></div>
 
-  <main id="main-content" class="container section">
-    <span class="eyebrow">Diccionario bilingüe inglés → español</span>
-    <h1>Glosario de reportes financieros y SEC EDGAR</h1>
-    <p class="lead">Busca cualquier término que encuentres en comunicados oficiales (8-K, 10-Q, 10-K, 6-K, 20-F) y aprende paso a paso cómo verificar cifras directamente en <code>sec.gov/edgar</code>.</p>
+  <main id="main-content" class="container section" style="padding-top:24px">
+    <section class="page-hero-band hero-visual hero-laboratorio hero-compact" aria-label="Encabezado Glosario y Guía SEC EDGAR">
+      <div>
+        <h1>Glosario Financiero y Guía SEC EDGAR</h1>
+        <p>Diccionario bilingüe inglés–español para comunicados oficiales (8-K, 10-Q, 10-K, 6-K, 20-F) y verificación en fuente primaria.</p>
+        <div class="hero-meta-pills">
+          <span class="hero-meta-pill">Inglés ↔ Español</span>
+          <span class="hero-meta-pill">10-K · 10-Q · 8-K</span>
+          <span class="hero-meta-pill">Guía sec.gov/edgar</span>
+        </div>
+      </div>
+    </section>
 
     <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0">
       <input type="search" id="gl-search" class="input" placeholder="Buscar en inglés o español (ej. Revenue, FCF, 10-K, RPO)..." style="flex:1;min-width:240px" aria-label="Buscar término en el glosario">
@@ -31,8 +39,8 @@
       <p>Los portales gratuitos suelen retrasarse o mezclar bases contables. Verificar el comunicado original en la SEC toma menos de dos minutos:</p>
       <div class="grid grid-3" id="edgar-steps" style="margin:16px 0"></div>
       <div style="display:flex;flex-wrap:wrap;gap:10px">
-        <a class="btn btn-primary btn-sm" href="https://www.sec.gov/edgar/searchedgar/companysearch" target="_blank" rel="noopener noreferrer">Abrir SEC EDGAR Company Search ↗</a>
-        <a class="btn btn-secondary btn-sm" href="https://www.sec.gov/edgar/search/" target="_blank" rel="noopener noreferrer">Abrir EDGAR Full-Text Search ↗</a>
+        <a class="btn btn-primary btn-sm" href="https://www.sec.gov/edgar/searchedgar/companysearch" target="_blank" rel="noopener noreferrer">Abrir SEC EDGAR Company Search</a>
+        <a class="btn btn-secondary btn-sm" href="https://www.sec.gov/edgar/search/" target="_blank" rel="noopener noreferrer">Abrir EDGAR Full-Text Search</a>
       </div>
     </section>
   </main>

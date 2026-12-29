@@ -106,11 +106,12 @@
       el.textContent = 'Nivel ' + st.unlockedLevel + ' · ' + st.xp + ' XP';
     });
 
+    var lockSvg = ' <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="margin-left:3px;opacity:0.75;flex-shrink:0" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
     document.querySelectorAll('[data-nav-unit]').forEach(function (a) {
       var u = Number(a.getAttribute('data-nav-unit'));
-      var baseLabel = a.getAttribute('data-nav-label') || a.textContent.replace(/\s*🔒\s*$/, '');
+      var baseLabel = a.getAttribute('data-nav-label') || a.textContent.trim();
       var locked = u > st.unlockedLevel && !st.freeExploreMode;
-      a.textContent = locked ? (baseLabel + ' 🔒') : baseLabel;
+      a.innerHTML = locked ? (baseLabel + lockSvg) : baseLabel;
     });
 
     enforceUnitLock(st);
@@ -222,7 +223,8 @@
               '<ul class="academy-subnav-list">' +
                 ACADEMY_PRIMARY.map(function (sub) {
                   var active = sub.id === pageId ? ' aria-current="page"' : '';
-                  var lockIcon = (sub.unit && sub.unit > st.unlockedLevel && !st.freeExploreMode) ? ' 🔒' : '';
+                  var lockSvg = ' <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="margin-left:3px;opacity:0.75;flex-shrink:0" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+                  var lockIcon = (sub.unit && sub.unit > st.unlockedLevel && !st.freeExploreMode) ? lockSvg : '';
                   var unitAttrs = sub.unit ? ' data-nav-unit="' + sub.unit + '" data-nav-label="' + sub.label + '"' : '';
                   return '<li><a href="' + sub.href + '"' + active + unitAttrs + '>' + sub.label + lockIcon + '</a></li>';
                 }).join('') +

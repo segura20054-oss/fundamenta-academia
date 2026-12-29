@@ -566,6 +566,19 @@ main { flex: 1; padding-bottom: 72px; }
 .page-hero-band.hero-watchlist { background-image: url("../img/hero-watchlist.jpg"); background-position: center 48%; }
 .page-hero-band.hero-comparador { background-image: url("../img/hero-comparador.jpg"); background-position: center 38%; }
 .page-hero-band.hero-smartmoney { background-image: url("../img/hero-smartmoney.jpg"); background-position: center 52%; }
+.page-hero-band.hero-academia { background-image: url("../img/hero-academia.jpg"); background-position: center 44%; }
+.page-hero-band.hero-laboratorio { background-image: url("../img/hero-laboratorio.jpg"); background-position: center 46%; }
+.page-hero-band.hero-visual.hero-compact {
+  min-height: 134px;
+  padding: 22px 26px;
+}
+.page-hero-band.hero-visual .acad-progress-panel {
+  background: rgba(15, 23, 42, 0.64);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  border-radius: 14px;
+  color: #F8FAFC;
+}
 
 .hero-meta-pills {
   display: flex;
