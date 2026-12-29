@@ -473,41 +473,78 @@ main { flex: 1; padding-bottom: 72px; }
 }
 .mobile-drawer-lbl:first-child { margin-top: 0; }
 
-/* Unified Institutional Compact Module Hero */
+/* Unified Institutional Compact Module Hero (Adaptive Light Editorial / Dark Terminal) */
 .page-hero-band {
-  background: linear-gradient(135deg, #0B1426 0%, #132240 62%, #0F2942 100%);
-  border: 1px solid rgba(59, 130, 246, 0.28);
-  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 16px;
   padding: 18px 22px;
   margin-bottom: 16px;
-  box-shadow: var(--shadow-md);
-  color: #F8FAFC;
+  box-shadow: var(--shadow-sm);
+  color: var(--ink);
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 14px;
 }
+[data-theme="dark"] .page-hero-band {
+  background: #111827;
+  border-color: rgba(148, 163, 184, 0.16);
+}
 .page-hero-band h1 {
-  margin: 2px 0 4px;
-  color: #FFFFFF;
-  font-size: clamp(1.38rem, 2.3vw, 1.85rem);
+  margin: 0 0 4px;
+  color: var(--ink);
+  font-size: clamp(1.36rem, 2.2vw, 1.78rem);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 .page-hero-band p {
   margin: 0;
-  font-size: 0.88rem;
-  color: #CBD5E1;
-  max-width: 68ch;
+  font-size: 0.87rem;
+  color: var(--ink-secondary);
+  max-width: 66ch;
+  text-wrap: pretty;
 }
-.page-hero-band .eyebrow {
-  margin-bottom: 4px;
-  color: #93C5FD;
-}
-.page-hero-band .eyebrow::before { background: #60A5FA; }
 .page-hero-band .snapshot-tag {
-  background: rgba(15, 23, 42, 0.62);
-  border-color: rgba(148, 163, 184, 0.34);
-  color: #E2E8F0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  color: var(--ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Crisp Institutional Signal Dots (replaces OS-inconsistent colored emoji balls) */
+.sig-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+.sig-dot-blue { background: var(--sig-blue); }
+.sig-dot-green { background: var(--sig-green); }
+.sig-dot-amber { background: var(--sig-amber); }
+.sig-dot-red { background: var(--sig-red); }
+.sig-dot-neutral { background: var(--ink-muted); }
+.sig-summary-inline {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.sig-summary-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.td-num, .num, table td.num {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Home Command Center Quick Chips & Widgets */

@@ -16,10 +16,10 @@ function quickSignal(pe, ebitMargin, roe) {
   if (roe != null && roe > 15) score += 1;
   else if (roe != null && roe < 0) score -= 1;
 
-  if (score >= 3) return { color: 'blue', label: '🔵 Sólida' };
-  if (score >= 1) return { color: 'green', label: '✅ Saludable' };
-  if (score >= 0) return { color: 'amber', label: '🟡 Revisar*' };
-  return { color: 'red', label: '🚩 Cautela' };
+  if (score >= 3) return { color: 'blue', label: 'Sólida' };
+  if (score >= 1) return { color: 'green', label: 'Saludable' };
+  if (score >= 0) return { color: 'amber', label: 'Revisar*' };
+  return { color: 'red', label: 'Cautela' };
 }
 
 export default async (req) => {

@@ -1208,7 +1208,7 @@
                   '<div id="fv-gap-txt" style="font-size:0.84rem;margin-top:6px;font-weight:600">' + esc(gapLine) + '</div>' +
                   '<div style="font-size:0.78rem;color:var(--ink-muted)">Precio hoy ' + esc(fmtPrice(curPrice, cur)) + '</div>' +
                 '</div>' +
-                '<button type="button" class="btn btn-secondary btn-sm" id="fv-save-btn">🔖 Guardar</button>' +
+                '<button type="button" class="btn btn-secondary btn-sm" id="fv-save-btn" style="display:inline-flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span>Guardar</span></button>' +
               '</div>' +
 
               /* TERMÓMETRO HORIZONTAL DE 3 SEGMENTOS */

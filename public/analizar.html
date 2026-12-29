@@ -16,12 +16,18 @@
     <div class="term-search-bar">
       <div class="term-search-wrap">
         <label for="term-search-input" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Buscar empresa, ticker o índice</label>
-        <input id="term-search-input" class="term-search-input" type="search" autocomplete="off" placeholder="Buscar entre +10,450 emisoras (ej. AAPL, COST, CAVA, WALMEX.MX, FUNO11.MX, ^MXX)...">
+        <span class="term-search-ico" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </span>
+        <input id="term-search-input" class="term-search-input has-ico" type="search" autocomplete="off" placeholder="Buscar +10,450 emisoras (AAPL, NVDA, MU, WALMEX.MX, FUNO11.MX, ^MXX)…">
         <span class="term-kbd-hint">Ctrl+K</span>
         <div id="term-search-dd" class="term-dropdown" role="listbox" aria-label="Resultados de búsqueda"></div>
       </div>
-      <button type="button" class="btn btn-primary" id="term-search-go">Analizar</button>
-      <button type="button" class="btn btn-secondary" id="term-dir-toggle" aria-expanded="false">Explorar Directorio (+10,450) ▾</button>
+      <button type="button" class="btn btn-primary" id="term-search-go" style="border-radius:11px">Analizar</button>
+      <button type="button" class="btn btn-secondary" id="term-dir-toggle" aria-expanded="false" style="border-radius:11px;display:inline-flex;align-items:center;gap:6px">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Directorio (+10,450)</span>
+      </button>
     </div>
 
     <!-- PANEL DESPLEGABLE: DIRECTORIO COMPLETO DE EMISORAS (EE. UU. + BMV + MUNDO) -->
@@ -47,14 +53,28 @@
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-size:0.82rem">
         <span id="term-dir-info" style="color:var(--ink-muted)"></span>
         <div style="display:flex;gap:6px">
-          <button type="button" class="btn btn-ghost btn-sm" id="term-dir-prev">← Anterior</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="term-dir-next">Siguiente →</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="term-dir-prev">Anterior</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="term-dir-next">Siguiente</button>
         </div>
       </div>
     </section>
 
     <!-- CONTENEDOR DINÁMICO DEL TERMINAL -->
-    <div id="term-app" aria-live="polite"></div>
+    <div id="term-app" aria-live="polite">
+      <div class="term-loading" style="display:grid;gap:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="skel" style="width:46px;height:46px;border-radius:11px"></div>
+            <div style="display:grid;gap:6px">
+              <div class="skel" style="width:180px;height:20px"></div>
+              <div class="skel" style="width:240px;height:13px"></div>
+            </div>
+          </div>
+          <div class="skel" style="width:130px;height:36px"></div>
+        </div>
+        <div class="skel" style="width:100%;height:280px;border-radius:12px"></div>
+      </div>
+    </div>
   </main>
 
   <div id="site-footer-mount"></div>

@@ -64,7 +64,16 @@
       return;
     }
 
-    app.innerHTML = '<div class="term-loading"><span class="eyebrow" style="justify-content:center">Consultando SEC EDGAR (10 fondos)…</span><h3 style="margin:6px 0">Extrayendo Form 13F-HR oficiales</h3><p style="font-size:0.84rem;color:var(--ink-muted);margin:0">Comparando posiciones actuales frente al trimestre previo (separando Acciones, CALL y PUT).</p></div>';
+    app.innerHTML =
+      '<div class="term-loading" style="display:grid;gap:14px">' +
+        '<div style="font-weight:700;font-size:0.9rem;color:var(--ink-secondary)">Consultando Form 13F-HR oficiales en SEC EDGAR (10 fondos)…</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px">' +
+          '<div class="skel" style="height:108px;border-radius:12px"></div>' +
+          '<div class="skel" style="height:108px;border-radius:12px"></div>' +
+          '<div class="skel" style="height:108px;border-radius:12px"></div>' +
+          '<div class="skel" style="height:108px;border-radius:12px"></div>' +
+        '</div>' +
+      '</div>';
 
     var thesesP = global.fetch('data/superinvestors-theses.json').then(function (r) { return r.json(); }).catch(function () { return { funds: {} }; });
     var listP = fetchApi('/api/sec-13f?mode=list', '13f:list');
@@ -100,7 +109,7 @@
 
     var detailHost = document.getElementById('sm-fund-detail');
     if (detailHost) {
-      detailHost.innerHTML = '<div class="term-loading"><span class="eyebrow" style="justify-content:center">Cargando Form 13F-HR…</span></div>';
+      detailHost.innerHTML = '<div class="term-loading" style="display:grid;gap:10px"><div class="skel" style="height:22px;width:220px"></div><div class="skel" style="height:180px;width:100%;border-radius:10px"></div></div>';
     }
     fetchApi('/api/sec-13f?cik=' + encodeURIComponent(cik), '13f:fund:' + cik).then(function (res) {
       state.activeFund = res && res.ok ? res.body : null;
@@ -168,7 +177,7 @@
                 '<h2 style="margin:0 0 3px">' + esc(f.name) + '</h2>' +
                 '<div style="font-size:0.86rem;color:var(--ink-secondary)"><strong>Gestor:</strong> ' + esc(tInfo ? tInfo.manager : f.manager) + ' · <strong>Estilo:</strong> ' + esc(f.style) + '</div>' +
               '</div>' +
-              '<a class="btn btn-ghost btn-sm" href="' + esc(f.secUrl) + '" target="_blank" rel="noopener noreferrer">Ver en SEC EDGAR ↗</a>' +
+              '<a class="btn btn-ghost btn-sm" href="' + esc(f.secUrl) + '" target="_blank" rel="noopener noreferrer">Ver en SEC EDGAR</a>' +
             '</div>' +
 
             (tInfo ? (
@@ -188,7 +197,13 @@
               miniStat('Valor cartera 13F', fmtUsd(f.totalValueUsd)) +
               miniStat('Posiciones activas', String(f.positionsCount) + (f.counts && f.counts.options ? (' (' + f.counts.options + ' opciones)') : '')) +
               miniStat('Concentración Top 5', f.top5Pct + '%') +
-              miniStat('Movimientos vs. ' + (f.prevReportDate || 'prev.'), '🟢 ' + (f.counts ? f.counts.nueva : 0) + ' · 🔵 ' + (f.counts ? f.counts.aumenta : 0) + ' · 🟡 ' + (f.counts ? f.counts.reduce : 0) + ' · 🔴 ' + (f.counts ? f.counts.cierra : 0)) +
+              miniStat('Movimientos vs. ' + (f.prevReportDate || 'prev.'),
+                '<span class="sig-summary-inline">' +
+                  '<span class="sig-summary-item" title="Nuevas"><span class="sig-dot sig-dot-green"></span>' + (f.counts ? f.counts.nueva : 0) + '</span>' +
+                  '<span class="sig-summary-item" title="Aumentó"><span class="sig-dot sig-dot-blue"></span>' + (f.counts ? f.counts.aumenta : 0) + '</span>' +
+                  '<span class="sig-summary-item" title="Redujo"><span class="sig-dot sig-dot-amber"></span>' + (f.counts ? f.counts.reduce : 0) + '</span>' +
+                  '<span class="sig-summary-item" title="Cerró"><span class="sig-dot sig-dot-red"></span>' + (f.counts ? f.counts.cierra : 0) + '</span>' +
+                '</span>', true) +
             '</div>' +
           '</div>' +
 
@@ -359,8 +374,8 @@
               '<td style="font-size:0.82rem">' + esc(f.manager) + '</td>' +
               '<td class="num">' + esc(f.reportDate) + (f.isLatestQuarter === false ? ' <span class="sig sig-amber" style="font-size:0.64rem;padding:1px 5px">Previo</span>' : '') + '</td>' +
               '<td class="td-num">' + fmtUsd(f.totalValueUsd) + '</td>' +
-              '<td class="td-num">🟢 ' + (f.counts ? f.counts.nueva : 0) + ' / 🔴 ' + (f.counts ? f.counts.cierra : 0) + '</td>' +
-              '<td style="text-align:right"><button type="button" class="btn btn-ghost btn-sm" data-open-fund="' + esc(f.cik) + '" style="padding:3px 9px">Abrir cartera →</button></td>' +
+              '<td class="td-num"><span class="sig-summary-inline" style="justify-content:flex-end"><span class="sig-summary-item"><span class="sig-dot sig-dot-green"></span>' + (f.counts ? f.counts.nueva : 0) + '</span><span style="opacity:0.4">/</span><span class="sig-summary-item"><span class="sig-dot sig-dot-red"></span>' + (f.counts ? f.counts.cierra : 0) + '</span></span></td>' +
+              '<td style="text-align:right"><button type="button" class="btn btn-ghost btn-sm" data-open-fund="' + esc(f.cik) + '" style="padding:3px 9px">Abrir cartera</button></td>' +
             '</tr>';
           }).join('') +
         '</tbody></table></div>' +
@@ -441,10 +456,10 @@
     '</div>';
   }
 
-  function miniStat(label, val) {
+  function miniStat(label, val, isHtml) {
     return '<div style="padding:10px 12px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border)">' +
       '<div style="font-size:0.72rem;color:var(--ink-muted);font-weight:700;text-transform:uppercase;letter-spacing:0.03em">' + esc(label) + '</div>' +
-      '<div class="num" style="font-size:0.94rem;font-weight:800;margin-top:3px">' + esc(val) + '</div>' +
+      '<div class="num" style="font-size:0.94rem;font-weight:800;margin-top:3px">' + (isHtml ? val : esc(val)) + '</div>' +
     '</div>';
   }
 

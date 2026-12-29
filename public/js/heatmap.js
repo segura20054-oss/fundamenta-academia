@@ -141,7 +141,15 @@
       return;
     }
 
-    stage.innerHTML = '<div class="term-loading"><span class="eyebrow" style="justify-content:center">Cargando índice completo…</span><h3 style="margin:6px 0">Actualizando cotizaciones en tiempo real</h3></div>';
+    stage.innerHTML =
+      '<div class="term-loading" style="display:grid;gap:12px">' +
+        '<div style="font-weight:700;font-size:0.9rem;color:var(--ink-secondary)">Actualizando cotizaciones del índice…</div>' +
+        '<div style="display:grid;grid-template-columns:2fr 1.2fr 1fr;gap:8px">' +
+          '<div class="skel" style="height:260px;border-radius:10px"></div>' +
+          '<div class="skel" style="height:260px;border-radius:10px"></div>' +
+          '<div class="skel" style="height:260px;border-radius:10px"></div>' +
+        '</div>' +
+      '</div>';
 
     global.fetch('/api/heatmap?index=' + encodeURIComponent(state.index) + '&tf=' + encodeURIComponent(state.tf))
       .then(function (r) { return r.json(); })
@@ -163,7 +171,7 @@
     if (!btn) return;
     if (state.zoomSector) {
       btn.hidden = false;
-      btn.textContent = '← Volver de ' + state.zoomSector + ' al índice completo';
+      btn.textContent = 'Volver de ' + state.zoomSector + ' al índice completo';
     } else {
       btn.hidden = true;
       btn.textContent = '';

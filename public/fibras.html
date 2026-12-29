@@ -14,14 +14,13 @@
   <div id="site-header-mount"></div>
 
   <main id="main-content" class="container section" style="padding-top:20px">
-    <!-- HERO INSTITUCIONAL -->
+    <!-- HERO INSTITUCIONAL ADAPTATIVO -->
     <section class="fib-hero" aria-label="Resumen del Fibrómetro Consolidado">
       <div class="fib-hero-top">
         <div class="fib-hero-copy">
-          <span class="eyebrow" style="margin-bottom:6px;color:#93C5FD">BMV / BIVA · FIBRAs INMOBILIARIAS Y FIBRAs E · CORTE 3T26 + EN VIVO</span>
-          <h1 style="margin:0 0 6px;color:#F8FAFC">Fibrómetro Consolidado de Indicadores, NAV y Distribuciones</h1>
-          <p style="margin:0;font-size:0.9rem;color:#CBD5E1;max-width:760px">
-            Análisis fundamental, fiscal y de desempeño de las 23 FIBRAs y FIBRAs E activas en México: precios CBFI, NAV por título (% descuento/premio), rendimiento semanal y YTD frente a IPC, Índice FIBRAs, Dólar y CETES 28d, retención automática de ISR (30% sobre RF), simulador de meta pasiva y comparador cara a cara.
+          <h1>Fibrómetro Consolidado · 23 FIBRAs</h1>
+          <p>
+            Precios CBFI, NAV por título (% descuento/premio), ISR automático (30% RF / 0% RC), desempeño semanal y YTD frente a IPC, Índice FIBRAs, Dólar y CETES 28d.
           </p>
         </div>
         <div class="fib-meta-grid">
@@ -31,7 +30,7 @@
           </div>
           <div class="fib-meta-card">
             <span class="fib-meta-lbl">Régimen Fiscal</span>
-            <strong>30% sobre RF · 0% RC</strong>
+            <strong>30% RF · 0% RC</strong>
           </div>
           <div class="fib-meta-card">
             <span class="fib-meta-lbl">Periodo Base</span>
@@ -48,9 +47,12 @@
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
           <div class="term-tf-group fib-dark-tf" role="group" aria-label="Fuente de precios CBFI">
             <button type="button" class="term-tf-btn active" id="fib-mode-live" aria-pressed="true">Precios en vivo (BMV)</button>
-            <button type="button" class="term-tf-btn" id="fib-mode-base" aria-pressed="false">Precios corte 3T26</button>
+            <button type="button" class="term-tf-btn" id="fib-mode-base" aria-pressed="false">Corte 3T26</button>
           </div>
-          <button type="button" class="btn btn-sm fib-hero-btn" id="fib-refresh-btn" title="Actualizar precios, YTD y benchmarks en vivo desde Yahoo Finance">↻ Actualizar precios</button>
+          <button type="button" class="btn btn-sm fib-hero-btn" id="fib-refresh-btn" title="Actualizar precios, YTD y benchmarks en vivo desde Yahoo Finance">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+            <span>Actualizar</span>
+          </button>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
           <label class="fib-switch" title="Excluye pagos extraordinarios (ej. FIBRAUP18 164.75%) de promedios, rankings y escalas para evitar distorsión">
@@ -64,9 +66,14 @@
 
     <!-- CONTENEDOR PRINCIPAL RENDERIZADO POR fibras.js -->
     <div id="fib-app" aria-live="polite">
-      <div class="term-loading">
-        <span class="eyebrow" style="justify-content:center">Cargando Fibrómetro Consolidado…</span>
-        <h3 style="margin:6px 0">Inicializando las 23 FIBRAs y FIBRAs E mexicanas</h3>
+      <div class="term-loading" style="display:grid;gap:14px">
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px">
+          <div class="skel" style="height:68px;border-radius:10px"></div>
+          <div class="skel" style="height:68px;border-radius:10px"></div>
+          <div class="skel" style="height:68px;border-radius:10px"></div>
+          <div class="skel" style="height:68px;border-radius:10px"></div>
+        </div>
+        <div class="skel" style="width:100%;height:320px;border-radius:12px"></div>
       </div>
     </div>
   </main>

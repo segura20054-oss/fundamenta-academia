@@ -317,7 +317,11 @@
       if (pill) pill.textContent = 'Modo local · Precios 3T26';
       return;
     }
-    if (btn) { btn.disabled = true; btn.textContent = '↻ Actualizando…'; }
+    var btnLbl = btn ? btn.querySelector('span') : null;
+    if (btn) {
+      btn.disabled = true;
+      if (btnLbl) btnLbl.textContent = 'Actualizando…';
+    }
     var tickers = state.rows.map(function (r) { return r.ticker; }).join(',');
     var url = '/api/fibras?tickers=' + encodeURIComponent(tickers) + (forceFresh ? '&fresh=1&_t=' + Date.now() : '');
     var req = (global.FundamentaData && !forceFresh)
@@ -340,7 +344,10 @@
     }).catch(function () {
       if (pill) pill.textContent = 'Corte 3T26 (modo respaldo)';
     }).finally(function () {
-      if (btn) { btn.disabled = false; btn.textContent = '↻ Actualizar precios'; }
+      if (btn) {
+        btn.disabled = false;
+        if (btnLbl) btnLbl.textContent = 'Actualizar';
+      }
     });
   }
 

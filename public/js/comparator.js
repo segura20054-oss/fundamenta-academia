@@ -21,19 +21,19 @@
     { key: 'priceToBook', cat: 'valuacion', label: 'Precio / Valor Libros', dir: 'low', posOnly: true, fmt: function (v) { return v.toFixed(2) + 'x'; }, tip: 'Múltiplo sobre el patrimonio contable (muy útil en bancos y financieras).' },
     // Rentabilidad
     { key: 'grossMargin', cat: 'rentabilidad', label: 'Margen Bruto (%)', dir: 'high', fmt: function (v) { return v.toFixed(1) + '%'; }, tip: 'Mide poder de marca y eficiencia directa del costo de ventas.' },
-    { key: 'ebitMargin', cat: 'rentabilidad', label: 'Margen Operativo EBIT (%)', dir: 'high', fmt: function (v) { return v.toFixed(1) + '%'; }, tip: 'La lectura limpia de rentabilidad del negocio central (>20% 🔵).' },
+    { key: 'ebitMargin', cat: 'rentabilidad', label: 'Margen Operativo EBIT (%)', dir: 'high', fmt: function (v) { return v.toFixed(1) + '%'; }, tip: 'Lectura limpia de rentabilidad del negocio central (>20% sobresaliente).' },
     { key: 'netMargin', cat: 'rentabilidad', label: 'Margen Neto (%)', dir: 'high', fmt: function (v) { return v.toFixed(1) + '%'; }, tip: 'Porcentaje de ingresos que llega a utilidad neta final.' },
     { key: 'fcfMargin', cat: 'rentabilidad', label: 'Margen FCF (%)', dir: 'high', fmt: function (v) { return v.toFixed(1) + '%'; }, tip: 'Efectivo libre real generado por cada unidad vendida.' },
-    { key: 'roe', cat: 'rentabilidad', label: 'ROE (%)', dir: 'high', fmt: function (v) { return v.toFixed(1) + '%'; }, tip: 'Retorno sobre patrimonio (>15% 🔵; contrastar con ROA si supera 60%*).' },
-    { key: 'roa', cat: 'rentabilidad', label: 'ROA (%)', dir: 'high', fmt: function (v) { return v.toFixed(1) + '%'; }, tip: 'Retorno sobre activos totales sin distorsión por recompras (>8% ✅).' },
+    { key: 'roe', cat: 'rentabilidad', label: 'ROE (%)', dir: 'high', fmt: function (v) { return v.toFixed(1) + '%'; }, tip: 'Retorno sobre patrimonio (>15% sobresaliente; contrastar con ROA si supera 60%*).' },
+    { key: 'roa', cat: 'rentabilidad', label: 'ROA (%)', dir: 'high', fmt: function (v) { return v.toFixed(1) + '%'; }, tip: 'Retorno sobre activos totales sin distorsión por recompras (>8% sano).' },
     // Crecimiento
     { key: 'revYoY', cat: 'crecimiento', label: 'Crec. Ingresos YoY (%)', dir: 'high', fmt: function (v) { return (v > 0 ? '+' : '') + v.toFixed(1) + '%'; }, tip: 'Variación interanual de ventas del último periodo.' },
     { key: 'revCagr3y', cat: 'crecimiento', label: 'Revenue CAGR 3 años (%)', dir: 'high', fmt: function (v) { return (v > 0 ? '+' : '') + v.toFixed(1) + '%'; }, tip: 'Tasa compuesta anual histórica de ventas en los últimos 3 años.' },
     { key: 'ret1y', cat: 'crecimiento', label: 'Retorno Precio 1A (%)', dir: 'high', fmt: function (v) { return (v > 0 ? '+' : '') + v.toFixed(1) + '%'; }, tip: 'Rendimiento bursátil acumulado en los últimos 12 meses.' },
     { key: 'ret3y', cat: 'crecimiento', label: 'Retorno Precio 3A (%)', dir: 'high', fmt: function (v) { return (v > 0 ? '+' : '') + v.toFixed(1) + '%'; }, tip: 'Rendimiento bursátil acumulado en los últimos 3 años.' },
     // Salud Financiera
-    { key: 'debtToCapital', cat: 'salud', label: 'Deuda / Capital (%)', dir: 'low', fmt: function (v) { return v.toFixed(1) + '%'; }, tip: 'Apalancamiento contable (<30% ✅; contrastar siempre contra Caja Neta).' },
-    { key: 'interestCoverage', cat: 'salud', label: 'Cobertura de intereses (x)', dir: 'high', fmt: function (v) { return v.toFixed(1) + 'x'; }, tip: 'Cuántas veces el EBIT cubre los intereses de la deuda (>8x ✅).' },
+    { key: 'debtToCapital', cat: 'salud', label: 'Deuda / Capital (%)', dir: 'low', fmt: function (v) { return v.toFixed(1) + '%'; }, tip: 'Apalancamiento contable (<30% sano; contrastar siempre contra Caja Neta).' },
+    { key: 'interestCoverage', cat: 'salud', label: 'Cobertura de intereses (x)', dir: 'high', fmt: function (v) { return v.toFixed(1) + 'x'; }, tip: 'Cuántas veces el EBIT cubre los intereses de la deuda (>8x holgado).' },
     { key: 'netCashUsd', cat: 'salud', label: 'Caja Neta (USD eq.)', dir: 'high', fmt: function (v) { return (v >= 0 ? '+' : '−') + '$' + Math.abs(v).toFixed(1) + 'B'; }, tip: 'Efectivo e inversiones menos deuda total (positivo = más caja que deuda).' },
     { key: 'beta', cat: 'salud', label: 'Beta (5 años)', dir: 'low', posOnly: true, fmt: function (v) { return v.toFixed(2); }, tip: 'Volatilidad histórica frente al mercado (no mide riesgo de quiebra*).' },
     { key: 'divYield', cat: 'salud', label: 'Dividendo anual (%)', dir: 'high', fmt: function (v) { return v.toFixed(2) + '%'; }, tip: 'Rendimiento por dividendo distribuido sobre el precio actual.' }

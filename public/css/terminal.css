@@ -7,31 +7,45 @@
   flex-wrap: wrap;
   gap: 10px;
   align-items: center;
-  padding: 14px 16px;
+  padding: 12px 14px;
   background: var(--bg-elevated);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
   box-shadow: var(--shadow-sm);
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 .term-search-wrap {
   position: relative;
   flex: 1 1 280px;
   min-width: 0;
 }
+.term-search-ico {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-muted);
+  display: inline-flex;
+  pointer-events: none;
+}
 .term-search-input {
   width: 100%;
-  padding: 10px 44px 10px 14px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-strong);
+  padding: 10px 58px 10px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
   background: var(--bg-subtle);
   color: var(--ink);
-  font-size: 0.95rem;
+  font-size: 0.93rem;
   font-weight: 600;
+  transition: border-color 0.14s var(--ease), background 0.14s var(--ease);
+}
+.term-search-input.has-ico {
+  padding-left: 38px;
 }
 .term-search-input:focus {
   outline: 2px solid var(--sig-blue);
   border-color: var(--sig-blue);
+  background: var(--bg-elevated);
 }
 .term-kbd-hint {
   position: absolute;
@@ -206,22 +220,24 @@
   gap: 16px;
   padding: 20px 22px;
   background: var(--bg-elevated);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
   box-shadow: var(--shadow-sm);
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 .term-hero-left { min-width: 0; flex: 1 1 320px; }
 .term-hero-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .term-price-big {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: clamp(1.7rem, 3vw, 2.3rem);
   font-weight: 800;
   line-height: 1.05;
   color: var(--ink);
+  letter-spacing: -0.025em;
 }
-.term-chg-up { color: var(--sig-green); font-family: var(--font-mono); font-weight: 700; font-size: 0.92rem; }
-.term-chg-down { color: var(--sig-red); font-family: var(--font-mono); font-weight: 700; font-size: 0.92rem; }
+.term-chg-up { color: var(--sig-green); font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 700; font-size: 0.92rem; }
+.term-chg-down { color: var(--sig-red); font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 700; font-size: 0.92rem; }
 .term-ext-hours {
   display: inline-flex;
   flex-wrap: wrap;
@@ -259,26 +275,35 @@
 .term-tf-group {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 3px;
   background: var(--bg-subtle);
   padding: 3px;
-  border-radius: var(--radius-md);
+  border-radius: 10px;
   border: 1px solid var(--border);
 }
 .term-tf-btn {
   border: none;
   background: transparent;
   color: var(--ink-secondary);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.76rem;
   font-weight: 700;
-  padding: 5px 9px;
-  border-radius: 6px;
+  padding: 5px 10px;
+  border-radius: 7px;
   cursor: pointer;
+  transition: background 0.14s var(--ease), color 0.14s var(--ease), box-shadow 0.14s var(--ease);
+}
+.term-tf-btn:hover {
+  color: var(--ink);
 }
 .term-tf-btn.active {
-  background: var(--brand);
-  color: var(--brand-ink);
+  background: var(--bg-elevated);
+  color: var(--sig-blue);
+  box-shadow: var(--shadow-sm);
+}
+[data-theme="dark"] .term-tf-btn.active {
+  background: #1E293B;
+  color: #F8FAFC;
 }
 .term-measure-banner {
   display: flex;
@@ -302,10 +327,11 @@
 /* TIKR Interactive Financial Table + Chart Builder */
 .tikr-builder-card {
   background: var(--bg-elevated);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
   padding: 18px;
   margin-bottom: 16px;
+  box-shadow: var(--shadow-sm);
 }
 .tikr-series-pills {
   display: flex;
@@ -512,11 +538,11 @@
 
 /* Loading Skeleton */
 .term-loading {
-  padding: 42px 20px;
-  text-align: center;
-  border: 1px dashed var(--border-strong);
-  border-radius: var(--radius-lg);
+  padding: 24px 22px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
   background: var(--bg-elevated);
+  box-shadow: var(--shadow-sm);
 }
 
 @media (max-width: 640px) {

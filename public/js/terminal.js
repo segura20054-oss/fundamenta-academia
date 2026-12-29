@@ -407,10 +407,18 @@
 
     if (!forceFresh || !state.data) {
       app.innerHTML =
-        '<div class="term-loading">' +
-          '<span class="eyebrow" style="justify-content:center">Cargando datos de mercado…</span>' +
-          '<h3 style="margin:6px 0">Analizando ' + esc(state.ticker) + '</h3>' +
-          '<p style="font-size:0.86rem;margin:0;color:var(--ink-muted)">Extrayendo cotización, 50 métricas normalizadas, estados financieros y pares…</p>' +
+        '<div class="term-loading" style="display:grid;gap:14px">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">' +
+            '<div style="display:flex;align-items:center;gap:12px">' +
+              '<div class="skel" style="width:46px;height:46px;border-radius:11px"></div>' +
+              '<div style="display:grid;gap:6px">' +
+                '<div style="font-weight:800;font-size:1rem">Analizando ' + esc(state.ticker) + '…</div>' +
+                '<div style="font-size:0.8rem;color:var(--ink-muted)">Sincronizando cotización, 50 métricas, estados financieros y pares</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="skel" style="width:120px;height:34px"></div>' +
+          '</div>' +
+          '<div class="skel" style="width:100%;height:260px;border-radius:12px"></div>' +
         '</div>';
     }
 
@@ -675,7 +683,13 @@
           statBox('Precio / Valor libros', q.priceToBook != null ? q.priceToBook.toFixed(2) + 'x' : 'N/D') +
           statBox('EV / EBITDA', q.evToEbitda != null ? q.evToEbitda.toFixed(1) + 'x' : 'N/D') +
           statBox('Dividendo anual', q.dividendYield != null ? q.dividendYield.toFixed(2) + '%' : '0.00%') +
-          statBox('Resumen semáforos', '🔵 ' + t.counts.blue + ' · ✅ ' + t.counts.green + ' · 🟡 ' + t.counts.amber + ' · 🚩 ' + t.counts.red) +
+          statBox('Resumen semáforos',
+            '<span class="sig-summary-inline">' +
+              '<span class="sig-summary-item" title="Excelente"><span class="sig-dot sig-dot-blue"></span>' + Number(t.counts.blue || 0) + '</span>' +
+              '<span class="sig-summary-item" title="Sano"><span class="sig-dot sig-dot-green"></span>' + Number(t.counts.green || 0) + '</span>' +
+              '<span class="sig-summary-item" title="Vigilancia"><span class="sig-dot sig-dot-amber"></span>' + Number(t.counts.amber || 0) + '</span>' +
+              '<span class="sig-summary-item" title="Alerta"><span class="sig-dot sig-dot-red"></span>' + Number(t.counts.red || 0) + '</span>' +
+            '</span>', true) +
         '</div>' +
       '</div>' +
 
@@ -846,10 +860,10 @@
     '</div>';
   }
 
-  function statBox(label, val) {
+  function statBox(label, val, isHtml) {
     return '<div style="padding:10px 12px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border)">' +
       '<div style="font-size:0.74rem;color:var(--ink-muted);font-weight:700;text-transform:uppercase;letter-spacing:0.03em">' + esc(label) + '</div>' +
-      '<div class="num" style="font-size:0.96rem;font-weight:800;margin-top:3px">' + esc(val) + '</div>' +
+      '<div class="num" style="font-size:0.96rem;font-weight:800;margin-top:3px">' + (isHtml ? val : esc(val)) + '</div>' +
     '</div>';
   }
 
@@ -1150,7 +1164,11 @@
       return '<span class="tikr-pill">' +
         '<span class="tikr-dot" style="background:' + s.color + '"></span>' +
         '<span>' + esc(s.label) + '</span>' +
-        '<button type="button" data-stype="' + idx + '" title="Cambiar Barras / Línea">' + (s.type === 'bar' ? '📊' : '📈') + '</button>' +
+        '<button type="button" data-stype="' + idx + '" title="Cambiar Barras / Línea" aria-label="Cambiar tipo de serie" style="display:inline-flex;align-items:center">' +
+          (s.type === 'bar'
+            ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>'
+            : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>') +
+        '</button>' +
         '<button type="button" data-sdel="' + idx + '" aria-label="Quitar ' + esc(s.label) + '">✕</button>' +
       '</span>';
     }).join('');
@@ -1464,7 +1482,7 @@
         var needsKey = !(d.keysStatus && d.keysStatus.fmp);
         return '<div class="card">' +
           '<h4 style="margin-top:0">' + esc(title) + '</h4>' +
-          '<span class="sig sig-neutral">⚪ Sin desglose disponible</span>' +
+          '<span class="sig sig-neutral"><span class="sig-dot sig-dot-neutral"></span> Sin desglose disponible</span>' +
           '<p style="font-size:0.84rem;color:var(--ink-secondary);margin:8px 0 0">' +
             (needsKey
               ? 'Agrega tu clave gratuita <code>FMP_API_KEY</code> en las variables de entorno de Netlify (o <code>.env</code> local) para desbloquear el desglose oficial por productos y regiones de emisoras compatibles.'
@@ -1589,7 +1607,7 @@
             '<h3 style="margin:4px 0 0">' + esc(activeM.label) + ' de ' + esc(d.profile.symbol) + ' vs. Similares</h3>' +
           '</div>' +
           '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
-            '<button type="button" class="btn btn-secondary btn-sm" id="rival-edit-btn">✎ Editar empresas similares (' + peers.length + '/7)</button>' +
+            '<button type="button" class="btn btn-secondary btn-sm" id="rival-edit-btn" style="display:inline-flex;align-items:center;gap:6px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Editar similares (' + peers.length + '/7)</span></button>' +
             (state.rivalView === 'bar' ? (
               '<select id="rival-metric-sel" class="input" style="width:auto;padding:6px 10px" aria-label="Seleccionar métrica de comparación">' +
                 RIVAL_METRICS.map(function (m) {
@@ -1897,7 +1915,7 @@
             '<td>' + esc(e.period) + '</td>' +
             '<td class="td-num">' + (e.actual != null ? fmtPrice(e.actual, cur) : 'N/D') + '</td>' +
             '<td class="td-num">' + (e.estimate != null ? fmtPrice(e.estimate, cur) : 'N/D') + '</td>' +
-            '<td>' + (e.surprisePct != null ? '<span class="sig ' + (beat ? 'sig-green' : 'sig-red') + '">' + (beat ? '+' : '') + e.surprisePct + '%</span>' : '⚪') + '</td>' +
+            '<td>' + (e.surprisePct != null ? '<span class="sig ' + (beat ? 'sig-green' : 'sig-red') + '">' + (beat ? '+' : '') + e.surprisePct + '%</span>' : '<span class="sig sig-neutral">—</span>') + '</td>' +
           '</tr>';
         }).join('') +
       '</tbody></table></div>'

@@ -200,29 +200,31 @@
     if (state.view === 'signals') {
       return [
         { key: 'peTrailing', lbl: 'Semáforo P/E', html: function (r) {
-          if (r.peTrailing == null) return '<span class="sig sig-neutral">⚪ N/D</span>';
-          if (r.peTrailing <= 0) return '<span class="sig sig-red">🚩 Pérdidas</span>';
-          if (r.peTrailing < 30) return '<span class="sig sig-green">✅ ' + r.peTrailing + 'x</span>';
-          if (r.peTrailing <= 40) return '<span class="sig sig-amber">🟡 ' + r.peTrailing + 'x</span>';
-          return '<span class="sig sig-red">🚩 ' + r.peTrailing + 'x</span>';
+          if (r.peTrailing == null) return '<span class="sig sig-neutral"><span class="sig-dot sig-dot-neutral"></span> N/D</span>';
+          if (r.peTrailing <= 0) return '<span class="sig sig-red"><span class="sig-dot sig-dot-red"></span> Pérdidas</span>';
+          if (r.peTrailing < 30) return '<span class="sig sig-green"><span class="sig-dot sig-dot-green"></span> ' + r.peTrailing + 'x</span>';
+          if (r.peTrailing <= 40) return '<span class="sig sig-amber"><span class="sig-dot sig-dot-amber"></span> ' + r.peTrailing + 'x</span>';
+          return '<span class="sig sig-red"><span class="sig-dot sig-dot-red"></span> ' + r.peTrailing + 'x</span>';
         }},
-        { key: 'ebitMargin', lbl: 'EBIT (>20% 🔵)', html: function (r) {
-          if (r.ebitMargin == null) return '<span class="sig sig-neutral">⚪ N/D</span>';
+        { key: 'ebitMargin', lbl: 'EBIT (>20%)', html: function (r) {
+          if (r.ebitMargin == null) return '<span class="sig sig-neutral"><span class="sig-dot sig-dot-neutral"></span> N/D</span>';
           var cls = r.ebitMargin > 20 ? 'sig-blue' : (r.ebitMargin >= 10 ? 'sig-green' : (r.ebitMargin >= 0 ? 'sig-amber' : 'sig-red'));
           return '<span class="sig ' + cls + '">' + r.ebitMargin + '%</span>';
         }},
-        { key: 'roe', lbl: 'ROE (>15% 🔵)', html: function (r) {
-          if (r.roe == null) return '<span class="sig sig-neutral">⚪ N/D</span>';
+        { key: 'roe', lbl: 'ROE (>15%)', html: function (r) {
+          if (r.roe == null) return '<span class="sig sig-neutral"><span class="sig-dot sig-dot-neutral"></span> N/D</span>';
           var cls = r.roe > 15 ? 'sig-blue' : (r.roe >= 8 ? 'sig-green' : (r.roe >= 0 ? 'sig-amber' : 'sig-red'));
           return '<span class="sig ' + cls + '">' + r.roe + '%' + (r.roe > 60 ? '*' : '') + '</span>';
         }},
         { key: 'beta', lbl: 'Volatilidad (Beta)', html: function (r) {
-          if (r.beta == null) return '<span class="sig sig-neutral">⚪ N/D</span>';
+          if (r.beta == null) return '<span class="sig sig-neutral"><span class="sig-dot sig-dot-neutral"></span> N/D</span>';
           var cls = r.beta < 1 ? 'sig-green' : (r.beta <= 1.5 ? 'sig-amber' : 'sig-red');
           return '<span class="sig ' + cls + '">' + r.beta.toFixed(2) + '</span>';
         }},
         { key: 'signal', lbl: 'Lectura rápida', html: function (r) {
-          return '<span class="sig sig-' + esc(r.signal.color) + '">' + esc(r.signal.label) + '</span>';
+          var cleanLbl = String((r.signal && r.signal.label) || '—').replace(/^[\s\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]+/u, '').trim();
+          var col = (r.signal && r.signal.color) ? r.signal.color : 'neutral';
+          return '<span class="sig sig-' + esc(col) + '"><span class="sig-dot sig-dot-' + esc(col) + '"></span> ' + esc(cleanLbl) + '</span>';
         }}
       ];
     }
