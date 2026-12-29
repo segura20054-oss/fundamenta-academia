@@ -1154,7 +1154,7 @@
       '</div>' +
       '<div style="overflow-x:auto"><table class="fib-cmp-table">' +
         '<thead><tr><th>Indicador</th>' + picks.map(function (c) {
-          return '<th><a class="fib-ticker-link" href="analizar.html?ticker=' + encodeURIComponent(c.yahoo) + '">' + esc(c.ticker) + '</a><div style="font-size:0.68rem;font-weight:600;color:var(--ink-muted)">' + esc(c.raw.sector) + '</div></th>';
+          return '<th><a class="fib-ticker-link" href="analizar.html?ticker=' + encodeURIComponent(c.yahoo) + '">' + esc(c.ticker) + '</a><div class="fib-cmp-sub">' + esc(c.raw.sector) + '</div></th>';
         }).join('') + '</tr></thead>' +
         '<tbody>' + rowsHtml + '</tbody>' +
       '</table></div>' +

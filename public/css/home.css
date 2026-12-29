@@ -633,11 +633,15 @@
   white-space: nowrap;
   text-align: right;
 }
-.hm-tbl th {
+.hm-tbl thead th,
+[data-theme="dark"] .hm-tbl thead th {
   font-size: 0.72rem;
   font-weight: 700;
   color: var(--ink-muted);
   background: var(--bg-subtle);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--border);
 }
 .hm-tbl th:first-child, .hm-tbl td:first-child { text-align: left; }
 .hm-tbl tbody tr {

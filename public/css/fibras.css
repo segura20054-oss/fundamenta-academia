@@ -4,53 +4,61 @@
    ========================================================================== */
 
 .fib-hero {
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 20px 22px 16px;
-  margin-bottom: 16px;
-  box-shadow: var(--shadow-sm);
-  color: var(--ink);
+  position: relative;
+  overflow: hidden;
+  background-color: #0B1324;
+  background-image:
+    linear-gradient(100deg, rgba(8, 14, 26, 0.90) 0%, rgba(11, 20, 38, 0.76) 54%, rgba(11, 20, 38, 0.46) 100%),
+    url("../img/hero-fibras.jpg");
+  background-size: cover;
+  background-position: center 36%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 20px;
+  padding: 24px 26px 18px;
+  margin-bottom: 18px;
+  box-shadow: 0 18px 40px -22px rgba(8, 15, 30, 0.55);
+  color: #FFFFFF;
 }
 [data-theme="dark"] .fib-hero {
-  background: #111827;
-  border-color: rgba(148, 163, 184, 0.16);
+  border-color: rgba(148, 163, 184, 0.22);
 }
 .fib-hero-top {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 16px;
-  margin-bottom: 14px;
+  gap: 18px;
+  margin-bottom: 16px;
 }
 .fib-hero-copy { flex: 1 1 380px; min-width: 0; }
 .fib-hero-copy h1 {
-  margin: 0 0 4px;
-  color: var(--ink);
-  font-size: clamp(1.36rem, 2.2vw, 1.78rem);
+  margin: 0 0 6px;
+  color: #FFFFFF;
+  font-size: clamp(1.48rem, 2.5vw, 1.98rem);
   letter-spacing: -0.025em;
   text-wrap: balance;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.32);
 }
 .fib-hero-copy p {
   margin: 0;
-  font-size: 0.87rem;
-  color: var(--ink-secondary);
-  max-width: 68ch;
+  font-size: 0.9rem;
+  color: rgba(241, 245, 249, 0.90);
+  max-width: 64ch;
   text-wrap: pretty;
 }
 .fib-meta-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(145px, 1fr));
   gap: 8px;
-  flex: 0 1 350px;
+  flex: 0 1 356px;
   width: 100%;
 }
 .fib-meta-card {
-  background: var(--bg-subtle);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 8px 11px;
+  background: rgba(15, 23, 42, 0.60);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 11px;
+  padding: 9px 12px;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -60,9 +68,9 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--ink-muted);
+  color: #93C5FD;
 }
-.fib-meta-card strong { font-size: 0.81rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.fib-meta-card strong { font-size: 0.82rem; color: #FFFFFF; font-variant-numeric: tabular-nums; }
 
 .fib-mode-bar {
   display: flex;
@@ -70,33 +78,43 @@
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-  padding-top: 13px;
-  border-top: 1px solid var(--border);
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
 }
 .fib-dark-tf {
-  background: var(--bg-subtle);
-  border-color: var(--border);
+  background: rgba(15, 23, 42, 0.68) !important;
+  border-color: rgba(255, 255, 255, 0.20) !important;
+  backdrop-filter: blur(8px);
+}
+.fib-dark-tf .term-tf-btn { color: #E2E8F0; }
+.fib-dark-tf .term-tf-btn:hover { color: #FFFFFF; }
+.fib-dark-tf .term-tf-btn.active {
+  background: #FFFFFF;
+  color: #0F172A;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 .fib-hero-btn {
-  background: var(--bg-subtle);
-  border: 1px solid var(--border);
-  color: var(--ink);
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  border-radius: 999px;
+  color: #FFFFFF;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
-.fib-hero-btn:hover { background: var(--brand-soft); border-color: var(--sig-blue); color: var(--sig-blue); }
+.fib-hero-btn:hover { background: rgba(255, 255, 255, 0.22); border-color: rgba(255, 255, 255, 0.45); color: #FFFFFF; }
 .fib-switch {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--ink-secondary);
+  color: #F1F5F9;
   cursor: pointer;
 }
-.fib-switch input { width: 16px; height: 16px; accent-color: var(--sig-blue); cursor: pointer; }
+.fib-switch input { width: 16px; height: 16px; accent-color: #38BDF8; cursor: pointer; }
 .fib-live-pill {
   display: inline-flex;
   align-items: center;
@@ -104,12 +122,16 @@
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: 0.72rem;
-  padding: 4px 10px;
+  padding: 5px 11px;
   border-radius: 999px;
-  background: var(--sig-green-bg);
-  border: 1px solid var(--sig-green-border);
-  color: var(--sig-green);
+  background: rgba(16, 185, 129, 0.22);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(52, 211, 153, 0.46);
+  color: #A7F3D0;
   white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .fib-hero { padding: 20px 18px 16px; border-radius: 16px; }
 }
 
 /* 5 KPI Cards */
@@ -600,14 +622,21 @@
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
-.fib-perf-mini-tbl th {
-  font-size: 0.69rem;
+.fib-perf-mini-tbl thead th {
+  font-size: 0.71rem;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--ink-muted);
+  background: #0F172A;
+  color: #F8FAFC;
   text-align: right;
+  padding: 8px 10px;
 }
-.fib-perf-mini-tbl th:first-child,
+[data-theme="dark"] .fib-perf-mini-tbl thead th {
+  background: #182234;
+  color: #F1F5F9;
+}
+.fib-perf-mini-tbl thead th:first-child,
 .fib-perf-mini-tbl td:first-child { text-align: left; }
 @media (max-width: 520px) {
   .fib-perf-mini-tbl { font-size: 0.72rem; }
@@ -664,12 +693,38 @@
   font-size: 0.81rem;
 }
 .fib-cmp-table th, .fib-cmp-table td {
-  padding: 8px 10px;
+  padding: 9px 11px;
   border-bottom: 1px solid var(--border);
   text-align: right;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
-.fib-cmp-table th:first-child, .fib-cmp-table td:first-child {
+.fib-cmp-table thead th {
+  background: #0F172A;
+  color: #F8FAFC;
+}
+[data-theme="dark"] .fib-cmp-table thead th {
+  background: #182234;
+  color: #F1F5F9;
+}
+.fib-cmp-table thead th:first-child {
+  text-align: left;
+  font-weight: 700;
+  color: #F8FAFC;
+}
+.fib-cmp-table thead th a.fib-ticker-link {
+  color: #93C5FD;
+}
+.fib-cmp-table thead th a.fib-ticker-link:hover {
+  color: #FFFFFF;
+}
+.fib-cmp-sub {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #CBD5E1;
+  margin-top: 2px;
+}
+.fib-cmp-table tbody td:first-child {
   text-align: left;
   font-weight: 700;
   color: var(--ink-secondary);
