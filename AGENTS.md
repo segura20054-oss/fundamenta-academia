@@ -53,3 +53,4 @@ En **CADA** cambio sobre la página, ejecutar obligatoriamente:
 - **Accesibilidad:** `aria-pressed` / `aria-selected` en botones toggle/pestañas, `aria-label` descriptivos en controles de icono/fecha, y `0px` de overflow horizontal en `360px`.
 - **Secretos:** **Nunca** hacer `git add .env`, nunca exponer `FINNHUB_API_KEY` o `FMP_API_KEY` en `public/`, y comprobar siempre que `git ls-files .env` devuelva vacío antes de hacer `commit`.
 - **Modo Profesor (Academia):** Contraseña configurada `Profesor05` (desbloquea unidades y marca respuestas correctas solo cuando está activo).
+- **Skills del proyecto (`.agents/skills/`):** `arbitro-adversarial`, `deploy-fundamenta`, `corte-trimestral-fibras` y `diseno-fintech-fundamenta`.
