@@ -50,7 +50,8 @@ const apiRoutes = {
   '/api/directory': () => import('../netlify/functions/directory.mjs'),
   '/api/peers': () => import('../netlify/functions/peers.mjs'),
   '/api/sec-13f': () => import('../netlify/functions/sec-13f.mjs'),
-  '/api/fibras': () => import('../netlify/functions/fibras.mjs')
+  '/api/fibras': () => import('../netlify/functions/fibras.mjs'),
+  '/api/market-overview': () => import('../netlify/functions/market-overview.mjs')
 };
 
 const server = http.createServer(async (req, res) => {

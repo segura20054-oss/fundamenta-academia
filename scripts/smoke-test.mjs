@@ -151,6 +151,13 @@ if (baseUrl) {
     return true;
   });
 
+  await checkJson('GET /api/market-overview (Inicio en vivo)', '/api/market-overview', (d) => {
+    if ((d.indices || []).length < 5) return 'faltan índices';
+    if ((d.macro || []).length < 4) return 'faltan datos macro';
+    if (!d.sparks?.fibraIdx?.points?.length) return 'falta sparkline FIBRAs';
+    return true;
+  });
+
   await checkJson('GET /api/sec-13f (Top 10 fondos)', '/api/sec-13f', (d) => {
     if ((d.funds || []).length < 10) return 'menos de 10 fondos 13F';
     return true;

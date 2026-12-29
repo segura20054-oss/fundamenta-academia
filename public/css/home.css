@@ -1,0 +1,687 @@
+/* ==========================================================================
+   FUNDAMENTA · Estilos del Nuevo Inicio (GBM + TIKR + TradingView)
+   Principios: First Glance (3s), Quiet, Wordless, Honest, Light & Dark 4.5:1
+   ========================================================================== */
+
+.hm-wrap {
+  padding-top: 22px;
+  padding-bottom: 56px;
+}
+
+/* 1. Barra de Comando Superior (Limpia, aire editorial GBM/TIKR) */
+.hm-top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.hm-top-title {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.hm-top-title h1 {
+  margin: 0;
+  font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+  letter-spacing: -0.028em;
+}
+.hm-live-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+}
+.hm-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sig-green);
+  flex-shrink: 0;
+}
+
+.hm-search-zone {
+  flex: 1 1 420px;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.hm-search-form {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hm-search-box {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.hm-search-ico {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-muted);
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+}
+.hm-search-input {
+  width: 100%;
+  padding: 10px 14px 10px 38px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.hm-search-input:focus {
+  outline: none;
+  border-color: var(--sig-blue);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
+.hm-quick-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-left: 4px;
+}
+.hm-quick-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: border-color 0.14s ease, color 0.14s ease;
+}
+.hm-quick-pill:hover {
+  border-color: var(--sig-blue);
+  color: var(--sig-blue);
+  text-decoration: none;
+}
+
+/* 2. Protagonista: Resumen de Mercado + Watchlist Lateral (TradingView) */
+.hm-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.95fr) minmax(300px, 1fr);
+  gap: 16px;
+  align-items: stretch;
+  margin-bottom: 20px;
+}
+@media (max-width: 1020px) {
+  .hm-hero-grid { grid-template-columns: 1fr; }
+}
+
+.hm-surface {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.hm-stage-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.hm-seg-bar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+.hm-seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.hm-seg-btn:hover { color: var(--ink); }
+.hm-seg-btn.active {
+  background: var(--bg-elevated);
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: var(--shadow-sm);
+}
+
+.hm-asset-hdr {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.hm-asset-id {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.hm-emblem {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #FFFFFF;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.hm-emblem-sm {
+  width: 28px;
+  height: 28px;
+  font-size: 0.64rem;
+}
+.hm-asset-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+.hm-tag-pill {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+.hm-price-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 2px;
+}
+.hm-price-big {
+  font-family: var(--font-mono);
+  font-size: clamp(1.55rem, 2.6vw, 2.05rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.hm-delta-big {
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+.hm-scrub-readout {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  min-height: 1.2em;
+}
+
+.hm-chart-box {
+  position: relative;
+  width: 100%;
+  min-height: 295px;
+}
+.hm-chart-box svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.hm-chart-tip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  pointer-events: none;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #0F172A;
+  color: #F8FAFC;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  box-shadow: var(--shadow-md);
+  z-index: 6;
+}
+
+/* Watchlist Lateral + Inspector (TradingView) */
+.hm-side-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0;
+  overflow: hidden;
+}
+.hm-side-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.hm-side-hdr h2 {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+.hm-side-link {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--sig-blue);
+  text-decoration: none;
+}
+.hm-side-link:hover { text-decoration: underline; }
+
+.hm-wl-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 244px;
+  overflow-y: auto;
+}
+.hm-wl-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.hm-wl-row:last-child { border-bottom: none; }
+.hm-wl-row:hover { background: var(--bg-subtle); }
+.hm-wl-row.active {
+  background: var(--brand-soft);
+  box-shadow: inset 3px 0 0 var(--sig-blue);
+}
+.hm-wl-sym {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 800;
+  display: block;
+}
+.hm-wl-sub {
+  font-size: 0.71rem;
+  color: var(--ink-muted);
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hm-wl-px {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: right;
+}
+.hm-wl-chg {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  min-width: 58px;
+  text-align: right;
+}
+
+/* Inspector Rápido (Rango día + Rango 52S) */
+.hm-inspector {
+  border-top: 1px solid var(--border-strong);
+  background: var(--bg-subtle);
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.hm-insp-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.hm-range-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.hm-range-lbls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.71rem;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+}
+.hm-range-track {
+  position: relative;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border-strong);
+}
+.hm-range-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 999px;
+  background: var(--sig-blue);
+}
+.hm-range-pin {
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 2px solid var(--bg-elevated);
+  transform: translate(-50%, -50%);
+}
+
+/* 3. Panel Tabular Estilo TIKR */
+.hm-tikr-card {
+  margin-bottom: 20px;
+  padding: 0;
+  overflow: hidden;
+}
+.hm-tikr-hdr {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px 0;
+  border-bottom: 1px solid var(--border);
+}
+.hm-tikr-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.hm-tikr-tabs::-webkit-scrollbar { display: none; }
+.hm-tikr-tab {
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 9px 12px 11px;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.14s ease, border-color 0.14s ease;
+}
+.hm-tikr-tab:hover { color: var(--ink); }
+.hm-tikr-tab.active {
+  color: var(--ink);
+  font-weight: 700;
+  border-bottom-color: var(--sig-blue);
+}
+
+.hm-tbl-wrap {
+  overflow-x: auto;
+}
+.hm-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.83rem;
+}
+.hm-tbl th, .hm-tbl td {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  text-align: right;
+}
+.hm-tbl th {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  background: var(--bg-subtle);
+}
+.hm-tbl th:first-child, .hm-tbl td:first-child { text-align: left; }
+.hm-tbl tbody tr {
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.hm-tbl tbody tr:hover { background: var(--bg-subtle); }
+.hm-tbl tbody tr:last-child td { border-bottom: none; }
+.hm-tbl-sym {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  color: var(--ink);
+}
+.hm-tbl-name {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  margin-left: 8px;
+}
+
+/* 4. Pulso de Mercados (Grid 2x2 estilo TradingView + GBM) */
+.hm-pulse-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+@media (max-width: 900px) {
+  .hm-pulse-grid { grid-template-columns: 1fr; }
+}
+
+.hm-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.hm-card-head h2 {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 800;
+}
+
+.hm-idx-list {
+  display: flex;
+  flex-direction: column;
+}
+.hm-idx-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 6px;
+  border-bottom: 1px solid var(--border);
+  text-decoration: none;
+  color: var(--ink);
+  border-radius: 8px;
+  transition: background 0.12s ease;
+}
+.hm-idx-row:last-child { border-bottom: none; }
+.hm-idx-row:hover {
+  background: var(--bg-subtle);
+  text-decoration: none;
+}
+.hm-idx-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+.hm-idx-right {
+  text-align: right;
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+}
+
+/* Sparkline + Barra Segmentada (TradingView) */
+.hm-spark-wrap {
+  margin: 4px 0 12px;
+}
+.hm-spark-wrap svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.hm-share-bar {
+  display: flex;
+  height: 6px;
+  border-radius: 999px;
+  overflow: hidden;
+  gap: 2px;
+  margin: 8px 0 12px;
+  background: var(--bg-subtle);
+}
+.hm-share-seg { height: 100%; border-radius: 999px; }
+.hm-share-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.74rem;
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+}
+
+/* Módulos limpios estilo GBM */
+.hm-mod-list {
+  display: grid;
+  gap: 8px;
+}
+.hm-mod-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  text-decoration: none;
+  color: var(--ink);
+  transition: border-color 0.14s ease, transform 0.14s ease;
+}
+.hm-mod-item:hover {
+  border-color: var(--sig-blue);
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+.hm-mod-ico {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--sig-blue);
+  flex-shrink: 0;
+}
+.hm-mod-copy strong {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--ink);
+}
+.hm-mod-copy span {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+/* 5. Simuladores + Franja Minimalista Academia */
+.hm-sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.hm-sec-head h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.hm-acad-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 22px;
+  margin-top: 24px;
+}
+.hm-acad-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.hm-acad-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.hm-acad-chip:hover {
+  border-color: var(--sig-blue);
+  color: var(--sig-blue);
+  text-decoration: none;
+}
+
+.hm-pos { color: var(--sig-green); }
+.hm-neg { color: var(--sig-red); }
+.hm-muted { color: var(--ink-muted); }
+
+@media (max-width: 600px) {
+  .hm-surface { padding: 14px; border-radius: 14px; }
+  .hm-side-card { padding: 0; }
+  .hm-tikr-card { padding: 0; }
+  .hm-scrub-readout { display: none; }
+  .hm-asset-hdr .btn { white-space: nowrap; }
+  .hm-tikr-hdr { padding: 10px 12px 0; }
+  .hm-tikr-tab { padding: 8px 8px 10px; font-size: 0.78rem; }
+  .hm-tbl th, .hm-tbl td { padding: 9px 10px; font-size: 0.78rem; }
+  .hm-tbl-name { display: none; }
+}

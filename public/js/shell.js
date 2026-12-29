@@ -60,6 +60,11 @@
     { title: 'Academia de Análisis Fundamental', sub: '4 niveles progresivos, laboratorios y certificación', href: 'academia.html', tag: 'Academia', kw: 'academia curso niveles examen certificado glosario' }
   ];
 
+  var ICON_SEARCH = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+  var ICON_SUN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>';
+  var ICON_MOON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  var ICON_MENU = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+
   var BRAND_SVG =
     '<svg viewBox="0 0 36 36" width="30" height="30" aria-hidden="true">' +
     '<rect x="2" y="2" width="32" height="32" rx="8" fill="#0F172A" stroke="#3B82F6" stroke-width="1.5"/>' +
@@ -95,7 +100,7 @@
     });
     document.querySelectorAll('[data-action="toggle-theme"]').forEach(function (b) {
       b.setAttribute('aria-pressed', st.theme === 'dark' ? 'true' : 'false');
-      b.textContent = st.theme === 'dark' ? '☀ Claro' : '☾ Oscuro';
+      b.innerHTML = st.theme === 'dark' ? (ICON_SUN + '<span>Claro</span>') : (ICON_MOON + '<span>Oscuro</span>');
     });
     document.querySelectorAll('[data-bind="xp-pill"]').forEach(function (el) {
       el.textContent = 'Nivel ' + st.unlockedLevel + ' · ' + st.xp + ' XP';
@@ -172,10 +177,10 @@
         '</nav>' +
         '<div class="nav-controls">' +
           '<button type="button" class="cmdk-trigger-btn hide-sm" data-action="open-cmdk" title="Buscar acciones, FIBRAs o secciones (Ctrl+K)">' +
-            '<span>🔍 Buscar…</span><kbd>Ctrl+K</kbd>' +
+            '<span style="display:inline-flex;align-items:center;gap:6px">' + ICON_SEARCH + '<span>Buscar…</span></span><kbd>Ctrl+K</kbd>' +
           '</button>' +
-          '<button type="button" class="ctrl-btn hide-sm" data-action="toggle-theme" aria-pressed="' + (st.theme === 'dark' ? 'true' : 'false') + '">' + (st.theme === 'dark' ? '☀ Claro' : '☾ Oscuro') + '</button>' +
-          '<button type="button" class="menu-toggle" id="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-drawer">Menú ☰</button>' +
+          '<button type="button" class="ctrl-btn hide-sm" data-action="toggle-theme" aria-label="Cambiar tema" aria-pressed="' + (st.theme === 'dark' ? 'true' : 'false') + '">' + (st.theme === 'dark' ? (ICON_SUN + '<span>Claro</span>') : (ICON_MOON + '<span>Oscuro</span>')) + '</button>' +
+          '<button type="button" class="menu-toggle" id="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Abrir menú">' + ICON_MENU + '</button>' +
         '</div>' +
       '</div>' +
 
@@ -200,8 +205,8 @@
           '<li><a href="glosario.html"' + (pageId === 'glosario' ? ' aria-current="page"' : '') + '>Glosario y Casos</a></li>' +
         '</ul>' +
         '<div class="mobile-controls">' +
-          '<button type="button" class="ctrl-btn" data-action="open-cmdk">🔍 Buscar (+10,450)</button>' +
-          '<button type="button" class="ctrl-btn" data-action="toggle-theme" aria-pressed="' + (st.theme === 'dark' ? 'true' : 'false') + '">' + (st.theme === 'dark' ? '☀ Claro' : '☾ Oscuro') + '</button>' +
+          '<button type="button" class="ctrl-btn" data-action="open-cmdk">' + ICON_SEARCH + '<span>Buscar (+10,450)</span></button>' +
+          '<button type="button" class="ctrl-btn" data-action="toggle-theme" aria-label="Cambiar tema" aria-pressed="' + (st.theme === 'dark' ? 'true' : 'false') + '">' + (st.theme === 'dark' ? (ICON_SUN + '<span>Claro</span>') : (ICON_MOON + '<span>Oscuro</span>')) + '</button>' +
           (inAcad ? (
             '<button type="button" class="ctrl-btn" data-action="toggle-auditor" aria-pressed="' + (st.auditorMode ? 'true' : 'false') + '">Modo auditor</button>' +
             '<button type="button" class="ctrl-btn" data-action="toggle-free" aria-pressed="' + (st.freeExploreMode ? 'true' : 'false') + '">Modo profesor</button>'
