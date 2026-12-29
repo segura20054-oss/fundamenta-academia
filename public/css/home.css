@@ -4,35 +4,189 @@
    ========================================================================== */
 
 .hm-wrap {
-  padding-top: 22px;
+  padding-top: 18px;
   padding-bottom: 56px;
 }
 
-/* 1. Barra de Comando Superior (Limpia, aire editorial GBM/TIKR) */
-.hm-top-bar {
-  display: flex;
-  flex-wrap: wrap;
+/* 1. Hero Editorial de Bienvenida (Estilo GBM: Foto + Dispositivo en Vivo + Titular) */
+.hm-brand-hero {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  min-height: 390px;
+  margin-bottom: 24px;
+  background-color: #0B1426;
+  background-image:
+    linear-gradient(102deg, rgba(8, 13, 24, 0.44) 0%, rgba(10, 18, 34, 0.78) 46%, rgba(8, 12, 22, 0.90) 100%),
+    url('../img/hero-fundamenta.jpg');
+  background-size: cover;
+  background-position: center 38%;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  box-shadow: var(--shadow-lg);
+  color: #F8FAFC;
+  display: grid;
+  grid-template-columns: minmax(260px, 0.82fr) minmax(0, 1.18fr);
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 18px;
+  gap: clamp(20px, 3.5vw, 44px);
+  padding: clamp(24px, 3.4vw, 40px) clamp(22px, 3.6vw, 44px);
 }
-.hm-top-title {
+@media (max-width: 920px) {
+  .hm-brand-hero {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    padding: 24px 20px;
+  }
+}
+
+/* Vista previa tipo móvil con datos reales en vivo (izquierda) */
+.hm-hero-device-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.hm-hero-device {
+  width: 100%;
+  max-width: 300px;
+  border-radius: 26px;
+  padding: 16px 16px 14px;
+  background: rgba(11, 17, 30, 0.86);
+  backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.48);
+  color: #F8FAFC;
+}
+@media (max-width: 920px) {
+  .hm-hero-device-wrap { order: 2; }
+  .hm-hero-device { max-width: 100%; border-radius: 18px; }
+}
+.hm-dev-notch {
+  width: 64px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  margin: 0 auto 12px;
+}
+.hm-dev-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.72rem;
+  color: #94A3B8;
+  font-family: var(--font-mono);
+  margin-bottom: 10px;
+}
+.hm-dev-main-val {
+  font-family: var(--font-mono);
+  font-size: 1.48rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #FFFFFF;
+}
+.hm-dev-sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  margin-top: 2px;
+}
+.hm-dev-rows {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.hm-dev-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  text-decoration: none;
+  color: #F8FAFC;
+  font-size: 0.78rem;
+  transition: background 0.14s ease;
+}
+.hm-dev-row:hover {
+  background: rgba(255, 255, 255, 0.13);
+  text-decoration: none;
+}
+
+/* Columna editorial derecha (estilo GBM) */
+.hm-hero-copy {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 14px;
   min-width: 0;
 }
-.hm-top-title h1 {
+.hm-hero-copy h1 {
   margin: 0;
-  font-size: clamp(1.45rem, 2.2vw, 1.85rem);
-  letter-spacing: -0.028em;
+  color: #FFFFFF;
+  font-size: clamp(2rem, 3.6vw, 3.05rem);
+  line-height: 1.06;
+  letter-spacing: -0.032em;
 }
+.hm-hero-copy p {
+  margin: 0;
+  color: #E2E8F0;
+  font-size: clamp(0.95rem, 1.2vw, 1.06rem);
+  max-width: 50ch;
+}
+.hm-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.hm-pill-white {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #0F172A;
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-decoration: none;
+  border: 1px solid #FFFFFF;
+  transition: transform 0.14s ease, opacity 0.14s ease;
+}
+.hm-pill-white:hover {
+  transform: translateY(-1px);
+  opacity: 0.94;
+  text-decoration: none;
+  color: #0F172A;
+}
+.hm-pill-glass {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  backdrop-filter: blur(8px);
+  transition: background 0.14s ease, transform 0.14s ease;
+}
+.hm-pill-glass:hover {
+  background: rgba(255, 255, 255, 0.22);
+  transform: translateY(-1px);
+  text-decoration: none;
+  color: #FFFFFF;
+}
+
 .hm-live-meta {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   color: var(--ink-muted);
   font-family: var(--font-mono);
 }
@@ -40,16 +194,15 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--sig-green);
+  background: #10B981;
   flex-shrink: 0;
 }
 
 .hm-search-zone {
-  flex: 1 1 420px;
-  max-width: 560px;
+  max-width: 540px;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
 }
 .hm-search-form {
   position: relative;
@@ -64,55 +217,68 @@
 }
 .hm-search-ico {
   position: absolute;
-  left: 13px;
+  left: 14px;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--ink-muted);
+  color: #64748B;
   pointer-events: none;
   display: grid;
   place-items: center;
 }
 .hm-search-input {
   width: 100%;
-  padding: 10px 14px 10px 38px;
+  padding: 11px 14px 11px 40px;
   border-radius: 999px;
-  border: 1px solid var(--border-strong);
-  background: var(--bg-elevated);
-  color: var(--ink);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.96);
+  color: #0F172A;
   font-family: var(--font-sans);
   font-size: 0.88rem;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  transition: box-shadow 0.16s ease;
 }
+.hm-search-input::placeholder { color: #64748B; }
 .hm-search-input:focus {
   outline: none;
-  border-color: var(--sig-blue);
-  box-shadow: 0 0 0 3px var(--brand-soft);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.45);
 }
 .hm-quick-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  padding-left: 4px;
 }
 .hm-quick-pill {
   display: inline-flex;
   align-items: center;
-  padding: 3px 9px;
+  padding: 3px 10px;
   border-radius: 999px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  color: var(--ink-secondary);
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #E2E8F0;
   font-family: var(--font-mono);
   font-size: 0.72rem;
   font-weight: 700;
   text-decoration: none;
-  transition: border-color 0.14s ease, color 0.14s ease;
+  transition: background 0.14s ease, border-color 0.14s ease;
 }
 .hm-quick-pill:hover {
-  border-color: var(--sig-blue);
-  color: var(--sig-blue);
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #FFFFFF;
   text-decoration: none;
+}
+
+.hm-section-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.hm-section-bar h2 {
+  margin: 0;
+  font-size: 1.18rem;
 }
 
 /* 2. Protagonista: Resumen de Mercado + Watchlist Lateral (TradingView) */

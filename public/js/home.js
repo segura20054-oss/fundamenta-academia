@@ -539,6 +539,44 @@
     }
   }
 
+  function renderHeroDevice() {
+    var ov = state.overview;
+    if (!ov) return;
+    var spx = (ov.indices || []).find(function (x) { return x.symbol === '^GSPC'; });
+    var ipc = (ov.indices || []).find(function (x) { return x.symbol === '^MXX'; });
+    var usd = (ov.macro || []).find(function (x) { return x.symbol === 'MXN=X'; });
+    var fib = ov.fibraIdx;
+    var topFib = state.fibrasBase.length ? computeFibrasRanked()[0] : null;
+
+    var spxEl = document.getElementById('hm-dev-spx');
+    var chgEl = document.getElementById('hm-dev-spx-chg');
+    var rowsEl = document.getElementById('hm-dev-rows');
+    if (spxEl && spx && spx.price != null) spxEl.textContent = fmtNum(spx.price, 2) + ' pts';
+    if (chgEl && spx && spx.changePct != null) {
+      var up = spx.changePct >= 0;
+      chgEl.innerHTML = '<span style="color:' + (up ? '#34D399' : '#F87171') + ';font-weight:700">' + fmtSignedPct(spx.changePct, 2) + '</span><span style="color:#94A3B8">hoy</span>';
+    }
+    if (rowsEl) {
+      var items = [
+        { lbl: 'IPC México', val: ipc && ipc.price != null ? fmtNum(ipc.price, 0) : '—', sub: ipc ? fmtSignedPct(ipc.changePct, 2) : '', up: ipc && (ipc.changePct || 0) >= 0, href: 'mapa.html' },
+        { lbl: 'FIBRAs IDX', val: fib && fib.price != null ? fmtPrice(fib.price, 'MXN') : '—', sub: fib ? fmtSignedPct(fib.changePct, 2) : '', up: fib && (fib.changePct || 0) >= 0, href: 'fibras.html' },
+        { lbl: 'USD / MXN', val: usd && usd.price != null ? ('$' + fmtNum(usd.price, 2)) : '—', sub: usd ? fmtSignedPct(usd.changePct, 2) : '', up: usd && (usd.changePct || 0) >= 0, href: 'fibras.html' }
+      ];
+      if (topFib) {
+        items.push({ lbl: topFib.ticker + ' (Top)', val: topFib.yNeto.toFixed(2) + '%', sub: 'neto', up: true, href: 'fibras.html' });
+      }
+      rowsEl.innerHTML = items.map(function (it) {
+        return '<a class="hm-dev-row" href="' + it.href + '">' +
+          '<span style="font-weight:700;color:#E2E8F0">' + esc(it.lbl) + '</span>' +
+          '<span class="num" style="font-family:var(--font-mono);display:inline-flex;gap:7px;align-items:center">' +
+            '<strong style="color:#FFFFFF">' + esc(it.val) + '</strong>' +
+            '<span style="font-size:0.71rem;font-weight:700;color:' + (it.up ? '#34D399' : '#F87171') + '">' + esc(it.sub) + '</span>' +
+          '</span>' +
+        '</a>';
+      }).join('');
+    }
+  }
+
   /* ---------------- 5. FRANJA ACADEMIA + BUSCADOR PORTADA ---------------- */
   function paintAcademyStrip(st) {
     var bdg = document.getElementById('hm-acad-badge');
@@ -619,7 +657,7 @@
 
     global.fetch('data/fibras-base.json').then(function (r) { return r.json(); }).then(function (j) {
       state.fibrasBase = (j && j.fibras) || [];
-      if (state.overview) { renderPulseCards(); renderTikrPanel(); }
+      if (state.overview) { renderHeroDevice(); renderPulseCards(); renderTikrPanel(); }
     }).catch(function () {});
 
     loadStageChart(state.stageSymbol, state.stageRange);
@@ -634,6 +672,7 @@
             var tStr = new Date(ov.fetchedAt).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
             metaEl.textContent = 'En vivo · ' + tStr;
           }
+          renderHeroDevice();
           renderSideWatchlist();
           renderTikrPanel();
           renderPulseCards();

@@ -14,39 +14,72 @@
   <div id="site-header-mount"></div>
 
   <main id="main-content" class="container hm-wrap">
-    <!-- 1. BARRA SUPERIOR DE COMANDO (EDITORIAL LIMPIO) -->
-    <section class="hm-top-bar" aria-label="Búsqueda y estado de mercado">
-      <div class="hm-top-title">
-        <h1>Resumen de mercado</h1>
-        <div class="hm-live-meta">
-          <span class="hm-live-dot" aria-hidden="true"></span>
-          <span id="hm-live-time">Sincronizando cotizaciones…</span>
+    <!-- 1. HERO EDITORIAL DE BIENVENIDA (ESTILO GBM: FOTO ARQUITECTÓNICA + DISPOSITIVO EN VIVO) -->
+    <section class="hm-brand-hero" aria-label="Bienvenida a Fundamenta">
+      <div class="hm-hero-device-wrap">
+        <div class="hm-hero-device" id="hm-hero-device" aria-label="Vista previa en vivo de mercados">
+          <div class="hm-dev-notch" aria-hidden="true"></div>
+          <div class="hm-dev-top">
+            <span style="color:#E2E8F0;font-weight:700">Fundamenta</span>
+            <span style="display:inline-flex;align-items:center;gap:5px"><span class="hm-live-dot"></span><span id="hm-dev-status">En vivo</span></span>
+          </div>
+          <div style="font-size:0.72rem;color:#94A3B8">S&amp;P 500 · Referencia global</div>
+          <div class="hm-dev-main-val num" id="hm-dev-spx">—</div>
+          <div class="hm-dev-sub" id="hm-dev-spx-chg"><span style="color:#94A3B8">Sincronizando…</span></div>
+          <div class="hm-dev-rows" id="hm-dev-rows">
+            <div class="hm-dev-row"><span>IPC México</span><span class="num">—</span></div>
+            <div class="hm-dev-row"><span>FIBRAs IDX</span><span class="num">—</span></div>
+            <div class="hm-dev-row"><span>USD / MXN</span><span class="num">—</span></div>
+          </div>
         </div>
       </div>
 
-      <div class="hm-search-zone">
-        <form id="home-hero-search" class="hm-search-form">
-          <div class="hm-search-box">
-            <span class="hm-search-ico" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            </span>
-            <input id="home-search-input" class="hm-search-input" type="search" autocomplete="off" placeholder="Buscar +10,450 acciones, BMV y 23 FIBRAs…" aria-label="Buscar empresa o ticker">
-            <div id="home-search-dd" class="term-dropdown" role="listbox"></div>
+      <div class="hm-hero-copy">
+        <h1>Invierte con criterio fundamental</h1>
+        <p>Analiza +10,450 acciones de EE. UU. y BMV, 23 FIBRAs mexicanas y portafolios oficiales 13F con datos en tiempo real.</p>
+
+        <div class="hm-search-zone">
+          <form id="home-hero-search" class="hm-search-form">
+            <div class="hm-search-box">
+              <span class="hm-search-ico" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              </span>
+              <input id="home-search-input" class="hm-search-input" type="search" autocomplete="off" placeholder="Buscar +10,450 acciones, BMV y 23 FIBRAs…" aria-label="Buscar empresa o ticker">
+              <div id="home-search-dd" class="term-dropdown" role="listbox" style="color:var(--ink)"></div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm" style="border-radius:999px;padding:11px 20px">Analizar</button>
+          </form>
+          <div class="hm-quick-row" aria-label="Emisoras rápidas">
+            <a class="hm-quick-pill" href="analizar.html?ticker=NVDA">NVDA</a>
+            <a class="hm-quick-pill" href="analizar.html?ticker=AAPL">AAPL</a>
+            <a class="hm-quick-pill" href="analizar.html?ticker=MU">MU</a>
+            <a class="hm-quick-pill" href="analizar.html?ticker=AMZN">AMZN</a>
+            <a class="hm-quick-pill" href="analizar.html?ticker=FUNO11.MX">FUNO11.MX</a>
+            <a class="hm-quick-pill" href="analizar.html?ticker=FCFE18.MX">FCFE18.MX</a>
           </div>
-          <button type="submit" class="btn btn-primary btn-sm" style="border-radius:999px;padding:10px 18px">Analizar</button>
-        </form>
-        <div class="hm-quick-row" aria-label="Emisoras rápidas">
-          <a class="hm-quick-pill" href="analizar.html?ticker=NVDA">NVDA</a>
-          <a class="hm-quick-pill" href="analizar.html?ticker=AAPL">AAPL</a>
-          <a class="hm-quick-pill" href="analizar.html?ticker=MU">MU</a>
-          <a class="hm-quick-pill" href="analizar.html?ticker=AMZN">AMZN</a>
-          <a class="hm-quick-pill" href="analizar.html?ticker=FUNO11.MX">FUNO11.MX</a>
-          <a class="hm-quick-pill" href="analizar.html?ticker=FCFE18.MX">FCFE18.MX</a>
+        </div>
+
+        <div class="hm-hero-actions">
+          <a class="hm-pill-white" href="analizar.html">
+            <span>Abrir Terminal</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m10 8 4 4-4 4"/></svg>
+          </a>
+          <a class="hm-pill-glass" href="fibras.html">
+            <span>Fibrómetro 23 FIBRAs</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m10 8 4 4-4 4"/></svg>
+          </a>
         </div>
       </div>
     </section>
 
-    <!-- 2. PROTAGONISTA: GRÁFICA DE ÁREA EN VIVO + WATCHLIST LATERAL E INSPECTOR -->
+    <!-- 2. MERCADOS EN VIVO: GRÁFICA DE ÁREA + WATCHLIST LATERAL E INSPECTOR -->
+    <div class="hm-section-bar">
+      <h2>Mercados en vivo</h2>
+      <div class="hm-live-meta">
+        <span class="hm-live-dot" aria-hidden="true"></span>
+        <span id="hm-live-time">Sincronizando cotizaciones…</span>
+      </div>
+    </div>
     <section class="hm-hero-grid" aria-label="Gráfica principal y lista de seguimiento">
       <div class="hm-surface">
         <div class="hm-stage-top">
